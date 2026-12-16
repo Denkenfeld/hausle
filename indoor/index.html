@@ -7,6 +7,9 @@
 <title>Zwift Cog Shifter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -159,7 +162,7 @@
   .legend{display:flex;gap:14px;font-size:11px;color:var(--mut)}
   .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
   canvas#graph{width:100%;height:190px;display:block}
-  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
   .stat{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
   .stat span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
   .stat b{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -226,9 +229,90 @@
     .brand p{display:none}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+  /* ---------- UPGRADE: Cockpit-Feeling ---------- */
+  main{position:relative;z-index:1}
+  .ambient{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--amb,0);transition:opacity .7s;
+    background:radial-gradient(800px 420px at 50% 108%,var(--zone,#38bdf8),transparent 70%),radial-gradient(500px 300px at 10% 100%,var(--zone,#38bdf8),transparent 75%)}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,0) 40%),var(--panel);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+  .gear-num .big{background:linear-gradient(180deg,#fff 30%,#ffc9a0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 26px rgba(255,106,31,.6))}
+  .gear-card::after{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px var(--orange),inset 0 0 70px rgba(255,106,31,.40)}
+  .gear-card.shocked::after{animation:shock .5s ease-out}
+  @keyframes shock{0%{opacity:1}100%{opacity:0}}
+  .cta{position:relative;overflow:hidden}
+  .cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.6s ease-in-out infinite}
+  .cta.busy::after,.cta.done::after{display:none}
+  @keyframes shine{60%,100%{transform:translateX(120%)}}
+  .gauge-box svg{filter:drop-shadow(0 0 18px rgba(0,0,0,.4))}
+  .big{text-shadow:0 0 30px color-mix(in srgb,var(--zone,#38bdf8) 35%,transparent)}
+  .stat b{transition:color .3s}
+  body.ride .hero,body.ride #settings,body.ride .stats,body.ride .stat-actions,body.ride footer,body.ride .brand p{display:none !important}
+  body.ride .gauge-center .big{font-size:clamp(84px,12vw,130px)}
+  body.ride .gear-num .big{font-size:clamp(140px,19vw,210px)}
+  body.ride canvas#graph{height:240px}
+  body.ride .shift{width:96px;height:96px;border-radius:28px}
+  body.ride .ambient{--amb-boost:1}
+  canvas#route-canvas{width:100%;height:120px;display:block;margin-top:12px}
+  .rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+  body.ride .route-load,body.ride .map-ctl,body.ride .rc-ctl{display:none !important}
+  .rc-in{background:rgba(0,0,0,.3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:7px 10px;font-family:var(--mono);font-size:12px;width:150px}
+  .rc-row{display:grid;grid-template-columns:28px 1fr auto auto;gap:12px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13px}
+  .rc-row.me{border-color:var(--orange);background:rgba(255,106,31,.10)}
+  .rc-row.stale{opacity:.45}
+  .rc-row .pos{font-family:var(--display);font-size:22px;font-weight:800;color:var(--mut)}
+  .rc-row .gap{font-family:var(--mono);font-size:12px;color:var(--mut);text-align:right}
+  .rc-row .gap.ahead{color:var(--bad)} .rc-row .gap.behind{color:var(--ok)}
+  .rc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+  #map-wrap{position:relative;margin-top:12px}
+  #route-map{height:320px;border-radius:16px;position:relative;z-index:0;isolation:isolate;background:#0b1020;border:1px solid var(--line)}
+  body.ride #route-map{height:min(52vh,460px)}
+  .leaflet-control-attribution{background:rgba(6,8,14,.72) !important;color:#8c98b0 !important;font-size:10px}
+  .leaflet-control-attribution a{color:#aab6cc !important}
+  .map-fsbtn{position:absolute;top:10px;right:10px;z-index:1000;width:36px;height:36px;border-radius:10px;font-size:18px;background:rgba(8,11,18,.78);border:1px solid var(--line2);backdrop-filter:blur(8px)}
+  .map-fsbtn:hover{background:rgba(30,38,58,.9)}
+  #map-wrap.fs .map-fsbtn{display:none}
+  body.mapfs{overflow:hidden}
+  #map-wrap.fs{position:fixed;inset:0;z-index:300;margin:0;background:#06080e}
+  #map-wrap.fs #route-map{position:absolute;inset:0;height:auto;border-radius:0;border:0}
+  #map-wrap.fs .leaflet-top.leaflet-left{top:auto;bottom:128px}
+  #map-wrap.fs .leaflet-bottom{bottom:122px}
+  .hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:1000;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+  #map-wrap.fs .hud{display:block}
+  .hud>*{position:absolute}
+  .hud-top{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .hud-tiles{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+  .ht{min-width:66px;padding:6px 10px;border-radius:12px;background:rgba(8,11,18,.74);border:1px solid var(--line2);backdrop-filter:blur(10px);text-align:center;display:flex;flex-direction:column;justify-content:center}
+  .ht b{font-family:var(--display);font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .ht i{font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+  .ht.gear{flex-direction:row;align-items:center;gap:6px;padding:4px 6px}
+  .hb{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.09);font-weight:800;font-size:15px;line-height:1}
+  .hb:active{transform:scale(.9)}
+  .hud-btns{display:flex;gap:6px;pointer-events:auto}
+  .hb.pill{width:auto;height:32px;padding:0 12px;font-size:12px;font-weight:700;background:rgba(8,11,18,.78);border:1px solid var(--line2);backdrop-filter:blur(8px);border-radius:10px}
+  .hb.pill.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1b0b00;border-color:transparent}
+  .hud-list{top:84px;right:10px;width:min(250px,46vw);display:grid;gap:5px;pointer-events:auto}
+  .hud-row{padding:6px 9px;border-radius:11px;background:rgba(8,11,18,.76);border:1px solid var(--line2);backdrop-filter:blur(10px);font-size:11.5px}
+  .hud-row.me{border-color:var(--orange)} .hud-row.stale{opacity:.45}
+  .hud-row .l1{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+  .hud-row .l1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hud-row .l2{color:var(--mut);font-family:var(--mono);font-size:10.5px;margin-top:2px}
+  .hud-row em{font-style:normal;font-family:var(--mono);white-space:nowrap}
+  .hud-row em.ahead{color:var(--bad)} .hud-row em.behind{color:var(--ok)}
+  .hud-bottom{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:8px 10px 6px;border-radius:14px;background:rgba(8,11,18,.78);border:1px solid var(--line2);backdrop-filter:blur(10px);pointer-events:auto}
+  .hud-stats{display:flex;gap:18px;flex-wrap:wrap;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+  .hud-stats b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:0;color:var(--text);margin-top:1px}
+  canvas#hud-prof{width:100%;height:64px;display:block}
+  .hud-cd{left:0;right:0;top:34%;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(90px,24vw,220px);color:#fff;text-shadow:0 0 50px rgba(255,106,31,.9);opacity:0;pointer-events:none}
+  .hud-cd.show{animation:cd .9s ease-out}
+  @keyframes cd{0%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(.85)}}
+  @media (max-width:620px){.ht{min-width:54px;padding:5px 7px}.ht b{font-size:21px}.hud-list{top:128px}}
+  .map-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px;color:var(--mut)}
+  .map-ctl input[type=text]{background:rgba(0,0,0,.3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:6px 9px;font-family:var(--mono);font-size:12px;width:190px}
 </style>
+
 </head>
 <body>
+<div class="ambient" id="ambient"></div>
 <div id="toasts"></div>
 
 <header class="top"><div class="wrap">
@@ -240,6 +324,8 @@
     <button class="chip" id="chip-trainer" type="button"><i class="dot" id="chip-trainer-dot"></i>Trainer</button>
     <button class="chip" id="chip-controller" type="button"><i class="dot" id="chip-controller-dot"></i>Controller</button>
     <button class="btn" id="diag-btn" type="button">Diagnose <span class="badge" id="diag-badge">·</span></button>
+    <button class="btn primary" id="ride-btn" type="button" title="Fahrmodus (Taste R)">🚴 Fahrmodus</button>
+    <button class="btn icon" id="sound-btn" type="button" title="Schalt-Sound an/aus">🔊</button>
     <button class="btn icon" id="help-btn" type="button" title="Hilfe">?</button>
   </div>
 </div></header>
@@ -321,7 +407,7 @@
         <svg viewBox="0 0 200 200" id="cad-gauge" aria-hidden="true"></svg>
         <div class="gauge-center"><div class="big" id="live-cadence">0</div><div class="unit">U/min</div><div class="zone-name" id="cad-name">–</div></div>
       </div>
-      <div class="gauge-foot"><div>Tempo<b id="live-speed">0.0 km/h</b></div><div>Ø Trittfreq.<b id="avg-cad">0</b></div></div>
+      <div class="gauge-foot"><div>Tempo<b id="live-speed">0.0 km/h</b></div><div>Verbrannt<b id="live-kcal">0 kcal</b></div><div>Ø Trittfreq.<b id="avg-cad">0</b></div></div>
     </div>
   </section>
 
@@ -338,6 +424,7 @@
       <div class="stat"><span>Ø Leistung</span><b id="st-avg">0</b> <small>W</small></div>
       <div class="stat"><span>Max. Leistung</span><b id="st-max">0</b> <small>W</small></div>
       <div class="stat"><span>Tempo</span><b id="st-speed">0.0</b> <small>km/h</small></div>
+      <div class="stat"><span>Kalorien</span><b id="st-kcal">0</b> <small>kcal</small></div>
     </div>
     <div class="stat-actions">
       <button class="btn small" id="timer-toggle" type="button">Start</button>
@@ -345,8 +432,86 @@
     </div>
   </section>
 
+  <!-- ===== ROUTE (GPX) ===== -->
+  <section class="card" id="route-card">
+    <div class="card-head"><span class="eyebrow">Route (GPX)</span><span class="tag" id="route-tag">keine Route</span></div>
+    <div class="route-load" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="file" id="gpx-file" accept=".gpx,application/gpx+xml,text/xml" class="hidden">
+      <button class="btn primary small" id="gpx-btn" type="button">GPX laden</button>
+      <button class="btn small hidden" id="route-toggle" type="button">Route pausieren</button>
+      <button class="btn small hidden" id="route-clear" type="button">Entfernen</button>
+    </div>
+    <p class="hint" id="route-hint" style="padding:8px 0 0">GPX-Datei laden und losfahren: Der Trainer folgt der Steigung der Strecke. Deine Gänge verschieben sie nach oben oder unten.</p>
+    <div id="route-body" class="hidden">
+      <div class="map-ctl">
+        <label>Karte <select id="map-style"></select></label>
+        <label><input type="checkbox" id="map-follow" checked style="accent-color:var(--orange)"> Karte folgt mir</label>
+        <input type="text" id="map-key" placeholder="MapTiler-Key (optional)" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="map-wrap">
+        <div id="route-map"></div>
+        <button class="map-fsbtn" id="map-fs-btn" type="button" title="Vollbild (Taste M)">⛶</button>
+        <div class="hud" id="hud">
+          <div class="hud-top">
+            <div class="hud-tiles">
+              <div class="ht"><b id="h-spd">0.0</b><i>km/h</i></div>
+              <div class="ht"><b id="h-pwr">0</b><i>Watt</i></div>
+              <div class="ht"><b id="h-cad">0</b><i>U/min</i></div>
+              <div class="ht gear"><button class="hb" id="h-dn" type="button" aria-label="Runterschalten">−</button><div><b id="h-gear">8</b><i>Gang</i></div><button class="hb" id="h-up" type="button" aria-label="Hochschalten">+</button></div>
+              <div class="ht"><b id="h-grade">–</b><i>Ziel</i></div>
+            </div>
+            <div class="hud-btns">
+              <button class="hb pill hidden" id="h-go" type="button">▶ Start</button>
+              <button class="hb pill" id="h-follow" type="button">⌖ Folgen</button>
+              <button class="hb pill" id="h-close" type="button">✕</button>
+            </div>
+          </div>
+          <div class="hud-list hidden" id="hud-list"></div>
+          <div class="hud-bottom">
+            <div class="hud-stats">
+              <div>Zeit<b id="h-time">00:00:00</b></div><div>Strecke<b id="h-dist">–</b></div>
+              <div>Anstieg<b id="h-climb">–</b></div><div>Steigung<b id="h-rgrade">–</b></div>
+            </div>
+            <canvas id="hud-prof"></canvas>
+          </div>
+          <div class="hud-cd" id="hud-cd"></div>
+        </div>
+      </div>
+      <canvas id="route-canvas"></canvas>
+      <div class="rstats">
+        <div class="stat"><span>Position</span><b id="r-pos">0.0</b> <small>/ <span id="r-total">0</span> km</small></div>
+        <div class="stat"><span>Steigung Strecke</span><b id="r-grade">0.0</b> <small>%</small></div>
+        <div class="stat"><span>Höhenmeter</span><b id="r-gain">0</b> <small>/ <span id="r-gain-total">0</span> hm</small></div>
+        <div class="stat"><span>Noch</span><b id="r-left">0.0</b> <small>km</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RENNEN (LIVE) ===== -->
+  <section class="card" id="race-card">
+    <div class="card-head"><span class="eyebrow">Rennen (Live)</span><span class="tag" id="rc-tag">offline</span></div>
+    <div class="rc-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="text" id="rc-name" class="rc-in" placeholder="Dein Name" maxlength="20" autocomplete="off">
+      <button class="btn primary small" id="rc-host" type="button">Rennen erstellen</button>
+      <input type="text" id="rc-link" class="rc-in" style="width:250px" placeholder="Einladungslink einfügen" autocomplete="off" spellcheck="false">
+      <button class="btn small" id="rc-copy" type="button">Link kopieren</button>
+      <button class="btn small" id="rc-join" type="button">Beitreten</button>
+      <button class="btn small hidden" id="rc-cd" type="button">Countdown starten</button>
+      <button class="btn small hidden" id="rc-leave" type="button">Verlassen</button>
+    </div>
+    <div class="rc-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input type="file" id="fit-file" accept=".fit" class="hidden">
+      <button class="btn small" id="ghost-btn" type="button">Geist laden (FIT)</button>
+      <button class="btn primary small hidden" id="ghost-go" type="button">Gegen Geist starten</button>
+      <button class="btn small hidden" id="ghost-clear" type="button">Geist entfernen</button>
+      <span class="hint" id="ghost-info" style="padding:0"></span>
+    </div>
+    <p class="hint" id="rc-status" style="padding:8px 0 0">Beide laden dieselbe GPX. Einer erstellt das Rennen und schickt den Link, der andere fügt ihn ein und tritt bei.</p>
+    <div id="rc-list" style="display:grid;gap:6px;margin-top:10px"></div>
+  </section>
+
   <!-- ===== SETTINGS ===== -->
-  <section class="card">
+  <section class="card" id="settings">
     <div class="card-head"><span class="eyebrow">Einstellungen</span></div>
     <div class="settings">
       <div class="setting">Modus
@@ -465,7 +630,7 @@ const S = {
   power: 0, cadence: 0, speed: 0,
   powerSum: 0, powerN: 0, maxPower: 0, cadSum: 0, cadN: 0,
   recentPower: [],
-  running: false, elapsed: 0, dist: 0,
+  running: false, elapsed: 0, dist: 0, kj: 0,
   btAvailable: null,
   upHex: LS.get(KEY_UP), downHex: LS.get(KEY_DOWN)
 };
@@ -609,8 +774,10 @@ async function ftmsWrite(bytes, retry = true){
   }
 }
 function applyGear(){
+  routeLabel();
   if (!T.ctrl || T.status !== 'connected') return;
-  const t = target(S.gear);
+  const t = Object.assign({}, target(S.gear));
+  if (S.mode === 'sim' && routeActive()){ t.value = effGrade(); lastRouteSent = t.value; t.display = `${t.value >= 0 ? '+' : ''}${t.value.toFixed(1)} %`; }
   if (S.mode === 'sim'){
     const buf = new ArrayBuffer(7), v = new DataView(buf);
     v.setUint8(0, 0x11); v.setInt16(1, 0, true); v.setInt16(3, Math.round(t.value * 100), true);
@@ -627,7 +794,9 @@ function applyGear(){
 function setGear(n, source = 'ui'){
   const g = clamp(n, 1, S.maxGears);
   const changed = g !== S.gear;
+  const prevGear = S.gear;
   S.gear = g; saveSettings(); renderGear(changed); applyGear();
+  if (changed) shiftFx(g > prevGear, g);
   if (source !== 'ui'){ const b = $(source === 'up' ? 'shift-up' : 'shift-down'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 140); }
 }
 const shiftUp   = src => S.gear < S.maxGears ? setGear(S.gear + 1, src) : log('Schaltung', 'Höchster Gang erreicht.');
@@ -1196,6 +1365,10 @@ function renderLive(){
   $('live-cadence').textContent = S.cadence; $('cad-name').textContent = cn; $('cad-name').style.color = cc;
   $('live-speed').textContent = `${S.speed.toFixed(1)} km/h`; $('st-speed').textContent = S.speed.toFixed(1);
   $('avg-cad').textContent = S.cadN ? Math.round(S.cadSum / S.cadN) : 0;
+  const rs = document.documentElement.style;
+  rs.setProperty('--zone', S.power ? z.c : '#38bdf8');
+  rs.setProperty('--amb', S.power ? (0.10 + clamp(S.power / S.ftp, 0, 1.6) * 0.14).toFixed(2) : '0');
+  hudRender();
 }
 
 /* =====================================================================
@@ -1244,10 +1417,11 @@ const fmtDur = s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].ma
 function startTimer(){ S.running = true; $('timer-toggle').textContent = 'Pause'; }
 function pauseTimer(){ S.running = false; $('timer-toggle').textContent = S.elapsed ? 'Weiter' : 'Start'; }
 function resetTimer(){
-  S.running = false; S.elapsed = 0; S.dist = 0; S.powerSum = S.powerN = S.maxPower = S.cadSum = S.cadN = 0;
+  S.running = false; S.elapsed = 0; S.dist = 0; S.kj = 0; S.powerSum = S.powerN = S.maxPower = S.cadSum = S.cadN = 0;
   $('timer-toggle').textContent = 'Start'; renderStats(); renderLive();
 }
 function renderStats(){
+  $('st-kcal').textContent = Math.round(S.kj); $('live-kcal').textContent = `${Math.round(S.kj)} kcal`;
   $('st-time').textContent = fmtDur(S.elapsed); $('st-dist').textContent = S.dist.toFixed(2);
   $('st-avg').textContent = S.powerN ? Math.round(S.powerSum / S.powerN) : 0; $('st-max').textContent = S.maxPower;
 }
@@ -1262,9 +1436,9 @@ setInterval(() => {
     if (S.power > 0){ S.powerSum += S.power; S.powerN++; S.maxPower = Math.max(S.maxPower, S.power); }
     if (S.cadence > 0){ S.cadSum += S.cadence; S.cadN++; }
     let v = S.speed; if (!v && S.power > 0) v = Math.pow(S.power / 0.25, 1 / 2.6);
-    S.dist += v / 3600;
+    S.dist += v / 3600; S.kj += S.power / 1000;
   }
-  renderStats(); renderLive(); drawGraph();
+  renderStats(); renderLive(); drawGraph(); routeTick(); ghostTick(); rcTick();
   // Zombie-Check: Browser meldet „connected“, Gerät ist aber weg
   for (const [X, l, s] of [[T, 'Trainer', setupTrainer], [C, 'Controller', setupController]])
     if (X.status === 'connected' && X.dev && !X.dev.gatt.connected) handleGone(X, l, s);
@@ -1330,8 +1504,499 @@ document.addEventListener('visibilitychange', () => {
   for (const [X, l, s] of [[T, 'Trainer', setupTrainer], [C, 'Controller', setupController]])
     if (X.status === 'connected' && X.dev && !X.dev.gatt.connected) handleGone(X, l, s);
 });
-window.addEventListener('resize', drawGraph);
+window.addEventListener('resize', () => { drawGraph(); drawRoute(); if (fsActive()) drawRoute($('hud-prof')); });
 if (hasBLE() && navigator.bluetooth.addEventListener) navigator.bluetooth.addEventListener('availabilitychanged', e => { S.btAvailable = e.value; log('System', `Bluetooth ${e.value ? 'eingeschaltet' : 'ausgeschaltet'}`, e.value ? 'ok' : 'err'); updateBanner(); });
+
+
+/* =====================================================================
+   UPGRADE: Schalt-Feedback, Fahrmodus
+   ===================================================================== */
+let soundOn = LS.get('zs_sound', '1') !== '0', audioCtx = null;
+function syncSound(){ $('sound-btn').textContent = soundOn ? '🔊' : '🔇'; }
+function shiftFx(up, g){
+  const card = document.querySelector('.gear-card');
+  card.classList.remove('shocked'); void card.offsetWidth; card.classList.add('shocked');
+  try{ if (navigator.vibrate) navigator.vibrate(up ? 18 : [10, 30, 10]); }catch{}
+  if (!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime, o = audioCtx.createOscillator(), a = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(320 + g * 16, t0); o.frequency.exponentialRampToValueAtTime((320 + g * 16) * (up ? 1.35 : 0.74), t0 + .09);
+    a.gain.setValueAtTime(.0001, t0); a.gain.exponentialRampToValueAtTime(.10, t0 + .012); a.gain.exponentialRampToValueAtTime(.0001, t0 + .13);
+    o.connect(a); a.connect(audioCtx.destination); o.start(t0); o.stop(t0 + .14);
+  }catch{}
+}
+$('sound-btn').addEventListener('click', () => { soundOn = !soundOn; LS.set('zs_sound', soundOn ? '1' : '0'); syncSound(); toast(soundOn ? 'Schalt-Sound an.' : 'Schalt-Sound aus.', 'info'); });
+function setRide(on){
+  document.body.classList.toggle('ride', on);
+  $('ride-btn').textContent = on ? '✕ Fahrmodus beenden' : '🚴 Fahrmodus';
+  try{ if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }catch{}
+  keepAwake(); setTimeout(() => { drawGraph(); drawRoute(); if (map) map.invalidateSize(); }, 60);
+}
+$('ride-btn').addEventListener('click', () => setRide(!document.body.classList.contains('ride')));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('ride')) setRide(false); });
+window.addEventListener('keydown', e => {
+  const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('help').open) return;
+  if (e.key === 'r' || e.key === 'R') setRide(!document.body.classList.contains('ride'));
+});
+
+/* =====================================================================
+   UPGRADE: GPX-Route
+   ===================================================================== */
+let route = null, lastRouteSent = null;
+const routeActive = () => !!(route && route.on && !route.done && S.mode === 'sim');
+const routePos = () => { const m = S.dist * 1000; if (m < route.start) route.start = m; return Math.max(0, m - route.start); };
+const routeIdx = m => clamp(Math.floor(m / route.step), 0, route.grade.length - 1);
+const fmtG = g => `${g >= 0 ? '+' : ''}${g.toFixed(1)} %`;
+function effGrade(){
+  const g = route.grade[routeIdx(routePos())] + (target(S.gear).value - target(8).value);
+  return clamp(Number(g.toFixed(1)), -15, 25);
+}
+function routeLabel(){
+  if (!routeActive()) return;
+  $('target-lbl').textContent = 'Route + Gang'; $('target-val').textContent = fmtG(effGrade());
+}
+function parseGpx(text){
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('Das ist keine gültige GPX-Datei.');
+  let nodes = Array.from(doc.getElementsByTagName('trkpt'));
+  if (nodes.length < 2) nodes = Array.from(doc.getElementsByTagName('rtept'));
+  const pts = nodes.map(n => { const e = n.getElementsByTagName('ele')[0]; return { la: parseFloat(n.getAttribute('lat')), lo: parseFloat(n.getAttribute('lon')), el: e ? parseFloat(e.textContent) : NaN }; })
+    .filter(p => isFinite(p.la) && isFinite(p.lo));
+  if (pts.length < 2) throw new Error('Keine Trackpunkte in der Datei gefunden.');
+  return buildRoute(pts);
+}
+function buildRoute(pts){
+  const hasEle = pts.filter(p => isFinite(p.el)).length > pts.length / 2;
+  let last = 0; pts.forEach(p => { if (isFinite(p.el)) last = p.el; else p.el = last; });
+  const cum = [0], R = 6371000, rad = Math.PI / 180;
+  for (let i = 1; i < pts.length; i++){
+    const a = pts[i - 1], b = pts[i], dla = (b.la - a.la) * rad, dlo = (b.lo - a.lo) * rad;
+    const h = Math.sin(dla / 2) ** 2 + Math.cos(a.la * rad) * Math.cos(b.la * rad) * Math.sin(dlo / 2) ** 2;
+    cum.push(cum[i - 1] + 2 * R * Math.asin(Math.min(1, Math.sqrt(h))));
+  }
+  const total = cum[cum.length - 1];
+  if (total < 200) throw new Error('Die Strecke ist kürzer als 200 m.');
+  const step = 10, n = Math.floor(total / step) + 1, raw = new Array(n), ll = new Array(n);
+  let j = 0;
+  for (let i = 0; i < n; i++){
+    const m = i * step; while (j < pts.length - 2 && cum[j + 1] < m) j++;
+    const span = cum[j + 1] - cum[j], f = span > 0 ? clamp((m - cum[j]) / span, 0, 1) : 0;
+    raw[i] = pts[j].el + (pts[j + 1].el - pts[j].el) * f;
+    ll[i] = [pts[j].la + (pts[j + 1].la - pts[j].la) * f, pts[j].lo + (pts[j + 1].lo - pts[j].lo) * f];
+  }
+  const ele = raw.map((_, i) => { let a = 0, c = 0; for (let k = Math.max(0, i - 5); k <= Math.min(n - 1, i + 5); k++){ a += raw[k]; c++; } return a / c; });
+  const grade = ele.map((_, i) => { const lo = Math.max(0, i - 4), hi = Math.min(n - 1, i + 4); return hi > lo ? clamp((ele[hi] - ele[lo]) / ((hi - lo) * step) * 100, -15, 25) : 0; });
+  const gainAt = [0]; for (let i = 1; i < n; i++) gainAt.push(gainAt[i - 1] + Math.max(0, ele[i] - ele[i - 1]));
+  return { total, step, ll, ele, grade, gainAt, gain: gainAt[n - 1], hasEle, min: Math.min(...ele), max: Math.max(...ele), on: true, done: false, start: S.dist * 1000 };
+}
+function drawRoute(cv){
+  cv = cv || $('route-canvas'); if (!route || !cv.clientWidth) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const span = Math.max(30, route.max - route.min), padT = 10, padB = 6, n = route.ele.length;
+  const X = i => i / (n - 1) * w, Y = e => padT + (1 - (e - route.min) / span) * (h - padT - padB);
+  const path = (upto) => { x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= upto; i++) x.lineTo(X(i), Y(route.ele[i])); x.lineTo(X(upto), h); x.closePath(); };
+  const pi = routeIdx(routePos());
+  path(n - 1); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill();
+  path(pi); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,106,31,.75)'); g.addColorStop(1, 'rgba(255,161,31,.12)'); x.fillStyle = g; x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.5; x.beginPath();
+  route.ele.forEach((e, i) => i ? x.lineTo(X(i), Y(e)) : x.moveTo(X(i), Y(e))); x.stroke();
+  x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(X(pi), 0); x.lineTo(X(pi), h); x.stroke();
+  x.fillStyle = '#fff'; x.shadowColor = '#ff6a1f'; x.shadowBlur = 12; x.beginPath(); x.arc(X(pi), Y(route.ele[pi]), 5, 0, 7); x.fill(); x.shadowBlur = 0;
+  for (const r of Object.values(rc.riders)){ if (r.stale) continue; const k = routeIdx(r.m); x.fillStyle = rcColor(r.id); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(X(k), Y(route.ele[k]), 4.5, 0, 7); x.fill(); x.stroke(); }
+}
+function renderRouteInfo(m){
+  const i = routeIdx(m);
+  $('r-pos').textContent = (Math.min(m, route.total) / 1000).toFixed(1); $('r-total').textContent = (route.total / 1000).toFixed(1);
+  $('r-grade').textContent = route.done ? '–' : route.grade[i].toFixed(1);
+  $('r-gain').textContent = Math.round(route.gainAt[i]); $('r-gain-total').textContent = Math.round(route.gain);
+  $('r-left').textContent = (Math.max(0, route.total - m) / 1000).toFixed(1);
+  $('route-hint').textContent = route.done ? 'Ziel erreicht 🏁' : !route.on ? 'Route pausiert – der Trainer nutzt wieder nur deinen Gang.' : S.mode !== 'sim' ? 'Für die Route auf Modus „Steigung %“ stellen.' : S.running ? '' : 'Timer starten (Start), damit die Distanz zählt.';
+}
+function routeTick(){
+  if (!route) return;
+  const m = routePos();
+  if (route.done && m < route.total) route.done = false;
+  if (!route.done && m >= route.total){ route.done = true; toast('Du hast das Ziel erreicht! 🏁', 'success', 'Route'); log('Route', 'Ziel erreicht.', 'ok'); renderGear(false); applyGear(); }
+  renderRouteInfo(m); drawRoute(); if (fsActive()) drawRoute($('hud-prof')); routeLabel(); updateMap();
+  if (routeActive() && (lastRouteSent === null || Math.abs(effGrade() - lastRouteSent) >= 0.2)) applyGear();
+}
+function routeReset(){ lastRouteSent = null; renderGear(false); applyGear(); }
+$('gpx-btn').addEventListener('click', () => $('gpx-file').click());
+$('gpx-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{
+    installRoute(parseGpx(await f.text()), f.name);
+  }catch(err){ toast(err.message || String(err), 'error', 'GPX laden fehlgeschlagen'); }
+  e.target.value = '';
+});
+$('route-toggle').addEventListener('click', () => { if (!route) return; route.on = !route.on; $('route-toggle').textContent = route.on ? 'Route pausieren' : 'Route fortsetzen'; routeReset(); routeTick(); });
+$('route-clear').addEventListener('click', () => {
+  destroyMap(); route = null; $('route-body').classList.add('hidden'); $('route-toggle').classList.add('hidden'); $('route-clear').classList.add('hidden');
+  $('route-tag').textContent = 'keine Route'; $('route-hint').textContent = 'GPX-Datei laden und losfahren: Der Trainer folgt der Steigung der Strecke. Deine Gänge verschieben sie nach oben oder unten.'; routeReset();
+});
+
+
+/* =====================================================================
+   UPGRADE: Karte (Leaflet + OSM / CARTO / MapTiler)
+   ===================================================================== */
+const LF = window.L;   // Leaflet – das lokale `L` (Tasten-Lernmodus) würde es überdecken
+let map = null, baseLayer = null, doneLine = null, posMarker = null, lastMapIdx = -1;
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const mapStyles = () => {
+  const key = (LS.get('zs_maptiler', '') || '').trim(), k = encodeURIComponent(key);
+  const list = [
+    { id: 'dark', name: 'Dunkel (CARTO)', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr: `${OSM_ATTR} © <a href="https://carto.com/attributions">CARTO</a>`, sub: 'abcd', max: 19 },
+    { id: 'osm', name: 'OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM_ATTR, sub: 'abc', max: 19 }
+  ];
+  if (key){
+    const mt = `© <a href="https://www.maptiler.com/copyright/">MapTiler</a> ${OSM_ATTR}`;
+    list.push({ id: 'mt-outdoor', name: 'MapTiler Outdoor', url: `https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key=${k}`, attr: mt, sub: 'abc', max: 22 },
+               { id: 'mt-streets', name: 'MapTiler Straßen', url: `https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=${k}`, attr: mt, sub: 'abc', max: 22 },
+               { id: 'mt-sat', name: 'MapTiler Satellit', url: `https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=${k}`, attr: mt, sub: 'abc', max: 20 });
+  }
+  return list;
+};
+function fillMapStyles(){
+  const sel = $('map-style'), list = mapStyles(), cur = LS.get('zs_mapstyle', 'dark');
+  sel.innerHTML = ''; list.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); });
+  sel.value = list.some(m => m.id === cur) ? cur : 'dark';
+}
+function applyMapStyle(){
+  if (!map) return;
+  const m = mapStyles().find(x => x.id === $('map-style').value) || mapStyles()[0];
+  if (baseLayer) map.removeLayer(baseLayer);
+  baseLayer = LF.tileLayer(m.url, { attribution: m.attr, subdomains: m.sub, maxZoom: m.max }).addTo(map);
+  baseLayer.bringToBack();
+  let ok = 0, errs = 0;
+  baseLayer.on('tileload', () => { ok++; });
+  baseLayer.on('tileerror', () => {
+    errs++; if (errs !== 4 || ok) return;
+    const local = location.protocol === 'file:';
+    log('Karte', `Kacheln laden nicht (${m.name})${local ? ' – Seite läuft als file://' : ''}`, 'err');
+    toast(local ? 'Die Seite läuft direkt aus einer Datei (file://), dann senden Kartenserver oft keine Kacheln. Starte einen lokalen Server (python3 -m http.server) und öffne http://localhost:8000 – oder nutze GitHub Pages.' : 'Die Kartenkacheln laden nicht. Internet, Werbeblocker oder MapTiler-Key prüfen – oder einen anderen Kartenstil wählen.', 'error', 'Karte bleibt leer');
+  });
+}
+function buildMap(){
+  destroyMap();
+  if (!LF || !LF.map){ $('route-map').textContent = 'Karte konnte nicht geladen werden (Leaflet fehlt – offline?).'; return; }
+  fillMapStyles();
+  map = LF.map('route-map', { zoomControl: true, attributionControl: true });
+  applyMapStyle();
+  LF.polyline(route.ll, { color: '#0b1020', weight: 10, opacity: .55, lineJoin: 'round' }).addTo(map);
+  LF.polyline(route.ll, { color: '#38bdf8', weight: 6, opacity: .95, lineJoin: 'round' }).addTo(map);
+  doneLine = LF.polyline([route.ll[0]], { color: '#ff6a1f', weight: 6, opacity: 1, lineJoin: 'round' }).addTo(map);
+  LF.circleMarker(route.ll[route.ll.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#34d399', fillOpacity: 1 }).addTo(map);
+  posMarker = LF.circleMarker(route.ll[0], { radius: 9, color: '#ff6a1f', weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(map);
+  $('map-follow').checked = false; route.autoFollow = false;
+  map.fitBounds(LF.latLngBounds(route.ll), { padding: [24, 24] });
+  map.on('dragstart', () => { $('map-follow').checked = false; });
+  lastMapIdx = -1; setTimeout(() => { if (map){ map.invalidateSize(); map.fitBounds(LF.latLngBounds(route.ll), { padding: [24, 24] }); updateMap(true); } }, 80);
+}
+function destroyMap(){ Object.values(rc.riders).forEach(r => { r.mk = null; }); if (map){ try{ map.remove(); }catch{} } map = baseLayer = doneLine = posMarker = null; }
+function updateMap(force){
+  if (!map || !route) return;
+  const i = routeIdx(routePos());
+  if (!route.autoFollow && S.running && routePos() > 30){ route.autoFollow = true; $('map-follow').checked = true; }
+  if (i === lastMapIdx && !force) return; lastMapIdx = i;
+  doneLine.setLatLngs(route.ll.slice(0, i + 1)); posMarker.setLatLng(route.ll[i]);
+  if ($('map-follow').checked) map.setView(route.ll[i], Math.max(map.getZoom(), 15), { animate: false });
+}
+$('map-style').addEventListener('change', e => { LS.set('zs_mapstyle', e.target.value); applyMapStyle(); });
+$('map-follow').addEventListener('change', e => { if (e.target.checked){ lastMapIdx = -1; updateMap(true); } else if (map && route) map.fitBounds(LF.latLngBounds(route.ll), { padding: [24, 24] }); });
+$('map-key').value = LS.get('zs_maptiler', '') || '';
+$('map-key').addEventListener('change', e => { LS.set('zs_maptiler', e.target.value.trim()); fillMapStyles(); applyMapStyle(); toast(e.target.value.trim() ? 'MapTiler-Karten sind jetzt in der Auswahl.' : 'MapTiler-Key entfernt.', 'success'); });
+
+
+/* =====================================================================
+   UPGRADE: Live-Rennen (WebRTC über PeerJS, ohne eigenen Server)
+   ===================================================================== */
+const PeerLib = window.Peer;
+const rc = { peer: null, host: false, conns: [], hostConn: null, riders: {}, active: false, t0: 0, myFin: 0, sentFin: false, cdTimer: null };
+const RC_COL = ['#22d3ee', '#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#60a5fa'];
+const rcColor = id => { if (id === 'ghost') return '#c4b5fd'; let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return RC_COL[h % RC_COL.length]; };
+const rcName = () => $('rc-name').value.trim().slice(0, 20) || 'Fahrer';
+const rcStatus = t => { $('rc-status').textContent = t; };
+function rcUI(){
+  const on = rc.active; $('rc-tag').textContent = !on ? 'offline' : rc.host ? 'Gastgeber' : 'verbunden';
+  $('rc-host').classList.toggle('hidden', on); $('rc-join').classList.toggle('hidden', on); $('rc-leave').classList.toggle('hidden', !on);
+  $('rc-cd').classList.toggle('hidden', !(on && rc.host)); $('rc-copy').classList.toggle('hidden', !(on && rc.host));
+  $('rc-link').classList.toggle('hidden', on && !rc.host);
+}
+function rcSend(msg){
+  if (rc.host) rc.conns.forEach(c => { try{ if (c.open) c.send(msg); }catch{} });
+  else if (rc.hostConn && rc.hostConn.open){ try{ rc.hostConn.send(msg); }catch{} }
+}
+function rcHandle(msg, from){
+  if (!msg || typeof msg !== 'object') return;
+  if (rc.host) rc.conns.forEach(c => { if (c !== from && c.open){ try{ c.send(msg); }catch{} } });   // Host leitet weiter
+  if (msg.t === 'p'){
+    const first = !rc.riders[msg.id], r = rc.riders[msg.id] = Object.assign(rc.riders[msg.id] || { id: msg.id }, { n: String(msg.n || 'Fahrer').slice(0, 20), m: +msg.m || 0, w: +msg.w || 0, v: +msg.v || 0, fin: +msg.fin || 0, ts: Date.now(), stale: false });
+    if (first){ toast(`${r.n} ist dabei.`, 'info', 'Rennen'); if (route && msg.tot && Math.abs(msg.tot - route.total) > route.total * 0.01) toast(`${r.n} hat eine andere Streckenlänge (${(msg.tot / 1000).toFixed(1)} km). Habt ihr dieselbe GPX?`, 'warn', 'Achtung'); }
+  } else if (msg.t === 'cd') rcCountdown(+msg.s || 5);
+  else if (msg.t === 'bye'){ const r = rc.riders[msg.id]; if (r && r.mk && map) map.removeLayer(r.mk); delete rc.riders[msg.id]; }
+}
+function rcCountdown(sec){
+  clearInterval(rc.cdTimer); let n = sec;
+  const step = () => { if (n > 0){ toast(String(n), 'warn', 'Rennstart'); hudCd(String(n)); shiftFx(true, 8); n--; } else { clearInterval(rc.cdTimer); hudCd('LOS!'); rcGo(); } };
+  step(); rc.cdTimer = setInterval(step, 1000);
+}
+function rcGo(){
+  if (route){ route.start = S.dist * 1000; route.done = false; lastMapIdx = -1; }
+  rc.t0 = Date.now(); rc.myFin = 0; rc.sentFin = false; if (!S.running) startTimer();
+  toast('LOS! 🏁', 'success', 'Rennen'); shiftFx(true, 24); log('Rennen', 'Start!', 'ok');
+}
+function rcOpen(host){
+  if (!PeerLib){ toast('PeerJS konnte nicht geladen werden – Rennen braucht Internet.', 'error', 'Rennen'); return; }
+  let joinId = null;
+  if (!host){ const m = ($('rc-link').value.match(/race=([a-z0-9-]+)/i) || [])[1]; joinId = m; if (!joinId){ toast('Bitte den Einladungslink einfügen.', 'warn', 'Rennen'); return; } }
+  LS.set('zs_name', rcName()); rcLeave(true);
+  rc.host = host; rc.active = true; rcUI(); rcStatus('Verbinde mit Vermittlungsserver …');
+  const peer = rc.peer = new PeerLib(host ? 'zcs-' + Math.random().toString(36).slice(2, 8) : undefined);
+  peer.on('error', e => { log('Rennen', `PeerJS: ${e.type}`, 'err'); rcStatus(`Fehler: ${e.type === 'peer-unavailable' ? 'Rennen nicht gefunden – Link prüfen, Gastgeber muss online sein.' : e.type}`); toast(e.type === 'peer-unavailable' ? 'Rennen nicht gefunden. Ist der Gastgeber online und der Link vollständig?' : `Verbindungsfehler (${e.type}).`, 'error', 'Rennen'); if (e.type === 'peer-unavailable') rcLeave(true); });
+  peer.on('disconnected', () => { try{ peer.reconnect(); }catch{} });
+  peer.on('open', () => {
+    if (host){
+      $('rc-link').value = `${location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname}#race=${peer.id}`;
+      rcStatus('Rennen offen – Link kopieren und schicken. Dann beide GPX laden und „Countdown starten“.');
+    } else {
+      const c = rc.hostConn = peer.connect(joinId, { reliable: true });
+      c.on('open', () => rcStatus('Verbunden. Warte auf den Countdown des Gastgebers.'));
+      c.on('data', d => rcHandle(d, c));
+      c.on('close', () => { toast('Gastgeber hat das Rennen beendet.', 'warn', 'Rennen'); rcLeave(true); });
+    }
+  });
+  if (host) peer.on('connection', c => {
+    rc.conns.push(c);
+    c.on('open', () => rcStatus(`${rc.conns.length} Mitfahrer verbunden.`));
+    c.on('data', d => rcHandle(d, c));
+    c.on('close', () => { rc.conns = rc.conns.filter(x => x !== c); rcStatus(`${rc.conns.length} Mitfahrer verbunden.`); });
+  });
+}
+function rcLeave(silent){
+  clearInterval(rc.cdTimer);
+  try{ if (rc.peer){ rcSend({ t: 'bye', id: rc.peer.id }); rc.peer.destroy(); } }catch{}
+  Object.values(rc.riders).forEach(r => { if (r.mk && map) map.removeLayer(r.mk); });
+  rc.peer = null; rc.conns = []; rc.hostConn = null; rc.riders = {}; rc.active = false; rc.host = false;
+  rcUI(); $('rc-list').innerHTML = ''; if (!silent) rcStatus('Rennen verlassen.');
+}
+function rcTick(){
+  if (!ghost && (!rc.active || !rc.peer || !rc.peer.id)) return;
+  const now = Date.now();
+  if (route && route.done && !rc.sentFin && rc.t0){ rc.myFin = (now - rc.t0) / 1000; rc.sentFin = true; }
+  if (route && rc.active && rc.peer && rc.peer.id) rcSend({ t: 'p', id: rc.peer.id, n: rcName(), m: Math.round(routePos()), w: S.power, v: S.speed, tot: Math.round(route.total), fin: rc.myFin });
+  Object.values(rc.riders).forEach(r => { r.stale = now - r.ts > 10000; });
+  if (map && route){
+    for (const r of Object.values(rc.riders)){
+      if (r.stale){ if (r.mk){ map.removeLayer(r.mk); r.mk = null; } continue; }
+      const ll = route.ll[routeIdx(r.m)];
+      if (!r.mk) r.mk = LF.circleMarker(ll, { radius: 8, color: '#fff', weight: 2, fillColor: rcColor(r.id), fillOpacity: 1 }).bindTooltip(r.n, { permanent: true, direction: 'top', offset: [0, -8] }).addTo(map);
+      else r.mk.setLatLng(ll);
+    }
+  }
+  rcRender();
+}
+function rcRender(){
+  const me = { id: 'me', n: rcName(), m: route ? routePos() : 0, w: S.power, fin: rc.myFin, me: true };
+  const list = [me, ...Object.values(rc.riders)].sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.m - a.m);
+  const box = $('rc-list'); box.innerHTML = '';
+  const myMs = Math.max(2, (S.speed || 0) / 3.6);
+  list.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'rc-row' + (r.me ? ' me' : '') + (r.stale ? ' stale' : '');
+    const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = i + 1;
+    const nm = document.createElement('span'); const dot = document.createElement('i'); dot.className = 'rc-dot'; dot.style.background = r.me ? '#fff' : rcColor(r.id);
+    nm.append(dot, document.createTextNode(`${r.n}${r.me ? ' (du)' : ''}`));
+    const st = document.createElement('span'); st.className = 'mono muted'; st.style.fontSize = '12px';
+    st.textContent = r.fin ? `🏁 ${fmtDur(Math.round(r.fin)).replace(/^00:/, '')}` : `${(r.m / 1000).toFixed(2)} km · ${r.w} W`;
+    const gap = document.createElement('span'); gap.className = 'gap';
+    if (!r.me && !r.fin && !me.fin){ const d = r.m - me.m; gap.textContent = r.stale ? 'Verbindung?' : `${d >= 0 ? '+' : '−'}${Math.round(Math.abs(d))} m · ${Math.round(Math.abs(d) / myMs)} s`; gap.classList.add(d >= 0 ? 'ahead' : 'behind'); }
+    row.append(pos, nm, st, gap); box.appendChild(row);
+  });
+  if (fsActive()) hudRiders(list, me, myMs);
+}
+$('rc-host').addEventListener('click', () => rcOpen(true));
+$('rc-join').addEventListener('click', () => rcOpen(false));
+$('rc-leave').addEventListener('click', () => rcLeave(false));
+$('rc-cd').addEventListener('click', () => { rcSend({ t: 'cd', s: 5 }); rcCountdown(5); });
+$('rc-copy').addEventListener('click', async () => { try{ await navigator.clipboard.writeText($('rc-link').value); toast('Einladungslink kopiert.', 'success'); }catch{ $('rc-link').select(); toast('Bitte den Link manuell kopieren.', 'warn'); } });
+$('rc-name').value = LS.get('zs_name', '') || '';
+if (/race=/.test(location.hash)){ $('rc-link').value = location.href; rcStatus('Einladung erkannt: Name eingeben, GPX laden und auf „Beitreten“ klicken.'); }
+rcUI();
+
+
+/* =====================================================================
+   UPGRADE: FIT-Dateien, Rennen gegen sich selbst (Geist)
+   ===================================================================== */
+let ghost = null;
+function installRoute(r, fname){
+  route = r; lastRouteSent = null;
+  if (S.mode !== 'sim'){ S.mode = 'sim'; syncSettingsUI(); saveSettings(); }
+  $('route-body').classList.remove('hidden'); $('route-toggle').classList.remove('hidden'); $('route-clear').classList.remove('hidden');
+  $('route-toggle').textContent = 'Route pausieren';
+  $('route-tag').textContent = `${fname.replace(/\.(gpx|fit)$/i, '').slice(0, 24)} · ${(route.total / 1000).toFixed(1)} km · ${Math.round(route.gain)} hm`;
+  log('Route', `${fname}: ${(route.total / 1000).toFixed(1)} km, ${Math.round(route.gain)} hm`, 'ok');
+  if (!route.hasEle) toast('Die Datei enthält keine Höhendaten – die Strecke wird flach gefahren.', 'warn', 'Route');
+  else toast('Route geladen. Timer starten und losfahren!', 'success', 'Route');
+  buildMap(); routeReset(); routeTick();
+}
+/* Minimaler FIT-Leser: liest nur „record“-Nachrichten (Zeit, Position, Distanz, Höhe, Leistung) */
+function parseFit(buf){
+  const dv = new DataView(buf);
+  if (buf.byteLength < 14 || dv.getUint8(0) < 12 || String.fromCharCode(dv.getUint8(8), dv.getUint8(9), dv.getUint8(10), dv.getUint8(11)) !== '.FIT') throw new Error('Das ist keine gültige FIT-Datei.');
+  const hl = dv.getUint8(0), end = Math.min(buf.byteLength - 2, hl + dv.getUint32(4, true));
+  const SZ = { 0: 1, 1: 1, 2: 1, 10: 1, 13: 1, 3: 2, 4: 2, 11: 2, 5: 4, 6: 4, 12: 4 }, SG = { 1: 1, 3: 1, 5: 1 };
+  const rdv = (t, n, o, le) => {
+    const bt = t & 0x1F; if (SZ[bt] !== n) return null; const sg = !!SG[bt]; let v;
+    if (n === 1) v = sg ? dv.getInt8(o) : dv.getUint8(o); else if (n === 2) v = sg ? dv.getInt16(o, le) : dv.getUint16(o, le); else v = sg ? dv.getInt32(o, le) : dv.getUint32(o, le);
+    if (bt >= 10 && bt <= 12) return v === 0 ? null : v;
+    return v === (sg ? 2 ** (8 * n - 1) - 1 : 2 ** (8 * n) - 1) ? null : v;
+  };
+  const defs = {}, recs = []; let p = hl, lastTs = 0;
+  const readMsg = (d, o, cts) => {
+    const m = {}; let q = o;
+    for (const f of d.fields){ const v = rdv(f.type, f.size, q, d.le); q += f.size; if (v !== null) m[f.num] = v; }
+    q += d.dev;
+    if (m[253] != null) lastTs = m[253]; else if (cts != null) m[253] = cts;
+    if (d.gm === 20 && m[253] != null){
+      const a = m[78] != null ? m[78] : m[2];
+      recs.push({ ts: m[253], lat: m[0], lon: m[1], dist: m[5] != null ? m[5] / 100 : null, alt: a != null ? a / 5 - 500 : null,
+        spd: m[73] != null ? m[73] / 1000 : m[6] != null ? m[6] / 1000 : null, pwr: m[7] != null ? m[7] : 0 });
+    }
+    return q;
+  };
+  while (p < end){
+    const h = dv.getUint8(p++);
+    if (h & 0x80){
+      const d = defs[(h >> 5) & 3]; if (!d) break;
+      let t = (lastTs & ~0x1F) + (h & 0x1F); if (t < lastTs) t += 0x20; lastTs = t;
+      p = readMsg(d, p, t);
+    } else if (h & 0x40){
+      const lt = h & 0x0F; p++; const le = dv.getUint8(p++) === 0, gm = dv.getUint16(p, le); p += 2;
+      const nf = dv.getUint8(p++), fields = [];
+      for (let i = 0; i < nf; i++){ fields.push({ num: dv.getUint8(p), size: dv.getUint8(p + 1), type: dv.getUint8(p + 2) }); p += 3; }
+      let dev = 0; if (h & 0x20){ const nd = dv.getUint8(p++); for (let i = 0; i < nd; i++){ dev += dv.getUint8(p + 1); p += 3; } }
+      defs[lt] = { le, gm, fields, dev };
+    } else {
+      const d = defs[h & 0x0F]; if (!d) break;
+      p = readMsg(d, p, null);
+    }
+  }
+  if (recs.length < 10) throw new Error('Keine Fahrdaten in der FIT-Datei gefunden.');
+  return recs;
+}
+function ghostFromFit(recs, name){
+  const t0 = recs[0].ts, t = [], d = [], w = [];
+  recs.forEach((r, i) => {
+    let dist = r.dist != null ? r.dist : (i ? d[i - 1] + (r.spd || 0) * (r.ts - recs[i - 1].ts) : 0);
+    if (i) dist = Math.max(dist, d[i - 1]);
+    if (i && r.ts <= recs[i - 1].ts) return;
+    t.push(r.ts - t0); d.push(dist); w.push(r.pwr || 0);
+  });
+  const d0 = d[0]; for (let i = 0; i < d.length; i++) d[i] -= d0;
+  if (d[d.length - 1] < 200) throw new Error('Die Fahrt in der Datei ist kürzer als 200 m.');
+  return { name, t, d, w, total: d[d.length - 1], dur: t[t.length - 1] };
+}
+function ghostAt(sec){
+  const t = ghost.t, n = t.length;
+  if (sec <= 0) return { d: 0, w: 0, v: 0 };
+  if (sec >= t[n - 1]) return { d: ghost.d[n - 1], w: 0, v: 0 };
+  let lo = 0, hi = n - 1; while (hi - lo > 1){ const mid = (lo + hi) >> 1; if (t[mid] <= sec) lo = mid; else hi = mid; }
+  const dt = Math.max(1e-6, t[hi] - t[lo]), f = (sec - t[lo]) / dt;
+  return { d: ghost.d[lo] + (ghost.d[hi] - ghost.d[lo]) * f, w: ghost.w[lo], v: (ghost.d[hi] - ghost.d[lo]) / dt * 3.6 };
+}
+function ghostTick(){
+  if (!ghost || !route) return;
+  const sec = rc.t0 ? (Date.now() - rc.t0) / 1000 : 0, g = ghostAt(sec);
+  const k = Math.abs(ghost.total - route.total) <= route.total * 0.05 ? route.total / ghost.total : 1;
+  rc.riders.ghost = Object.assign(rc.riders.ghost || { id: 'ghost' }, { n: `👻 ${ghost.name}`, m: Math.min(g.d * k, route.total), w: Math.round(g.w), v: g.v, fin: sec >= ghost.dur && rc.t0 ? ghost.dur : 0, ts: Date.now(), stale: false });
+}
+function ghostUI(){
+  const on = !!ghost;
+  $('ghost-go').classList.toggle('hidden', !on); $('ghost-clear').classList.toggle('hidden', !on);
+  $('ghost-info').textContent = on ? `👻 ${ghost.name} · ${(ghost.total / 1000).toFixed(1)} km · ${fmtDur(Math.round(ghost.dur))}` : '';
+}
+$('ghost-btn').addEventListener('click', () => $('fit-file').click());
+$('fit-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{
+    const recs = parseFit(await f.arrayBuffer());
+    ghost = ghostFromFit(recs, f.name.replace(/\.fit$/i, '').slice(0, 20) || 'Geist');
+    const gps = recs.filter(r => r.lat != null && r.lon != null);
+    if (!route){
+      if (gps.length > 50){ try{ installRoute(buildRoute(gps.map(r => ({ la: r.lat * 180 / 2147483648, lo: r.lon * 180 / 2147483648, el: r.alt != null ? r.alt : NaN }))), f.name); }catch(er){ toast(er.message, 'warn', 'Route aus FIT'); } }
+      else toast('Die FIT-Datei hat keine GPS-Daten. Lade zuerst eine GPX-Route, dann den Geist.', 'warn', 'Geist');
+    } else if (Math.abs(ghost.total - route.total) > route.total * 0.05)
+      toast(`Der Geist ist ${(ghost.total / 1000).toFixed(1)} km lang, deine Route ${(route.total / 1000).toFixed(1)} km. Er fährt seine eigene Distanz.`, 'warn', 'Geist');
+    ghostUI(); log('Geist', `${f.name}: ${(ghost.total / 1000).toFixed(1)} km in ${fmtDur(Math.round(ghost.dur))}`, 'ok');
+    if (route) toast('Geist geladen. „Gegen Geist starten“ drücken.', 'success', 'Geist');
+  }catch(err){ toast(err.message || String(err), 'error', 'FIT laden fehlgeschlagen'); }
+  e.target.value = '';
+});
+$('ghost-go').addEventListener('click', () => { if (!route){ toast('Es ist keine Route geladen.', 'warn', 'Geist'); return; } rcCountdown(5); });
+$('ghost-clear').addEventListener('click', () => { if (rc.riders.ghost && rc.riders.ghost.mk && map) map.removeLayer(rc.riders.ghost.mk); delete rc.riders.ghost; ghost = null; ghostUI(); rcRender(); drawRoute(); });
+
+
+/* =====================================================================
+   UPGRADE: Karten-Vollbild mit Fahrdaten-Overlay (HUD)
+   ===================================================================== */
+const mapWrap = $('map-wrap');
+function fsActive(){ return mapWrap.classList.contains('fs'); }
+function setMapFs(on){
+  if (on && !route) return;
+  mapWrap.classList.toggle('fs', on); document.body.classList.toggle('mapfs', on);
+  try{ if (on && mapWrap.requestFullscreen) mapWrap.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }catch{}
+  keepAwake();
+  setTimeout(() => { if (map) map.invalidateSize(); drawRoute($('hud-prof')); if (ghost || rc.active) rcRender(); hudRender(); }, 120);
+}
+function hudCd(t){ const el = $('hud-cd'); el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+function hudRender(){
+  if (!fsActive()) return;
+  $('h-spd').textContent = S.speed.toFixed(1); $('h-pwr').textContent = S.power; $('h-cad').textContent = S.cadence;
+  $('h-gear').textContent = S.gear; $('h-grade').textContent = $('target-val').textContent;
+  $('h-time').textContent = fmtDur(S.elapsed);
+  if (route){
+    const m = routePos(), i = routeIdx(m);
+    $('h-dist').textContent = `${(Math.min(m, route.total) / 1000).toFixed(1)} / ${(route.total / 1000).toFixed(1)} km`;
+    $('h-climb').textContent = `${Math.round(route.gainAt[i])} / ${Math.round(route.gain)} hm`;
+    $('h-rgrade').textContent = route.done ? '–' : `${route.grade[i] >= 0 ? '+' : ''}${route.grade[i].toFixed(1)} %`;
+  }
+  $('h-follow').classList.toggle('on', $('map-follow').checked);
+  $('h-go').classList.toggle('hidden', !(route && (ghost || (rc.active && rc.host))));
+}
+function hudRiders(list, me, myMs){
+  const box = $('hud-list'); box.innerHTML = ''; box.classList.toggle('hidden', list.length < 2);
+  list.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'hud-row' + (r.me ? ' me' : '') + (r.stale ? ' stale' : '');
+    const l1 = document.createElement('div'); l1.className = 'l1';
+    const nm = document.createElement('span'); const dot = document.createElement('i'); dot.className = 'rc-dot'; dot.style.background = r.me ? '#fff' : rcColor(r.id);
+    nm.append(dot, document.createTextNode(`${i + 1}. ${r.n}${r.me ? ' (du)' : ''}`));
+    const gp = document.createElement('em');
+    if (r.fin) gp.textContent = `🏁 ${fmtDur(Math.round(r.fin)).replace(/^00:/, '')}`;
+    else if (r.stale) gp.textContent = 'Verbindung?';
+    else if (!r.me && !me.fin){ const d = r.m - me.m; gp.textContent = `${Math.round(Math.abs(d) / myMs)} s ${d >= 0 ? 'vor dir' : 'hinter dir'}`; gp.className = d >= 0 ? 'ahead' : 'behind'; }
+    l1.append(nm, gp);
+    const l2 = document.createElement('div'); l2.className = 'l2';
+    const dd = r.me ? 0 : Math.round(Math.abs(r.m - me.m));
+    l2.textContent = `${r.me ? S.speed.toFixed(0) : Math.round(r.v || 0)} km/h · ${r.me ? S.power : r.w} W · ${(r.m / 1000).toFixed(2)} km${!r.me && !r.fin && !me.fin && !r.stale ? ` · ${dd} m` : ''}`;
+    row.append(l1, l2); box.appendChild(row);
+  });
+}
+$('map-fs-btn').addEventListener('click', () => { if (!route) return; setMapFs(true); });
+$('h-close').addEventListener('click', () => setMapFs(false));
+$('h-up').addEventListener('click', () => shiftUp('ui'));
+$('h-dn').addEventListener('click', () => shiftDown('ui'));
+$('h-follow').addEventListener('click', () => { const f = $('map-follow'); f.checked = !f.checked; f.dispatchEvent(new Event('change')); hudRender(); });
+$('h-go').addEventListener('click', () => { if (!route) return; if (rc.active && rc.host) rcSend({ t: 'cd', s: 5 }); rcCountdown(5); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsActive()) setMapFs(false); });
+window.addEventListener('keydown', e => {
+  const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('help').open) return;
+  if (e.key === 'm' || e.key === 'M') setMapFs(!fsActive());
+  else if (e.key === 'Escape' && fsActive()) setMapFs(false);
+});
+
+syncSound();
 
 (async function init(){
   buildBars(); buildPowerGauge(); buildCadGauge(); syncSettingsUI();
