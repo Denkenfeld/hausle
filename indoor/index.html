@@ -197,6 +197,7 @@
   #toasts{position:fixed;top:70px;right:14px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:360px;width:calc(100% - 28px);pointer-events:none}
   .toast{pointer-events:auto;padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:500;line-height:1.45;backdrop-filter:blur(14px);border:1px solid var(--line2);background:rgba(22,28,44,.92);box-shadow:0 12px 40px rgba(0,0,0,.5);animation:in .25s ease-out;transition:opacity .3s,transform .3s}
   .toast.success{border-color:rgba(52,211,153,.5)} .toast.warn{border-color:rgba(251,191,36,.5)} .toast.error{border-color:rgba(251,113,133,.6)}
+  .toast{white-space:pre-line}
   .toast b{display:block;margin-bottom:2px}
   @keyframes in{from{opacity:0;transform:translateY(-8px)}}
   .sheet{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;width:min(560px,calc(100% - 24px))}
@@ -396,7 +397,7 @@
 
 <!-- help -->
 <dialog id="help"><div class="dlg">
-  <h2>Hilfe &amp; Setup</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center;position:sticky;top:-22px;background:#0e1420;padding:10px 0;margin-top:-10px;z-index:2"><h2>Hilfe &amp; Setup</h2><button type="button" class="btn" id="help-close" style="font-size:15px;padding:10px 16px">✕ Schließen</button></div>
   <h3>So geht's</h3>
   <ol>
     <li>Seite in <b>Chrome</b> oder <b>Edge</b> öffnen (auf iOS: Bluefy).</li>
@@ -419,7 +420,7 @@
     <li><b>Settings → Pages</b> → Branch <code>main</code> wählen.</li>
     <li>Nach etwa 30 s unter <code>https://DEINNAME.github.io/REPO/</code> erreichbar.</li>
   </ol>
-  <form method="dialog" style="text-align:right"><button class="btn primary">Schließen</button></form>
+  <div style="text-align:right"><button type="button" class="btn primary" id="help-close2">Schließen</button></div>
 </div></dialog>
 
 <script>
@@ -521,7 +522,7 @@ function reportError(label, X, e){
   if (ex.cancel) return ex;
   if (X) X.err = `${ex.title} – ${ex.hint}`;
   log(label, `${e.name || 'Fehler'}: ${e.message || e}`, 'err');
-  toast(ex.hint, 'error', `${label}: ${ex.title}`);
+  toast(`${ex.hint}\n[${e.name || 'Fehler'}: ${e.message || e}]`, 'error', `${label}: ${ex.title}`);
   return ex;
 }
 
@@ -641,7 +642,7 @@ const isUp = X => X.status === 'connected';
 async function gattConnect(device, label){
   let last;
   for (let i = 1; i <= 3; i++){
-    try{ log(label, i === 1 ? 'Baue Verbindung auf …' : `Versuch ${i}/3 …`); return await withTimeout(device.gatt.connect(), 12000, 'Verbindung'); }
+    try{ log(label, i === 1 ? 'Baue Verbindung auf …' : `Versuch ${i}/3 …`); return await withTimeout(device.gatt.connect(), 20000, 'Verbindung'); }
     catch(e){ last = e; if (e.name === 'SecurityError' || e.name === 'NotAllowedError') break; if (i < 3) await sleep(700 * i); }
   }
   throw last;
@@ -849,8 +850,17 @@ function onControllerPacket(ev){
    7. 1-KLICK-VERBINDEN
    ===================================================================== */
 const CTRL_FILTERS = [{ services: [ZW_LEGACY] }, { services: [ZW_NEW] }, { namePrefix: 'Zwift Click' }, { namePrefix: 'Zwift Play' }, { namePrefix: 'Zwift Ride' }];
-const pickTrainer = () => navigator.bluetooth.requestDevice({ filters: [{ services: [FTMS] }], optionalServices: [FTMS] });
-const pickController = () => navigator.bluetooth.requestDevice({ filters: CTRL_FILTERS, optionalServices: [ZW_LEGACY, ZW_NEW] });
+/* Erst mit Filter; wenn der Browser (z. B. Bluefy) den Filter nicht mag oder nichts findet, Fallback auf „alle Geräte“ */
+async function pick(filters, optional, label){
+  try{ return await navigator.bluetooth.requestDevice({ filters, optionalServices: optional }); }
+  catch(e){
+    if (explain(e).cancel || e.name === 'SecurityError' || e.name === 'NotAllowedError') throw e;
+    log(label, `Gefilterte Suche fehlgeschlagen (${e.name}: ${e.message}) – zeige alle Geräte.`, 'warn');
+    return await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: optional });
+  }
+}
+const pickTrainer = () => pick([{ services: [FTMS] }], [FTMS], 'Trainer');
+const pickController = () => pick(CTRL_FILTERS, [ZW_LEGACY, ZW_NEW], 'Controller');
 
 function savedDev(key){ try{ return JSON.parse(LS.get(key)) || null; }catch{ return null; } }
 async function knownDevices(){
@@ -1258,7 +1268,13 @@ $('diag-close').addEventListener('click', () => $('diag').classList.add('hidden'
 $('banner-btn').addEventListener('click', repairAll);
 $('fix-all').addEventListener('click', repairAll);
 $('forget').addEventListener('click', forgetAll);
-$('help-btn').addEventListener('click', () => $('help').showModal());
+const helpEl = $('help');
+const openHelp = () => { try{ helpEl.showModal(); }catch{ helpEl.setAttribute('open', ''); } };
+const closeHelp = () => { try{ helpEl.close(); }catch{} helpEl.removeAttribute('open'); };
+$('help-btn').addEventListener('click', openHelp);
+$('help-close').addEventListener('click', closeHelp);
+$('help-close2').addEventListener('click', closeHelp);
+helpEl.addEventListener('click', e => { if (e.target === helpEl) closeHelp(); });
 $('log-clear').addEventListener('click', () => { $('log').innerHTML = ''; logLines.length = 0; });
 $('log-copy').addEventListener('click', async () => { try{ await navigator.clipboard.writeText(logLines.join('\n')); toast('Protokoll kopiert.', 'success'); }catch{ toast('Kopieren nicht möglich.', 'warn'); } });
 $('shift-up').addEventListener('click', () => shiftUp('ui'));
