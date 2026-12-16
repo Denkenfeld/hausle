@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" as="script" href="maplibre-gl.js"><style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:hidden;overflow-x:clip}</style>
 <title>Bodenrichtwert abfragen – hausle.de</title>
 <meta name="description" content="Amtlichen Bodenrichtwert für Ihre Adresse abfragen und als PDF speichern.">
 <style>
@@ -102,8 +102,8 @@ document.addEventListener('click',function(e){if(!e.target.closest('#sh nav deta
 <p id="msg" role="status"></p><div id="out" aria-live="polite"></div>
 <button class="pdf" id="pdfUnten" disabled hidden>Als PDF exportieren</button>
 </main>
-<script src="maplibre-gl.js"></script>
 <script src="hausle-karte.js"></script>
+<script src="maplibre-gl.js" async></script>
 <script>
 const NRW='https://www.wms.nrw.de/', NI='https://opendata.lgln.niedersachsen.de/doorman/noauth/', BB='https://isk.geobasis-bb.de/ows/',
   HE='https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-maps.ows', RP='https://www.geoportal.rlp.de/mapbender/php/wms.php?layer_id=';
