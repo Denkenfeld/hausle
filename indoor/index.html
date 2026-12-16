@@ -815,16 +815,38 @@ function endLearn(ok){
   if (ok) toast('Tasten gespeichert – ab jetzt kannst du am Controller schalten.', 'success');
   renderConnections();
 }
-function learnPacket(hex){
+function learnPacket(hex, v){
   L.recent.push({ hex, t: Date.now() }); if (L.recent.length > 40) L.recent.shift();
-  if (!L.step) return;
-  if (L.ignore.has(hex) || ['23 08 00', '23 08 03 10 03 18 03', '37 00'].includes(hex)) return;
+  const desc = describePkt(v), dec = decodeClick(v);
+  if (!L.step){ log('Anlernen', `Paket (Pause) [${hex}]${desc}`); return; }
+  if (L.ignore.has(hex) || ['23 08 00', '23 08 03 10 03 18 03', '37 00'].includes(hex) || (dec && !dec.pressed.length)){
+    log('Anlernen', `ignoriert: Leerlauf/Loslassen [${hex}]${desc}`); return; }
+  const name = L.step === 'up' ? '+' : '−';
   const other = L.step === 'up' ? S.downHex : S.upHex;
-  if (other && hex === other){ toast('Das war dieselbe Taste wie die andere – bitte die richtige drücken.', 'warn'); return; }
+  if (other && hex === other){
+    log('Anlernen', `abgelehnt: gleiche Taste wie ${L.step === 'up' ? '−' : '+'} [${hex}]${desc}`, 'warn');
+    toast(`Dieses Signal ist schon für ${L.step === 'up' ? '−' : '+'} gespeichert. Bitte die andere Taste drücken.`, 'warn'); return; }
   if (L.step === 'up'){ S.upHex = hex; LS.set(KEY_UP, hex); } else { S.downHex = hex; LS.set(KEY_DOWN, hex); }
-  log('Anlernen', `${L.step === 'up' ? '+' : '−'} gespeichert: [${hex}]`, 'ok');
+  log('Anlernen', `Taste ${name} gespeichert: [${hex}]${desc}`, 'ok');
+  toast(`Taste ${name} gespeichert${dec && dec.pressed.length ? ' (Bit ' + dec.pressed.join('+') + ')' : ''}.`, 'success');
   L.ignore.add(hex); L.step = null; nextLearnStep();
 }
+
+/* Click-Pakete (0x23 + Protobuf): Feld 1 = Tasten-Bitmaske, ein gelöschtes Bit = Taste gedrückt */
+function decodeClick(v){
+  if (v.byteLength < 3 || v.getUint8(0) !== 0x23) return null;
+  let i = 1, mask = null;
+  while (i < v.byteLength){
+    const tag = v.getUint8(i++), field = tag >> 3, wt = tag & 7; if (wt !== 0) return null;
+    let val = 0, shift = 0, b, n = 0;
+    do{ if (i >= v.byteLength) return null; b = v.getUint8(i++); val += (b & 0x7f) * Math.pow(2, shift); shift += 7; n++; }while ((b & 0x80) && n < 5);
+    if (field === 1) mask = val;
+  }
+  if (mask === null) return null;
+  const pressed = []; for (let k = 0; k < 32; k++) if (Math.floor(mask / Math.pow(2, k)) % 2 === 0) pressed.push(k);
+  return { pressed };
+}
+const describePkt = v => { const d = decodeClick(v); return d ? (d.pressed.length ? ` → gedrückt: Bit ${d.pressed.join('+')}` : ' → keine Taste gedrückt (Loslassen/Leerlauf)') : ''; };
 
 /* --- Paket-Verarbeitung --- */
 const M = { lastHex: '', lastTime: 0, otherSince: true };
@@ -836,13 +858,13 @@ function onControllerPacket(ev){
   $('ctl-pulse').classList.add('on'); clearTimeout(pulseTimer); pulseTimer = setTimeout(() => $('ctl-pulse').classList.remove('on'), 120);
   if (v.getUint8(0) === 0x15) return;                    // Keepalive
   C.lastHex = hex; $('last-hex').textContent = hex.length > 28 ? hex.slice(0, 28) + '…' : hex;
-  if (L.active){ learnPacket(hex); return; }
+  if (L.active){ learnPacket(hex, v); return; }
   const isUpKey = S.upHex && hex === S.upHex, isDownKey = S.downHex && hex === S.downHex;
-  if (!isUpKey && !isDownKey){ M.otherSince = true; log('Controller ◀', `Paket ${hex}`); return; }
+  if (!isUpKey && !isDownKey){ M.otherSince = true; log('Controller ◀', `Paket ${hex}${describePkt(v)}`); return; }
   const repeat = hex === M.lastHex && !M.otherSince && now - M.lastTime < 600;   // gedrückt gehalten → kein Mehrfach-Schalten
   if (repeat || now - M.lastTime < 120) return;
   M.lastHex = hex; M.lastTime = now; M.otherSince = false;
-  log('Controller ◀', `${isUpKey ? 'Hochschalten (+)' : 'Runterschalten (−)'} [${hex}]`, 'ok');
+  log('Controller ◀', `${isUpKey ? 'Hochschalten (+)' : 'Runterschalten (−)'} [${hex}]${describePkt(v)}`, 'ok');
   isUpKey ? shiftUp('up') : shiftDown('down');
 }
 
