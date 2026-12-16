@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zwift Cog &amp; Controller Web-Schaltung</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            zwift: {
+              orange: '#FC6719',
+              orangeHover: '#e0550c',
+              blue: '#00A8E8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbar for debug console */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-orange-500 selection:text-white">
+
+  <!-- Top Notification Banner (replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+          <!-- Cog SVG Icon -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+            Zwift Cog &amp; Controller <span class="text-orange-500">Web-Schaltung</span>
+          </h1>
+          <p class="text-xs text-slate-400">Direkte FTMS-Steuerung ohne Abo • Lokal im Browser</p>
+        </div>
+      </div>
+
+      <!-- Bluetooth Compatibility & Guide Toggle -->
+      <div class="flex items-center gap-2">
+        <span id="ble-support-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Web Bluetooth bereit
+        </span>
+        <button id="toggle-guide-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          GitHub &amp; Setup-Hilfe
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Collapsible Setup & GitHub Pages Guide -->
+    <section id="setup-guide-panel" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="text-orange-500">●</span> Kurzanleitung: GitHub Pages &amp; Zwift Controller
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">So hostest du diese Datei dauerhaft kostenlos und verbindest deine Hardware.</p>
+        </div>
+        <button id="close-guide-btn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300">
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-2">
+          <div class="font-bold text-orange-400 uppercase tracking-wider text-[11px]">1. Auf GitHub Pages starten</div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
+            <li>Neues Repository auf <span class="text-white font-semibold">github.com</span> erstellen (z. B. <code class="text-orange-300">zwift-shifter</code>).</li>
+            <li>Diese Datei als <code class="text-orange-300">index.html</code> hochladen.</li>
+            <li>Unter <strong>Settings → Pages</strong> als Branch <code class="text-orange-300">main</code> auswählen und speichern.</li>
+            <li>Nach ca. 30 Sek. unter <code class="text-emerald-300">https://deinname.github.io/zwift-shifter/</code> in <strong>Chrome / Edge</strong> (oder <em>Bluefy</em> auf iOS) öffnen.</li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-2">
+          <div class="font-bold text-sky-400 uppercase tracking-wider text-[11px]">2. Controller einmalig anlernen</div>
+          <p class="leading-relaxed">
+            Da Zwift Click V1, Click V2, Play und Ride leicht unterschiedliche Byte-Codes senden, hat diese App eine <strong>Anlern-Funktion</strong>:
+          </p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li>Verbinde zuerst den Zwift Controller.</li>
+            <li>Klicke auf <strong>„Hochschalten (+) anlernen“</strong> und drücke danach die Plus-Taste am Controller.</li>
+            <li>Wiederhole das für Minus (-). Die Codes bleiben dauerhaft im Browser gespeichert!</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-2">
+          <div class="font-bold text-amber-400 uppercase tracking-wider text-[11px]">3. Hinweis zu Click V2 / Ride</div>
+          <p class="leading-relaxed">
+            Neuere Zwift Controller (ab Ende 2024) erwarten alle 24 Stunden einen kurzen Bluetooth-Handshake mit der offiziellen Zwift-App (kostenloses Konto ohne Abo reicht):
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            Falls beim Drücken gar keine Bytes im Log unten erscheinen: Kurz die Zwift-App öffnen, im Kopplungsbildschirm einmal auf den Controller drücken, Zwift-App wieder schließen und hier verbinden.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bluetooth Connection Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Card 1: Smart Trainer (FTMS) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="trainer-icon-bg" class="w-11 h-11 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center transition-colors">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold text-white text-sm sm:text-base">1. Smart Trainer (FTMS)</h2>
+                <span id="trainer-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              </div>
+              <p id="trainer-device-name" class="text-xs text-slate-400 mt-0.5">Nicht verbunden (Wahoo, Tacx, Kickr Core, Zwift Hub...)</p>
+            </div>
+          </div>
+          <button id="connect-trainer-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white shadow-md shadow-sky-600/20 transition whitespace-nowrap">
+            Trainer verbinden
+          </button>
+        </div>
+
+        <!-- Control Mode Selector -->
+        <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-400">Steuerungs-Modus:</span>
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button type="button" data-mode="sim" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-500 text-white transition">
+              Steigung (%)
+            </button>
+            <button type="button" data-mode="res" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+              Widerstand (%)
+            </button>
+            <button type="button" data-mode="erg" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+              ERG (Watt)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Zwift Controller -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="controller-icon-bg" class="w-11 h-11 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center transition-colors">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold text-white text-sm sm:text-base">2. Zwift Controller</h2>
+                <span id="controller-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              </div>
+              <p id="controller-device-name" class="text-xs text-slate-400 mt-0.5">Nicht verbunden (Click, Play oder Ride)</p>
+            </div>
+          </div>
+          <button id="connect-controller-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-orange-500 hover:bg-orange-400 active:scale-[0.98] text-white shadow-md shadow-orange-500/20 transition whitespace-nowrap">
+            Controller verbinden
+          </button>
+        </div>
+
+        <!-- Button Learning Bar -->
+        <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="learn-down-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5">
+              <span>➖</span> <span id="learn-down-label">Runter (-) anlernen</span>
+            </button>
+            <button id="learn-up-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5">
+              <span>➕</span> <span id="learn-up-label">Hoch (+) anlernen</span>
+            </button>
+          </div>
+          <button id="reset-learned-btn" type="button" title="Gespeicherte Tasten-Codes löschen" class="text-[11px] text-slate-500 hover:text-rose-400 underline transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Cycling Computer Dashboard -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Virtual Gear Shifter Card (Left / Center Prominent) -->
+      <div class="lg:col-span-6 bg-gradient-to-b from-slate-900 to-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-orange-400">Virtueller Gang</span>
+            <p id="gear-range-subtitle" class="text-xs text-slate-400 mt-0.5">24-Gang Setup • Pfeiltasten ↑/↓ aktiv</p>
+          </div>
+          <div class="text-right">
+            <span id="target-metric-label" class="text-[11px] uppercase tracking-wider text-slate-400 block">Simulierte Steigung</span>
+            <span id="target-metric-value" class="font-mono text-lg sm:text-xl font-extrabold text-sky-400">+2.0 %</span>
+          </div>
+        </div>
+
+        <!-- Big Gear Number & Touch Shifters -->
+        <div class="my-6 flex items-center justify-between gap-4">
+          <button id="shift-down-btn" type="button" aria-label="Runterschalten" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700/80 flex items-center justify-center text-slate-200 shadow-lg transition select-none">
+            <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+            </svg>
+          </button>
+
+          <div class="text-center select-none">
+            <div class="flex items-baseline justify-center gap-1.5">
+              <span id="current-gear-display" class="font-mono text-7xl sm:text-8xl font-black tracking-tighter text-white leading-none">8</span>
+              <span class="font-mono text-2xl sm:text-3xl font-bold text-slate-500">/ 24</span>
+            </div>
+            <div id="gear-feel-badge" class="mt-2 inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700/70">
+              Flachland / Grundlagen
+            </div>
+          </div>
+
+          <button id="shift-up-btn" type="button" aria-label="Hochschalten" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-orange-500 hover:bg-orange-400 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-orange-500/25 transition select-none">
+            <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Visual 24-Gear Bar -->
+        <div class="space-y-2">
+          <div id="gear-bars-container" class="grid grid-cols-24 gap-1 h-4 items-end" style="grid-template-columns: repeat(24, minmax(0, 1fr));">
+            <!-- Bars generated via JS -->
+          </div>
+          <div class="flex justify-between text-[11px] font-mono text-slate-500">
+            <span>1 (Leicht)</span>
+            <span>12</span>
+            <span>24 (Schwer)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Telemetry & Ride Timer (Right 6 Columns) -->
+      <div class="lg:col-span-6 flex flex-col gap-4">
+        <!-- Power & Cadence Row -->
+        <div class="grid grid-cols-2 gap-4 flex-1">
+          <!-- Power Card -->
+          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Leistung</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20">WATT</span>
+            </div>
+            <div class="my-3">
+              <span id="live-power" class="font-mono text-5xl sm:text-6xl font-black text-white tracking-tight">0</span>
+            </div>
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>Ø Leistung:</span>
+              <span id="avg-power" class="font-mono font-bold text-slate-200">0 W</span>
+            </div>
+          </div>
+
+          <!-- Cadence Card -->
+          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Trittfrequenz</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">RPM</span>
+            </div>
+            <div class="my-3">
+              <span id="live-cadence" class="font-mono text-5xl sm:text-6xl font-black text-white tracking-tight">0</span>
+            </div>
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>Geschwindigkeit:</span>
+              <span id="live-speed" class="font-mono font-bold text-slate-200">0.0 km/h</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ride Timer & Distance Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+          <div class="flex items-center gap-6">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Fahrzeit</span>
+              <span id="ride-timer" class="font-mono text-2xl sm:text-3xl font-extrabold text-white">00:00:00</span>
+            </div>
+            <div class="h-10 w-px bg-slate-800"></div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Distanz (est.)</span>
+              <span id="ride-distance" class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-200">0.00 <span class="text-sm font-normal text-slate-400">km</span></span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="timer-toggle-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              Start
+            </button>
+            <button id="timer-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fine-Tuning & Gear Spread Settings -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span class="text-xs sm:text-sm font-bold text-slate-200">Abstufung anpassen (falls es sich zu leicht oder zu schwer anfühlt)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <label class="flex items-center gap-2 text-slate-300">
+            <span>Basis-Offset:</span>
+            <input id="offset-slider" type="range" min="-5" max="10" step="0.5" value="0" class="w-24 accent-orange-500 cursor-pointer" />
+            <span id="offset-value" class="font-mono font-bold text-orange-400 w-10 text-right">0.0</span>
+          </label>
+          <label class="flex items-center gap-2 text-slate-300">
+            <span>Gang-Sprung:</span>
+            <select id="step-multiplier" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 font-mono focus:outline-none focus:border-orange-500">
+              <option value="0.75">Fein (0.75x)</option>
+              <option value="1" selected>Standard (1.0x)</option>
+              <option value="1.35">Sportlich (1.35x)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live BLE Raw Hex Inspector & Log -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Bluetooth Live-Log &amp; Hex-Inspektor</h3>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-mono">
+          <span class="text-slate-400">Letztes Controller-Paket: <strong id="last-raw-hex" class="text-orange-400">--</strong></span>
+          <button id="clear-log-btn" type="button" class="text-slate-400 hover:text-white underline">Log leeren</button>
+        </div>
+      </div>
+      <div id="ble-log" class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 h-36 overflow-y-auto font-mono text-[11px] leading-relaxed text-slate-400 space-y-1">
+        <div class="text-slate-500">[System] Bereit. Klicke oben auf „Trainer verbinden“ und „Controller verbinden“.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+    Läuft 100 % lokal im Browser über Web Bluetooth (FTMS 0x1826 &amp; Zwift BLE) • Keine Cloud, kein Abo.
+  </footer>
+
+  <script>
+    /**
+     * Zwift Cog & Controller Web-Schaltung
+     * Single-File Web Bluetooth FTMS + Zwift Controller Bridge
+     */
+
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const FTMS_SERVICE_UUID = 0x1826;
+    const INDOOR_BIKE_DATA_UUID = 0x2AD2;
+    const FITNESS_MACHINE_CONTROL_POINT_UUID = 0x2AD9;
+
+    // Zwift Controller BLE Service UUIDs (Legacy/Click V1/Play & Newer Click V2/Ride)
+    const ZWIFT_SERVICE_LEGACY = '00000001-19ca-4651-86e5-fa29dcdd09d1';
+    const ZWIFT_SERVICE_NEW    = '0000fc82-0000-1000-8000-00805f9b34fb';
+
+    const STORAGE_KEY_UP   = 'zwift_web_shifter_hex_up';
+    const STORAGE_KEY_DOWN = 'zwift_web_shifter_hex_down';
+
+    const state = {
+      gear: 8,
+      maxGears: 24,
+      mode: 'sim', // 'sim' (Grade %), 'res' (Resistance %), 'erg' (Target Watts)
+      offset: 0,
+      stepMultiplier: 1.0,
+
+      // Trainer BLE
+      trainerDevice: null,
+      trainerServer: null,
+      ftmsControlChar: null,
+      ftmsDataChar: null,
+      trainerControlGranted: false,
+      writeQueue: Promise.resolve(),
+
+      // Controller BLE
+      controllerDevice: null,
+      controllerNotifyChar: null,
+      controllerWriteChar: null,
+
+      // Button Learning
+      learningTarget: null, // 'up' | 'down' | null
+      learnedUpHex: localStorage.getItem(STORAGE_KEY_UP) || null,
+      learnedDownHex: localStorage.getItem(STORAGE_KEY_DOWN) || null,
+      lastPacketHex: '',
+      lastShiftTimestamp: 0,
+
+      // Telemetry & Ride Timer
+      power: 0,
+      cadence: 0,
+      speedKmh: 0,
+      powerSum: 0,
+      powerSamples: 0,
+      timerRunning: false,
+      elapsedSeconds: 0,
+      distanceKm: 0,
+      timerInterval: null
+    };
+
+    // =========================================================================
+    // 2. DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      toastContainer: document.getElementById('toast-container'),
+      bleSupportBadge: document.getElementById('ble-support-badge'),
+      toggleGuideBtn: document.getElementById('toggle-guide-btn'),
+      closeGuideBtn: document.getElementById('close-guide-btn'),
+      setupGuidePanel: document.getElementById('setup-guide-panel'),
+
+      connectTrainerBtn: document.getElementById('connect-trainer-btn'),
+      trainerDeviceName: document.getElementById('trainer-device-name'),
+      trainerStatusDot: document.getElementById('trainer-status-dot'),
+      trainerIconBg: document.getElementById('trainer-icon-bg'),
+
+      connectControllerBtn: document.getElementById('connect-controller-btn'),
+      controllerDeviceName: document.getElementById('controller-device-name'),
+      controllerStatusDot: document.getElementById('controller-status-dot'),
+      controllerIconBg: document.getElementById('controller-icon-bg'),
+
+      learnDownBtn: document.getElementById('learn-down-btn'),
+      learnUpBtn: document.getElementById('learn-up-btn'),
+      learnDownLabel: document.getElementById('learn-down-label'),
+      learnUpLabel: document.getElementById('learn-up-label'),
+      resetLearnedBtn: document.getElementById('reset-learned-btn'),
+
+      modeBtns: document.querySelectorAll('.mode-btn'),
+      shiftDownBtn: document.getElementById('shift-down-btn'),
+      shiftUpBtn: document.getElementById('shift-up-btn'),
+      currentGearDisplay: document.getElementById('current-gear-display'),
+      gearFeelBadge: document.getElementById('gear-feel-badge'),
+      targetMetricLabel: document.getElementById('target-metric-label'),
+      targetMetricValue: document.getElementById('target-metric-value'),
+      gearBarsContainer: document.getElementById('gear-bars-container'),
+
+      livePower: document.getElementById('live-power'),
+      avgPower: document.getElementById('avg-power'),
+      liveCadence: document.getElementById('live-cadence'),
+      liveSpeed: document.getElementById('live-speed'),
+
+      rideTimer: document.getElementById('ride-timer'),
+      rideDistance: document.getElementById('ride-distance'),
+      timerToggleBtn: document.getElementById('timer-toggle-btn'),
+      timerResetBtn: document.getElementById('timer-reset-btn'),
+
+      offsetSlider: document.getElementById('offset-slider'),
+      offsetValue: document.getElementById('offset-value'),
+      stepMultiplier: document.getElementById('step-multiplier'),
+
+      lastRawHex: document.getElementById('last-raw-hex'),
+      bleLog: document.getElementById('ble-log'),
+      clearLogBtn: document.getElementById('clear-log-btn'),
+    };
+
+    // =========================================================================
+    // 3. UI HELPERS & LOGGING
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/90 border-emerald-600/60 text-emerald-200',
+        warn: 'bg-amber-950/90 border-amber-500/60 text-amber-200',
+        error: 'bg-rose-950/90 border-rose-500/60 text-rose-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function logMsg(source, msg, highlight = false) {
+      const now = new Date().toLocaleTimeString('de-DE', { hour12: false });
+      const line = document.createElement('div');
+      line.className = highlight ? 'text-orange-300 font-semibold' : 'text-slate-400';
+      line.innerHTML = `<span class="text-slate-600">[${now}]</span> <span class="text-slate-300">[${source}]</span> ${msg}`;
+      el.bleLog.appendChild(line);
+      if (el.bleLog.children.length > 120) {
+        el.bleLog.removeChild(el.bleLog.firstChild);
+      }
+      el.bleLog.scrollTop = el.bleLog.scrollHeight;
+    }
+
+    function bufferToHex(dataView) {
+      const bytes = [];
+      for (let i = 0; i < dataView.byteLength; i++) {
+        bytes.push(dataView.getUint8(i).toString(16).padStart(2, '0').toUpperCase());
+      }
+      return bytes.join(' ');
+    }
+
+    function updateLearnedLabels() {
+      if (state.learnedDownHex) {
+        el.learnDownLabel.textContent = `Runter (-): Gespeichert`;
+        el.learnDownBtn.classList.add('border-emerald-500/50', 'text-emerald-300');
+      } else {
+        el.learnDownLabel.textContent = `Runter (-) anlernen`;
+        el.learnDownBtn.classList.remove('border-emerald-500/50', 'text-emerald-300');
+      }
+
+      if (state.learnedUpHex) {
+        el.learnUpLabel.textContent = `Hoch (+): Gespeichert`;
+        el.learnUpBtn.classList.add('border-emerald-500/50', 'text-emerald-300');
+      } else {
+        el.learnUpLabel.textContent = `Hoch (+) anlernen`;
+        el.learnUpBtn.classList.remove('border-emerald-500/50', 'text-emerald-300');
+      }
+    }
+
+    function renderGearBars() {
+      el.gearBarsContainer.innerHTML = '';
+      for (let g = 1; g <= state.maxGears; g++) {
+        const bar = document.createElement('button');
+        bar.type = 'button';
+        bar.title = `Direkt zu Gang ${g}`;
+        const heightPct = 30 + Math.round((g / state.maxGears) * 70);
+        bar.style.height = `${heightPct}%`;
+        bar.className = g <= state.gear
+          ? 'rounded-sm bg-orange-500 hover:bg-orange-400 transition-all'
+          : 'rounded-sm bg-slate-800 hover:bg-slate-700 transition-all';
+        bar.addEventListener('click', () => setGear(g));
+        el.gearBarsContainer.appendChild(bar);
+      }
+    }
+
+    // =========================================================================
+    // 4. VIRTUAL GEAR CALCULATION & FTMS COMMANDS
+    // =========================================================================
+    function calculateGearTarget(gear) {
+      // Normalized position 0.0 (Gear 1) to 1.0 (Gear 24)
+      const ratio = (gear - 1) / (state.maxGears - 1);
+
+      if (state.mode === 'sim') {
+        // Road Grade: Gear 1 = -2.0%, Gear 8 = ~+2.0%, Gear 24 = +12.0%
+        const baseGrade = -2.0 + ratio * 14.0 * state.stepMultiplier + state.offset;
+        const clampedGrade = Math.max(-15.0, Math.min(25.0, Number(baseGrade.toFixed(1))));
+        return {
+          value: clampedGrade,
+          label: 'Simulierte Steigung',
+          display: `${clampedGrade >= 0 ? '+' : ''}${clampedGrade.toFixed(1)} %`,
+          feel: clampedGrade < 0 ? 'Abfahrt / Rückenwind' : clampedGrade < 3.5 ? 'Flachland / Grundlagen' : clampedGrade < 7.5 ? 'Anstieg / Tempo' : 'Steiler Berg / Kraft'
+        };
+      } else if (state.mode === 'res') {
+        // Trainer Resistance Level: 5% to 95%
+        const baseRes = 5 + ratio * 85 * state.stepMultiplier + (state.offset * 3);
+        const clampedRes = Math.max(0, Math.min(100, Math.round(baseRes)));
+        return {
+          value: clampedRes,
+          label: 'Trainer-Widerstand',
+          display: `${clampedRes} %`,
+          feel: clampedRes < 25 ? 'Leichter Gang' : clampedRes < 55 ? 'Mittlerer Widerstand' : clampedRes < 80 ? 'Hoher Widerstand' : 'Maximaler Widerstand'
+        };
+      } else {
+        // ERG Mode Target Watts: 80W to 380W
+        const baseWatts = 80 + ratio * 300 * state.stepMultiplier + (state.offset * 10);
+        const clampedWatts = Math.max(40, Math.min(1200, Math.round(baseWatts / 5) * 5));
+        return {
+          value: clampedWatts,
+          label: 'Ziel-Leistung (ERG)',
+          display: `${clampedWatts} W`,
+          feel: clampedWatts < 140 ? 'Locker / Regeneration' : clampedWatts < 220 ? 'Ausdauer / GA1-GA2' : clampedWatts < 300 ? 'Schwelle / Tempo' : 'VO2max / Sprint'
+        };
+      }
+    }
+
+    function updateGearUI() {
+      el.currentGearDisplay.textContent = state.gear;
+      const target = calculateGearTarget(state.gear);
+      el.targetMetricLabel.textContent = target.label;
+      el.targetMetricValue.textContent = target.display;
+      el.gearFeelBadge.textContent = target.feel;
+      renderGearBars();
+    }
+
+    function queueFtmsWrite(payloadArray, description) {
+      if (!state.ftmsControlChar) return;
+      state.writeQueue = state.writeQueue.then(async () => {
+        try {
+          const data = new Uint8Array(payloadArray);
+          await state.ftmsControlChar.writeValueWithResponse(data);
+          logMsg('FTMS TX', `${description} -> [${Array.from(data).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' ')}]`);
+        } catch (err) {
+          logMsg('FTMS Fehler', `Schreiben fehlgeschlagen (${description}): ${err.message}`, true);
+        }
+      });
+    }
+
+    function applyGearToTrainer() {
+      const target = calculateGearTarget(state.gear);
+      if (!state.ftmsControlChar) return;
+
+      if (state.mode === 'sim') {
+        // FTMS OpCode 0x11: Set Indoor Bike Simulation Parameters
+        // Payload (7 bytes):
+        // [0x11, windSpeedLo, windSpeedHi, gradeLo, gradeHi, crr, cw]
+        // Grade is sint16 with resolution 0.01% (e.g., +2.5% = 250)
+        const gradeRaw = Math.round(target.value * 100);
+        const buf = new ArrayBuffer(7);
+        const view = new DataView(buf);
+        view.setUint8(0, 0x11);
+        view.setInt16(1, 0, true);          // Wind speed = 0.000 m/s
+        view.setInt16(3, gradeRaw, true);   // Grade in 0.01%
+        view.setUint8(5, 40);               // Crr = 0.0040 (standard road tire)
+        view.setUint8(6, 51);               // Cw = 0.51 kg/m
+        queueFtmsWrite(new Uint8Array(buf), `Steigung ${target.display}`);
+      } else if (state.mode === 'res') {
+        // FTMS OpCode 0x04: Set Target Resistance Level
+        // Payload (2 bytes): [0x04, uint8 level in 0.1 resolution or 0-100 depending on trainer]
+        // Most FTMS trainers expect uint8 in 0.1 resolution (so 50% = 500 -> capped or 0-200)
+        // Standard FTMS spec: uint8 with 0.1 resolution (max 25.5) OR 1-100%. We send 0.1 resolution up to 200 (20.0) or direct:
+        const resVal = Math.min(200, Math.round(target.value * 2));
+        queueFtmsWrite([0x04, resVal], `Widerstand ${target.display}`);
+      } else if (state.mode === 'erg') {
+        // FTMS OpCode 0x05: Set Target Power
+        // Payload (3 bytes): [0x05, uint16_le watts]
+        const buf = new ArrayBuffer(3);
+        const view = new DataView(buf);
+        view.setUint8(0, 0x05);
+        view.setUint16(1, target.value, true);
+        queueFtmsWrite(new Uint8Array(buf), `ERG ${target.display}`);
+      }
+    }
+
+    function setGear(newGear) {
+      const clamped = Math.max(1, Math.min(state.maxGears, newGear));
+      if (clamped === state.gear && state.ftmsControlChar) {
+        // Still re-send if user clicks explicitly
+        applyGearToTrainer();
+        return;
+      }
+      state.gear = clamped;
+      updateGearUI();
+      applyGearToTrainer();
+    }
+
+    function shiftUp() {
+      if (state.gear < state.maxGears) {
+        setGear(state.gear + 1);
+      } else {
+        logMsg('Schaltung', 'Höchster Gang (24) erreicht.');
+      }
+    }
+
+    function shiftDown() {
+      if (state.gear > 1) {
+        setGear(state.gear - 1);
+      } else {
+        logMsg('Schaltung', 'Niedrigster Gang (1) erreicht.');
+      }
+    }
+
+    // =========================================================================
+    // 5. SMART TRAINER BLUETOOTH (FTMS 0x1826)
+    // =========================================================================
+    async function connectTrainer() {
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth wird von diesem Browser nicht unterstützt. Bitte Chrome oder Edge nutzen.', 'error');
+        return;
+      }
+
+      try {
+        logMsg('Trainer', 'Suche nach FTMS Smart Trainern (0x1826)...');
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [FTMS_SERVICE_UUID] }],
+          optionalServices: [FTMS_SERVICE_UUID]
+        });
+
+        state.trainerDevice = device;
+        device.addEventListener('gattserverdisconnected', onTrainerDisconnected);
+
+        logMsg('Trainer', `Verbinde mit ${device.name || 'Smart Trainer'}...`);
+        const server = await device.gatt.connect();
+        state.trainerServer = server;
+
+        const ftmsService = await server.getPrimaryService(FTMS_SERVICE_UUID);
+
+        // 1. Subscribe to Indoor Bike Data (0x2AD2)
+        try {
+          state.ftmsDataChar = await ftmsService.getCharacteristic(INDOOR_BIKE_DATA_UUID);
+          await state.ftmsDataChar.startNotifications();
+          state.ftmsDataChar.addEventListener('characteristicvaluechanged', handleIndoorBikeData);
+          logMsg('Trainer', 'Live-Daten (Watt/Cadence 0x2AD2) abonniert.');
+        } catch (e) {
+          logMsg('Trainer Warnung', `Indoor Bike Data nicht lesbar: ${e.message}`);
+        }
+
+        // 2. Get Control Point (0x2AD9)
+        state.ftmsControlChar = await ftmsService.getCharacteristic(FITNESS_MACHINE_CONTROL_POINT_UUID);
+        try {
+          await state.ftmsControlChar.startNotifications();
+          state.ftmsControlChar.addEventListener('characteristicvaluechanged', (ev) => {
+            const hex = bufferToHex(ev.target.value);
+            logMsg('FTMS Antwort', `Control Point Indication: ${hex}`);
+          });
+        } catch (_) {
+          // Some trainers don't require indications on 0x2AD9 before writing
+        }
+
+        // Request Control (0x00) and Start/Resume (0x07)
+        queueFtmsWrite([0x00], 'Kontrolle anfordern (Request Control)');
+        queueFtmsWrite([0x07], 'Training starten (Start/Resume)');
+
+        // Update UI
+        el.trainerDeviceName.textContent = `Verbunden: ${device.name || 'FTMS Smart Trainer'}`;
+        el.trainerDeviceName.classList.replace('text-slate-400', 'text-emerald-400');
+        el.trainerStatusDot.classList.replace('bg-slate-600', 'bg-emerald-400');
+        el.trainerIconBg.classList.replace('bg-slate-800', 'bg-sky-500/20');
+        el.trainerIconBg.classList.replace('text-slate-400', 'text-sky-400');
+        el.connectTrainerBtn.textContent = 'Verbunden';
+        el.connectTrainerBtn.classList.replace('bg-sky-600', 'bg-emerald-600');
+
+        showToast(`Smart Trainer "${device.name || 'FTMS'}" verbunden!`, 'success');
+
+        // Send initial gear setting after handshake
+        setTimeout(() => applyGearToTrainer(), 600);
+
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          logMsg('Trainer Fehler', err.message, true);
+          showToast(`Trainer-Verbindung fehlgeschlagen: ${err.message}`, 'error');
+        }
+      }
+    }
+
+    function onTrainerDisconnected() {
+      logMsg('Trainer', 'Bluetooth-Verbindung zum Trainer getrennt.', true);
+      showToast('Smart Trainer getrennt.', 'warn');
+      state.ftmsControlChar = null;
+      state.ftmsDataChar = null;
+      el.trainerDeviceName.textContent = 'Verbindung getrennt – erneut verbinden';
+      el.trainerDeviceName.classList.replace('text-emerald-400', 'text-rose-400');
+      el.trainerStatusDot.classList.replace('bg-emerald-400', 'bg-rose-500');
+      el.connectTrainerBtn.textContent = 'Trainer verbinden';
+      el.connectTrainerBtn.classList.replace('bg-emerald-600', 'bg-sky-600');
+    }
+
+    /**
+     * Parses FTMS Indoor Bike Data (Characteristic 0x2AD2) according to Bluetooth SIG spec
+     */
+    function handleIndoorBikeData(event) {
+      const view = event.target.value;
+      if (view.byteLength < 4) return;
+
+      const flags = view.getUint16(0, true);
+      let offset = 2;
+
+      // Bit 0: More Data (0 = Instantaneous Speed is present!)
+      if ((flags & 0x0001) === 0 && offset + 2 <= view.byteLength) {
+        const rawSpeed = view.getUint16(offset, true); // resolution 0.01 km/h
+        state.speedKmh = rawSpeed / 100;
+        offset += 2;
+      }
+
+      // Bit 1: Average Speed present
+      if ((flags & 0x0002) !== 0) offset += 2;
+
+      // Bit 2: Instantaneous Cadence present (resolution 0.5 rpm)
+      if ((flags & 0x0004) !== 0 && offset + 2 <= view.byteLength) {
+        const rawCadence = view.getUint16(offset, true);
+        state.cadence = Math.round(rawCadence * 0.5);
+        offset += 2;
+      }
+
+      // Bit 3: Average Cadence present
+      if ((flags & 0x0008) !== 0) offset += 2;
+
+      // Bit 4: Total Distance present (uint24 = 3 bytes)
+      if ((flags & 0x0010) !== 0) offset += 3;
+
+      // Bit 5: Resistance Level present (sint16 = 2 bytes)
+      if ((flags & 0x0020) !== 0) offset += 2;
+
+      // Bit 6: Instantaneous Power present (sint16 = 2 bytes, resolution 1 Watt)
+      if ((flags & 0x0040) !== 0 && offset + 2 <= view.byteLength) {
+        const rawPower = view.getInt16(offset, true);
+        state.power = Math.max(0, rawPower);
+        if (state.power > 0) {
+          state.powerSum += state.power;
+          state.powerSamples += 1;
+          // Auto-start ride timer when pedaling starts
+          if (!state.timerRunning) startTimer();
+        }
+        offset += 2;
+      }
+
+      // Update Dashboard Numbers
+      el.livePower.textContent = state.power;
+      el.liveCadence.textContent = state.cadence;
+      el.liveSpeed.textContent = `${state.speedKmh.toFixed(1)} km/h`;
+      if (state.powerSamples > 0) {
+        el.avgPower.textContent = `${Math.round(state.powerSum / state.powerSamples)} W`;
+      }
+    }
+
+    // =========================================================================
+    // 6. ZWIFT CONTROLLER BLUETOOTH (CLICK / PLAY / RIDE)
+    // =========================================================================
+    async function connectZwiftController() {
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth wird von diesem Browser nicht unterstützt.', 'error');
+        return;
+      }
+
+      try {
+        logMsg('Controller', 'Suche nach Zwift Controller (Click / Play / Ride)...');
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [
+            { services: [ZWIFT_SERVICE_LEGACY] },
+            { services: [ZWIFT_SERVICE_NEW] },
+            { namePrefix: 'Zwift' }
+          ],
+          optionalServices: [ZWIFT_SERVICE_LEGACY, ZWIFT_SERVICE_NEW]
+        });
+
+        state.controllerDevice = device;
+        device.addEventListener('gattserverdisconnected', onControllerDisconnected);
+
+        logMsg('Controller', `Verbinde mit ${device.name || 'Zwift Controller'}...`);
+        const server = await device.gatt.connect();
+
+        // Try new Zwift service first, fallback to legacy service
+        let service = null;
+        try {
+          service = await server.getPrimaryService(ZWIFT_SERVICE_NEW);
+          logMsg('Controller', 'Zwift Service (0xFC82) gefunden.');
+        } catch (_) {
+          service = await server.getPrimaryService(ZWIFT_SERVICE_LEGACY);
+          logMsg('Controller', 'Zwift Legacy Service (0001-19ca...) gefunden.');
+        }
+
+        const characteristics = await service.getCharacteristics();
+        for (const char of characteristics) {
+          const uuid = char.uuid.toLowerCase();
+          // Measurement / Notify characteristic usually ends in ...0002-... or has notify property
+          if (char.properties.notify && !state.controllerNotifyChar) {
+            state.controllerNotifyChar = char;
+          }
+          // Control Point / Write characteristic usually ends in ...0003-...
+          if ((char.properties.writeWithoutResponse || char.properties.write) && uuid.includes('0003')) {
+            state.controllerWriteChar = char;
+          }
+        }
+
+        // Fallback if write char wasn't matched by '0003'
+        if (!state.controllerWriteChar) {
+          state.controllerWriteChar = characteristics.find(c => c.properties.writeWithoutResponse || c.properties.write);
+        }
+
+        if (state.controllerNotifyChar) {
+          await state.controllerNotifyChar.startNotifications();
+          state.controllerNotifyChar.addEventListener('characteristicvaluechanged', handleZwiftControllerPacket);
+          logMsg('Controller', 'Tasten-Notifications aktiviert.');
+        }
+
+        // Send "RideOn" handshake ([0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e])
+        if (state.controllerWriteChar) {
+          const rideOnBytes = new Uint8Array([0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e]);
+          if (state.controllerWriteChar.properties.writeWithoutResponse) {
+            await state.controllerWriteChar.writeValueWithoutResponse(rideOnBytes);
+          } else {
+            await state.controllerWriteChar.writeValueWithResponse(rideOnBytes);
+          }
+          logMsg('Controller', 'Handshake "RideOn" gesendet!', true);
+        }
+
+        // Update UI
+        el.controllerDeviceName.textContent = `Verbunden: ${device.name || 'Zwift Controller'}`;
+        el.controllerDeviceName.classList.replace('text-slate-400', 'text-emerald-400');
+        el.controllerStatusDot.classList.replace('bg-slate-600', 'bg-emerald-400');
+        el.controllerIconBg.classList.replace('bg-slate-800', 'bg-orange-500/20');
+        el.controllerIconBg.classList.replace('text-slate-400', 'text-orange-400');
+        el.connectControllerBtn.textContent = 'Verbunden';
+        el.connectControllerBtn.classList.replace('bg-orange-500', 'bg-emerald-600');
+
+        if (!state.learnedUpHex || !state.learnedDownHex) {
+          showToast('Controller verbunden! Bitte jetzt einmal (+) und (-) anlernen.', 'info');
+        } else {
+          showToast('Zwift Controller verbunden & gespeicherte Tasten geladen!', 'success');
+        }
+
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          logMsg('Controller Fehler', err.message, true);
+          showToast(`Controller-Verbindung fehlgeschlagen: ${err.message}`, 'error');
+        }
+      }
+    }
+
+    function onControllerDisconnected() {
+      logMsg('Controller', 'Zwift Controller getrennt.', true);
+      showToast('Zwift Controller getrennt.', 'warn');
+      state.controllerNotifyChar = null;
+      state.controllerWriteChar = null;
+      el.controllerDeviceName.textContent = 'Verbindung getrennt – erneut verbinden';
+      el.controllerDeviceName.classList.replace('text-emerald-400', 'text-rose-400');
+      el.controllerStatusDot.classList.replace('bg-emerald-400', 'bg-rose-500');
+      el.connectControllerBtn.textContent = 'Controller verbinden';
+      el.connectControllerBtn.classList.replace('bg-emerald-600', 'bg-orange-500');
+    }
+
+    /**
+     * Handles incoming packets from Zwift Click / Play / Ride
+     */
+    function handleZwiftControllerPacket(event) {
+      const view = event.target.value;
+      const hex = bufferToHex(view);
+      const firstByte = view.getUint8(0);
+
+      // Ignore periodic idle/keepalive packets (e.g., 0x15 or empty)
+      if (firstByte === 0x15 || view.byteLength === 0) {
+        return;
+      }
+
+      el.lastRawHex.textContent = hex;
+
+      // 1. Check if we are currently in "Button Learning Mode"
+      if (state.learningTarget) {
+        // Ignore pure "button released" all-zero state packets if a shorter release frame arrives
+        // Usually button press packets on Zwift Click/Play start with 0x23 or 0x37 and contain non-zero payload
+        if (hex === '23 08 00' || hex === '23 08 03 10 03 18 03' || hex === '37 00') {
+          return;
+        }
+
+        if (state.learningTarget === 'up') {
+          state.learnedUpHex = hex;
+          localStorage.setItem(STORAGE_KEY_UP, hex);
+          logMsg('Anlernen', `Hochschalten (+) gespeichert als: [${hex}]`, true);
+          showToast('Taste für Hochschalten (+) erfolgreich gespeichert!', 'success');
+        } else if (state.learningTarget === 'down') {
+          state.learnedDownHex = hex;
+          localStorage.setItem(STORAGE_KEY_DOWN, hex);
+          logMsg('Anlernen', `Runterschalten (-) gespeichert als: [${hex}]`, true);
+          showToast('Taste für Runterschalten (-) erfolgreich gespeichert!', 'success');
+        }
+
+        state.learningTarget = null;
+        el.learnUpBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
+        el.learnDownBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
+        updateLearnedLabels();
+        return;
+      }
+
+      // 2. Normal Operation: Match against learned hex patterns
+      const now = Date.now();
+      // Debounce 180ms so one press doesn't double-shift
+      if (now - state.lastShiftTimestamp < 180) return;
+
+      if (state.learnedUpHex && hex === state.learnedUpHex) {
+        state.lastShiftTimestamp = now;
+        logMsg('Controller RX', `Hochschalten (+) erkannt [${hex}]`, true);
+        shiftUp();
+      } else if (state.learnedDownHex && hex === state.learnedDownHex) {
+        state.lastShiftTimestamp = now;
+        logMsg('Controller RX', `Runterschalten (-) erkannt [${hex}]`, true);
+        shiftDown();
+      } else {
+        // Log unknown/unmapped packets (like button release or steering) so user can inspect
+        logMsg('Controller RX', `Paket: ${hex}`);
+      }
+    }
+
+    // =========================================================================
+    // 7. RIDE TIMER & DISTANCE TRACKING
+    // =========================================================================
+    function formatDuration(totalSec) {
+      const hrs = Math.floor(totalSec / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((totalSec % 3600) / 60).toString().padStart(2, '0');
+      const secs = (totalSec % 60).toString().padStart(2, '0');
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      if (state.timerRunning) return;
+      state.timerRunning = true;
+      el.timerToggleBtn.textContent = 'Pause';
+      el.timerToggleBtn.classList.replace('bg-emerald-600', 'bg-amber-600');
+      el.timerToggleBtn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-500');
+
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds += 1;
+        el.rideTimer.textContent = formatDuration(state.elapsedSeconds);
+
+        // Estimate speed from power if trainer doesn't send speed
+        let effectiveSpeed = state.speedKmh;
+        if (effectiveSpeed === 0 && state.power > 0) {
+          // Simple physics approximation for flat road speed (km/h)
+          effectiveSpeed = Math.pow(state.power / 0.25, 1 / 2.6);
+        }
+        state.distanceKm += effectiveSpeed / 3600;
+        el.rideDistance.innerHTML = `${state.distanceKm.toFixed(2)} <span class="text-sm font-normal text-slate-400">km</span>`;
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      state.timerRunning = false;
+      clearInterval(state.timerInterval);
+      el.timerToggleBtn.textContent = 'Weiter';
+      el.timerToggleBtn.classList.replace('bg-amber-600', 'bg-emerald-600');
+      el.timerToggleBtn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      state.elapsedSeconds = 0;
+      state.distanceKm = 0;
+      state.powerSum = 0;
+      state.powerSamples = 0;
+      el.rideTimer.textContent = '00:00:00';
+      el.rideDistance.innerHTML = `0.00 <span class="text-sm font-normal text-slate-400">km</span>`;
+      el.avgPower.textContent = '0 W';
+      el.timerToggleBtn.textContent = 'Start';
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    el.connectTrainerBtn.addEventListener('click', connectTrainer);
+    el.connectControllerBtn.addEventListener('click', connectZwiftController);
+
+    el.shiftUpBtn.addEventListener('click', shiftUp);
+    el.shiftDownBtn.addEventListener('click', shiftDown);
+
+    // Keyboard shortcuts (ArrowUp / ArrowRight = Shift Up, ArrowDown / ArrowLeft = Shift Down)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        shiftUp();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        shiftDown();
+      }
+    });
+
+    // Learning Mode Triggers
+    el.learnUpBtn.addEventListener('click', () => {
+      if (!state.controllerNotifyChar) {
+        showToast('Bitte zuerst den Zwift Controller verbinden!', 'warn');
+        return;
+      }
+      state.learningTarget = 'up';
+      el.learnUpBtn.classList.add('ring-2', 'ring-orange-400', 'bg-orange-500/20');
+      el.learnDownBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
+      showToast('Drücke jetzt die PLUS-Taste (+) an deinem Zwift Controller...', 'info');
+      logMsg('Anlernen', 'Warte auf Tastendruck für Hochschalten (+)...', true);
+    });
+
+    el.learnDownBtn.addEventListener('click', () => {
+      if (!state.controllerNotifyChar) {
+        showToast('Bitte zuerst den Zwift Controller verbinden!', 'warn');
+        return;
+      }
+      state.learningTarget = 'down';
+      el.learnDownBtn.classList.add('ring-2', 'ring-orange-400', 'bg-orange-500/20');
+      el.learnUpBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
+      showToast('Drücke jetzt die MINUS-Taste (-) an deinem Zwift Controller...', 'info');
+      logMsg('Anlernen', 'Warte auf Tastendruck für Runterschalten (-)...', true);
+    });
+
+    el.resetLearnedBtn.addEventListener('click', () => {
+      state.learnedUpHex = null;
+      state.learnedDownHex = null;
+      localStorage.removeItem(STORAGE_KEY_UP);
+      localStorage.removeItem(STORAGE_KEY_DOWN);
+      updateLearnedLabels();
+      showToast('Gespeicherte Tasten-Zuordnung zurückgesetzt.', 'info');
+    });
+
+    // Mode Switching (Sim / Resistance / ERG)
+    el.modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.modeBtns.forEach(b => {
+          b.classList.remove('bg-orange-500', 'text-white');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.add('bg-orange-500', 'text-white');
+        btn.classList.remove('text-slate-400');
+
+        state.mode = btn.dataset.mode;
+        updateGearUI();
+        applyGearToTrainer();
+      });
+    });
+
+    // Offset & Multiplier Adjustments
+    el.offsetSlider.addEventListener('input', (e) => {
+      state.offset = parseFloat(e.target.value);
+      el.offsetValue.textContent = state.offset.toFixed(1);
+      updateGearUI();
+      applyGearToTrainer();
+    });
+
+    el.stepMultiplier.addEventListener('change', (e) => {
+      state.stepMultiplier = parseFloat(e.target.value);
+      updateGearUI();
+      applyGearToTrainer();
+    });
+
+    // Timer Controls
+    el.timerToggleBtn.addEventListener('click', () => {
+      if (state.timerRunning) pauseTimer();
+      else startTimer();
+    });
+    el.timerResetBtn.addEventListener('click', resetTimer);
+
+    // Setup Guide Toggle
+    el.toggleGuideBtn.addEventListener('click', () => {
+      el.setupGuidePanel.classList.toggle('hidden');
+    });
+    el.closeGuideBtn.addEventListener('click', () => {
+      el.setupGuidePanel.classList.add('hidden');
+    });
+
+    // Clear Log
+    el.clearLogBtn.addEventListener('click', () => {
+      el.bleLog.innerHTML = '';
+    });
+
+    // Check Web Bluetooth support on load
+    window.addEventListener('load', () => {
+      if (!navigator.bluetooth) {
+        el.bleSupportBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20';
+        el.bleSupportBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Kein Web Bluetooth (nutze Chrome/Edge)';
+      }
+      updateLearnedLabels();
+      updateGearUI();
+    });
+  </script>
+</body>
+</html>
