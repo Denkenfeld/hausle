@@ -1660,13 +1660,13 @@ const mapStyles = () => {
   return list;
 };
 function fillMapStyles(){
-  const sel = $('map-style'), list = mapStyles(), cur = LS.get('zs_mapstyle', 'dark');
+  const sel = $('map-style'), list = mapStyles(), cur = LS.get('zs_mapstyle', 'osm');
   sel.innerHTML = ''; list.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); });
-  sel.value = list.some(m => m.id === cur) ? cur : 'dark';
+  sel.value = list.some(m => m.id === cur) ? cur : 'osm';
 }
 function applyMapStyle(){
   if (!map) return;
-  const m = mapStyles().find(x => x.id === $('map-style').value) || mapStyles()[0];
+  const m = mapStyles().find(x => x.id === $('map-style').value) || mapStyles().find(x => x.id === 'osm');
   if (baseLayer) map.removeLayer(baseLayer);
   baseLayer = LF.tileLayer(m.url, { attribution: m.attr, subdomains: m.sub, maxZoom: m.max }).addTo(map);
   baseLayer.bringToBack();
