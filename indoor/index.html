@@ -1,1182 +1,1312 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zwift Cog &amp; Controller Web-Schaltung</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            zwift: {
-              orange: '#FC6719',
-              orangeHover: '#e0550c',
-              blue: '#00A8E8',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* Custom subtle scrollbar for debug console */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#07090f" />
+<title>Zwift Cog Shifter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06080e; --panel:rgba(20,26,41,.72); --panel2:rgba(255,255,255,.04);
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+    --text:#e9eef8; --mut:#8c98b0; --dim:#5b667c;
+    --orange:#ff6a1f; --orange2:#ffa11f; --cyan:#22d3ee; --blue:#38bdf8;
+    --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+    --display:'Barlow Condensed','Inter',sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:dark}
+  body{
+    font-family:'Inter',system-ui,sans-serif; color:var(--text); min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,106,31,.16), transparent 60%),
+      radial-gradient(800px 500px at -10% 20%, rgba(34,211,238,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed; -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  .hidden{display:none !important}
+  .mono{font-family:var(--mono)}
+  .muted{color:var(--mut)}
+  ::-webkit-scrollbar{width:6px;height:6px} ::-webkit-scrollbar-thumb{background:#2a3347;border-radius:9px}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  header.top{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(6,8,14,.72);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 6px 24px rgba(255,106,31,.35)}
+  .logo svg{width:24px;height:24px;color:#fff;animation:spin 14s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .brand h1{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:.02em;line-height:1;text-transform:uppercase}
+  .brand h1 em{font-style:normal;color:var(--orange)}
+  .brand p{font-size:11px;color:var(--mut);margin-top:3px}
+  .top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  main{padding:18px 0 40px;display:flex;flex-direction:column;gap:16px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35);position:relative;overflow:hidden}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+  .tag{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);transition:all .3s}
+
+  /* ---------- buttons / chips ---------- */
+  .btn{padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:600;background:var(--panel2);border:1px solid var(--line2);transition:.15s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.09)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,var(--orange),var(--orange2));border-color:transparent;color:#1a0c02;font-weight:700}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.small{padding:6px 10px;font-size:11.5px;border-radius:10px}
+  .btn.icon{width:36px;height:36px;padding:0;justify-content:center;font-weight:800}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--panel2);border:1px solid var(--line2);transition:.2s}
+  .chip:hover{background:rgba(255,255,255,.09)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none;transition:background .3s, box-shadow .3s}
+  .dot.connected{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .dot.connecting,.dot.reconnecting{background:var(--warn);animation:blink 1s infinite}
+  .dot.lost{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+  @keyframes blink{50%{opacity:.25}}
+  .badge{min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;font-size:10px;font-weight:800;padding:0 5px;background:var(--dim);color:#fff}
+  .badge.ok{background:var(--ok);color:#052e1f} .badge.warn{background:var(--warn);color:#2a1d00} .badge.fail{background:var(--bad);color:#2b0610}
+
+  /* ---------- hero connect ---------- */
+  .hero{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:22px;align-items:center;background:
+    linear-gradient(135deg,rgba(255,106,31,.10),rgba(34,211,238,.05)),var(--panel)}
+  .cta{width:100%;padding:20px 22px;border-radius:18px;font-size:20px;font-weight:800;letter-spacing:.01em;color:#1b0b00;
+    background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 10px 36px rgba(255,106,31,.40),inset 0 1px 0 rgba(255,255,255,.4);
+    display:flex;align-items:center;justify-content:center;gap:12px;transition:.2s}
+  .cta:hover{transform:translateY(-1px);filter:brightness(1.07)}
+  .cta:active{transform:scale(.98)}
+  .cta.busy{filter:saturate(.6);pointer-events:none}
+  .cta.done{background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 10px 36px rgba(16,185,129,.30);pointer-events:none}
+  .spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(0,0,0,.25);border-top-color:#1b0b00;animation:spin .8s linear infinite}
+  .cta-sub{font-size:12px;color:var(--mut);margin-top:10px;text-align:center;line-height:1.5}
+  .cta-links{display:flex;justify-content:center;gap:14px;margin-top:6px}
+  .link{font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+  .link:hover{color:var(--text)}
+  .devices{display:grid;gap:10px}
+  .dev{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+  .dev-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--panel2);color:var(--mut);flex:none;transition:.3s}
+  .dev-ico svg{width:22px;height:22px}
+  .dev.up .dev-ico{background:rgba(52,211,153,.14);color:var(--ok)}
+  .dev.lost .dev-ico{background:rgba(251,113,133,.14);color:var(--bad)}
+  .dev-main{min-width:0;flex:1}
+  .dev-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .dev-name{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dev-state{font-size:11.5px;margin-top:2px}
+  .dev-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--dim);transition:.1s}
+  .pulse-dot.on{background:var(--orange);box-shadow:0 0 12px var(--orange)}
+  .keys{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--mut)}
+  .keys.ok{color:var(--ok)}
+  .hint{font-size:11.5px;color:var(--mut);line-height:1.5;padding:0 4px}
+
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;
+    background:rgba(251,113,133,.10);border:1px solid rgba(251,113,133,.4);color:#ffd5dc;font-size:13px}
+  .banner.warn{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.4);color:#ffeab0}
+  .banner b{font-weight:700}
+
+  /* ---------- cockpit ---------- */
+  .cockpit{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:16px}
+  .gauge-card{display:flex;flex-direction:column;align-items:center}
+  .gauge-card .card-head{width:100%}
+  .gauge-box{position:relative;width:100%;max-width:290px;aspect-ratio:1;margin-top:-4px}
+  .gauge-box svg{width:100%;height:100%;overflow:visible}
+  .g-track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:13;stroke-linecap:round}
+  .g-zone{fill:none;stroke-width:13;stroke-linecap:butt;opacity:.22}
+  .g-band{fill:none;stroke:var(--ok);stroke-width:13;opacity:.25}
+  .g-val{fill:none;stroke:var(--c,#38bdf8);stroke-width:13;stroke-linecap:round;transition:stroke-dasharray .45s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 7px var(--c,#38bdf8))}
+  .g-tick{stroke:rgba(255,255,255,.22);stroke-width:1.2}
+  .g-lbl{fill:var(--dim);font:600 9px 'JetBrains Mono',monospace}
+  .gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding-bottom:6px}
+  .big{font-family:var(--display);font-weight:800;font-size:clamp(64px,9vw,92px);line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .unit{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .zone-name{font-size:12px;font-weight:700;margin-top:4px;transition:color .3s}
+  .gauge-foot{display:flex;justify-content:space-around;width:100%;margin-top:2px;font-size:11px;color:var(--mut)}
+  .gauge-foot b{display:block;font-family:var(--mono);font-size:15px;color:var(--text);margin-top:2px}
+
+  /* gear card */
+  .gear-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+    background:linear-gradient(180deg,rgba(255,106,31,.10),transparent 55%),var(--panel)}
+  .gear-card::before{content:"";position:absolute;width:300px;height:300px;right:-120px;top:-130px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,31,.25),transparent 70%);pointer-events:none}
+  .gear-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .shift{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;transition:.12s;user-select:none;border:1px solid var(--line2);background:rgba(255,255,255,.06)}
+  .shift svg{width:34px;height:34px}
+  .shift:hover{background:rgba(255,255,255,.12)}
+  .shift:active,.shift.flash{transform:scale(.92)}
+  .shift.up{background:linear-gradient(135deg,var(--orange),var(--orange2));border-color:transparent;color:#1b0b00;box-shadow:0 8px 26px rgba(255,106,31,.4)}
+  .shift.flash{box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+  .gear-num{text-align:center}
+  .gear-num .big{font-size:clamp(96px,13vw,138px);color:#fff;text-shadow:0 0 40px rgba(255,106,31,.45)}
+  .gear-num .big.pop{animation:pop .28s ease-out}
+  @keyframes pop{0%{transform:scale(.82)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .gear-of{font-family:var(--mono);font-size:13px;color:var(--mut);margin-top:2px}
+  .feel{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07);border:1px solid var(--line2)}
+  .target{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+  .target .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .target .val{font-family:var(--display);font-size:34px;font-weight:800;color:var(--cyan);line-height:1}
+  .slope{width:64px;height:34px;flex:none}
+  .bars{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:46px;align-items:end}
+  .bar{border-radius:3px 3px 1px 1px;background:rgba(255,255,255,.08);transition:background .2s,box-shadow .2s;min-height:6px}
+  .bar:hover{background:rgba(255,255,255,.2)}
+  .bar.on{background:linear-gradient(180deg,var(--orange2),var(--orange))}
+  .bar.cur{background:#fff;box-shadow:0 0 14px rgba(255,255,255,.8)}
+  .bar-lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:5px}
+
+  /* graph + stats */
+  .graph-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--mut)}
+  .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  canvas#graph{width:100%;height:190px;display:block}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+  .stat{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+  .stat span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .stat b{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat small{font-size:12px;color:var(--mut);font-family:'Inter'}
+  .stat-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+
+  /* settings */
+  .settings{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center}
+  .setting{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut)}
+  .seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+  .seg button{padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mut)}
+  .seg button.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1b0b00}
+  input[type=range]{accent-color:var(--orange);width:130px}
+  input[type=number],select{background:rgba(0,0,0,.3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:6px 9px;font-family:var(--mono);font-size:12.5px}
+  input[type=number]{width:74px}
+  input:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}
+  .val-mono{font-family:var(--mono);font-weight:700;color:var(--orange);min-width:34px;text-align:right}
+
+  /* diagnose */
+  .diag-list{display:grid;gap:8px;margin-top:12px}
+  .d-item{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+  .d-item.fail{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.07)}
+  .d-item.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.06)}
+  .d-ico{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--panel2);color:var(--mut)}
+  .d-item.ok .d-ico{background:rgba(52,211,153,.18);color:var(--ok)}
+  .d-item.warn .d-ico{background:rgba(251,191,36,.18);color:var(--warn)}
+  .d-item.fail .d-ico{background:rgba(251,113,133,.2);color:var(--bad)}
+  .d-title{font-size:13px;font-weight:700}
+  .d-detail{font-size:12px;color:var(--mut);margin-top:2px;line-height:1.45}
+  .d-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .log{height:170px;overflow-y:auto;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--mut);margin-top:10px}
+  .log .ok{color:var(--ok)} .log .warn{color:var(--warn)} .log .err{color:var(--bad)} .log .t{color:var(--dim)} .log .s{color:#b7c2d9}
+
+  /* toasts, sheet, dialog */
+  #toasts{position:fixed;top:70px;right:14px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:360px;width:calc(100% - 28px);pointer-events:none}
+  .toast{pointer-events:auto;padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:500;line-height:1.45;backdrop-filter:blur(14px);border:1px solid var(--line2);background:rgba(22,28,44,.92);box-shadow:0 12px 40px rgba(0,0,0,.5);animation:in .25s ease-out;transition:opacity .3s,transform .3s}
+  .toast.success{border-color:rgba(52,211,153,.5)} .toast.warn{border-color:rgba(251,191,36,.5)} .toast.error{border-color:rgba(251,113,133,.6)}
+  .toast b{display:block;margin-bottom:2px}
+  @keyframes in{from{opacity:0;transform:translateY(-8px)}}
+  .sheet{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;width:min(560px,calc(100% - 24px))}
+  .sheet-body{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:20px;background:rgba(18,23,37,.96);border:1px solid var(--orange);box-shadow:0 0 0 6px rgba(255,106,31,.12),0 20px 60px rgba(0,0,0,.6)}
+  .ring{width:46px;height:46px;border-radius:50%;border:3px solid var(--orange);flex:none;animation:ring 1.2s ease-out infinite}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,106,31,.6)}100%{box-shadow:0 0 0 22px rgba(255,106,31,0)}}
+  .sheet b{font-size:16px} .sheet p{font-size:12px;color:var(--mut);margin-top:2px}
+  dialog{margin:auto;max-width:640px;width:calc(100% - 28px);border-radius:22px;border:1px solid var(--line2);background:#0e1420;color:var(--text);padding:0}
+  dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+  .dlg{padding:22px;display:grid;gap:14px;font-size:13px;line-height:1.6;max-height:80vh;overflow:auto}
+  .dlg h2{font-family:var(--display);font-size:26px;text-transform:uppercase;letter-spacing:.03em}
+  .dlg h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-top:4px}
+  .dlg ul,.dlg ol{padding-left:20px;color:#c4cde0} .dlg li{margin:3px 0}
+  .dlg code{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+  footer{text-align:center;font-size:11.5px;color:var(--dim);padding:18px 0 30px}
+
+  @media (max-width:1020px){
+    .cockpit{grid-template-columns:1fr 1fr}
+    .gear-card{grid-column:1/-1;order:-1}
+    .hero{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    .cockpit{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .shift{width:64px;height:64px;border-radius:18px}
+    .brand p{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-orange-500 selection:text-white">
+<body>
+<div id="toasts"></div>
 
-  <!-- Top Notification Banner (replaces alert()) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div class="logo"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></div>
+    <div><h1>Zwift Cog <em>Shifter</em></h1><p>Virtuelle Schaltung · lokal im Browser · ohne Abo</p></div>
+  </div>
+  <div class="top-right">
+    <button class="chip" id="chip-trainer" type="button"><i class="dot" id="chip-trainer-dot"></i>Trainer</button>
+    <button class="chip" id="chip-controller" type="button"><i class="dot" id="chip-controller-dot"></i>Controller</button>
+    <button class="btn" id="diag-btn" type="button">Diagnose <span class="badge" id="diag-badge">·</span></button>
+    <button class="btn icon" id="help-btn" type="button" title="Hilfe">?</button>
+  </div>
+</div></header>
 
-  <!-- Header -->
-  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
-          <!-- Cog SVG Icon -->
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
+<main class="wrap">
+
+  <!-- ===== CONNECT ===== -->
+  <section class="card hero" id="hero">
+    <div>
+      <button class="cta" id="cta" type="button"><span class="spinner hidden" id="cta-spin"></span><span id="cta-label">Alles verbinden</span></button>
+      <p class="cta-sub" id="cta-sub"></p>
+      <div class="cta-links"><button class="link hidden" id="disconnect-btn" type="button">Alles trennen</button></div>
+    </div>
+    <div class="devices">
+      <div class="dev" id="dev-trainer">
+        <div class="dev-ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+        <div class="dev-main">
+          <div class="dev-title">Smart Trainer <i class="dot" id="trainer-dot"></i></div>
+          <div class="dev-name" id="trainer-name">Wahoo, Tacx, Kickr, Zwift Hub …</div>
+          <div class="dev-state" id="trainer-state">Nicht verbunden</div>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
-            Zwift Cog &amp; Controller <span class="text-orange-500">Web-Schaltung</span>
-          </h1>
-          <p class="text-xs text-slate-400">Direkte FTMS-Steuerung ohne Abo • Lokal im Browser</p>
+        <div class="dev-actions"><button class="btn small hidden" id="trainer-fix" type="button">Reparieren</button></div>
+      </div>
+      <div class="dev" id="dev-controller">
+        <div class="dev-ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="4.5"/><path stroke-linecap="round" d="M8 12.5h3M9.5 11v3M16 11.5h.01M18 13.5h.01"/></svg></div>
+        <div class="dev-main">
+          <div class="dev-title">Zwift Controller <i class="dot" id="controller-dot"></i><span class="pulse-dot" id="ctl-pulse" title="Blinkt bei jedem Paket vom Controller"></span></div>
+          <div class="dev-name" id="controller-name">Click, Play oder Ride – einer reicht</div>
+          <div class="dev-state"><span id="controller-state">Nicht verbunden</span> · <span class="keys" id="keys-badge">Tasten: −</span> <span class="mono muted" id="last-hex" style="font-size:10.5px"></span></div>
+        </div>
+        <div class="dev-actions">
+          <button class="btn small hidden" id="learn-btn" type="button">Tasten anlernen</button>
+          <button class="btn small hidden" id="ctl-fix" type="button">Reparieren</button>
         </div>
       </div>
+      <p class="hint" id="pick-hint">Tipp: Im Auswahlfenster tauchen alle Zwift-Geräte in der Nähe auf (Click, Play links/rechts, Ride). Du brauchst nur <b>einen</b> Controller – nimm den, den du am Lenker hast.</p>
+    </div>
+  </section>
 
-      <!-- Bluetooth Compatibility & Guide Toggle -->
-      <div class="flex items-center gap-2">
-        <span id="ble-support-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Web Bluetooth bereit
-        </span>
-        <button id="toggle-guide-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          GitHub &amp; Setup-Hilfe
-        </button>
+  <div class="banner hidden" id="banner"><div id="banner-text"></div><button class="btn primary small" id="banner-btn" type="button">Automatisch reparieren</button></div>
+
+  <!-- ===== COCKPIT ===== -->
+  <section class="cockpit">
+    <div class="card gauge-card" style="order:1">
+      <div class="card-head"><span class="eyebrow">Leistung</span><span class="tag" id="zone-tag">Z1</span></div>
+      <div class="gauge-box">
+        <svg viewBox="0 0 200 200" id="power-gauge" aria-hidden="true"></svg>
+        <div class="gauge-center"><div class="big" id="live-power">0</div><div class="unit">Watt</div><div class="zone-name" id="zone-name">Pause</div></div>
+      </div>
+      <div class="gauge-foot"><div>3 s Ø<b id="p3">0 W</b></div><div>% FTP<b id="pftp">0 %</b></div><div>W/kg<b id="pwkg">–</b></div></div>
+    </div>
+
+    <div class="card gear-card" style="order:2">
+      <div>
+        <div class="card-head"><span class="eyebrow" style="color:var(--orange)">Virtueller Gang</span><span class="tag" id="mode-tag">Steigung</span></div>
+      </div>
+      <div class="gear-main">
+        <button class="shift" id="shift-down" type="button" aria-label="Runterschalten"><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14"/></svg></button>
+        <div class="gear-num">
+          <div class="big" id="gear-num">8</div>
+          <div class="gear-of">von <span id="gear-max">24</span></div>
+          <span class="feel" id="gear-feel">–</span>
+        </div>
+        <button class="shift up" id="shift-up" type="button" aria-label="Hochschalten"><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="target">
+        <div><div class="lbl" id="target-lbl">Simulierte Steigung</div><div class="val" id="target-val">+2.0 %</div></div>
+        <svg class="slope" id="slope" viewBox="0 0 64 34"><path id="slope-fill" fill="rgba(34,211,238,.15)" d=""/><line id="slope-line" x1="4" y1="26" x2="60" y2="26" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="bars" id="bars"></div>
+        <div class="bar-lbl"><span>1 leicht</span><span>12</span><span>24 schwer</span></div>
       </div>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-
-    <!-- Collapsible Setup & GitHub Pages Guide -->
-    <section id="setup-guide-panel" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="text-orange-500">●</span> Kurzanleitung: GitHub Pages &amp; Zwift Controller
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">So hostest du diese Datei dauerhaft kostenlos und verbindest deine Hardware.</p>
-        </div>
-        <button id="close-guide-btn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+    <div class="card gauge-card" style="order:3">
+      <div class="card-head"><span class="eyebrow">Trittfrequenz</span><span class="tag" id="cad-tag">Ziel 80–100</span></div>
+      <div class="gauge-box">
+        <svg viewBox="0 0 200 200" id="cad-gauge" aria-hidden="true"></svg>
+        <div class="gauge-center"><div class="big" id="live-cadence">0</div><div class="unit">U/min</div><div class="zone-name" id="cad-name">–</div></div>
       </div>
+      <div class="gauge-foot"><div>Tempo<b id="live-speed">0.0 km/h</b></div><div>Ø Trittfreq.<b id="avg-cad">0</b></div></div>
+    </div>
+  </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300">
-        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-2">
-          <div class="font-bold text-orange-400 uppercase tracking-wider text-[11px]">1. Auf GitHub Pages starten</div>
-          <ol class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
-            <li>Neues Repository auf <span class="text-white font-semibold">github.com</span> erstellen (z. B. <code class="text-orange-300">zwift-shifter</code>).</li>
-            <li>Diese Datei als <code class="text-orange-300">index.html</code> hochladen.</li>
-            <li>Unter <strong>Settings → Pages</strong> als Branch <code class="text-orange-300">main</code> auswählen und speichern.</li>
-            <li>Nach ca. 30 Sek. unter <code class="text-emerald-300">https://deinname.github.io/zwift-shifter/</code> in <strong>Chrome / Edge</strong> (oder <em>Bluefy</em> auf iOS) öffnen.</li>
-          </ol>
-        </div>
+  <!-- ===== GRAPH ===== -->
+  <section class="card">
+    <div class="graph-head">
+      <span class="eyebrow">Verlauf · letzte 3 Minuten</span>
+      <div class="legend"><span><i style="background:var(--orange)"></i>Watt</span><span><i style="background:var(--cyan)"></i>Trittfrequenz</span><span><i style="background:#fff;opacity:.5"></i>Ziel (ERG)</span></div>
+    </div>
+    <canvas id="graph"></canvas>
+    <div class="stats">
+      <div class="stat"><span>Fahrzeit</span><b id="st-time">00:00:00</b></div>
+      <div class="stat"><span>Distanz</span><b id="st-dist">0.00</b> <small>km</small></div>
+      <div class="stat"><span>Ø Leistung</span><b id="st-avg">0</b> <small>W</small></div>
+      <div class="stat"><span>Max. Leistung</span><b id="st-max">0</b> <small>W</small></div>
+      <div class="stat"><span>Tempo</span><b id="st-speed">0.0</b> <small>km/h</small></div>
+    </div>
+    <div class="stat-actions">
+      <button class="btn small" id="timer-toggle" type="button">Start</button>
+      <button class="btn small" id="timer-reset" type="button">Zurücksetzen</button>
+    </div>
+  </section>
 
-        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-2">
-          <div class="font-bold text-sky-400 uppercase tracking-wider text-[11px]">2. Controller einmalig anlernen</div>
-          <p class="leading-relaxed">
-            Da Zwift Click V1, Click V2, Play und Ride leicht unterschiedliche Byte-Codes senden, hat diese App eine <strong>Anlern-Funktion</strong>:
-          </p>
-          <ul class="list-disc list-inside space-y-1 text-slate-300">
-            <li>Verbinde zuerst den Zwift Controller.</li>
-            <li>Klicke auf <strong>„Hochschalten (+) anlernen“</strong> und drücke danach die Plus-Taste am Controller.</li>
-            <li>Wiederhole das für Minus (-). Die Codes bleiben dauerhaft im Browser gespeichert!</li>
-          </ul>
-        </div>
-
-        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-2">
-          <div class="font-bold text-amber-400 uppercase tracking-wider text-[11px]">3. Hinweis zu Click V2 / Ride</div>
-          <p class="leading-relaxed">
-            Neuere Zwift Controller (ab Ende 2024) erwarten alle 24 Stunden einen kurzen Bluetooth-Handshake mit der offiziellen Zwift-App (kostenloses Konto ohne Abo reicht):
-          </p>
-          <p class="text-slate-400 leading-relaxed">
-            Falls beim Drücken gar keine Bytes im Log unten erscheinen: Kurz die Zwift-App öffnen, im Kopplungsbildschirm einmal auf den Controller drücken, Zwift-App wieder schließen und hier verbinden.
-          </p>
+  <!-- ===== SETTINGS ===== -->
+  <section class="card">
+    <div class="card-head"><span class="eyebrow">Einstellungen</span></div>
+    <div class="settings">
+      <div class="setting">Modus
+        <div class="seg" id="mode-seg">
+          <button type="button" data-mode="sim" class="on">Steigung %</button>
+          <button type="button" data-mode="res">Widerstand %</button>
+          <button type="button" data-mode="erg">ERG Watt</button>
         </div>
       </div>
-    </section>
+      <label class="setting">Basis-Offset <input id="offset" type="range" min="-5" max="10" step="0.5" value="0"><span class="val-mono" id="offset-val">0.0</span></label>
+      <label class="setting">Gang-Sprung
+        <select id="mult"><option value="0.75">Fein 0.75×</option><option value="1" selected>Standard 1.0×</option><option value="1.35">Sportlich 1.35×</option></select>
+      </label>
+      <label class="setting">FTP <input id="ftp" type="number" min="60" max="600" step="5" value="200"> W</label>
+      <label class="setting">Gewicht <input id="weight" type="number" min="30" max="200" step="1" value="75"> kg</label>
+      <label class="setting"><input type="checkbox" id="auto-connect" checked style="accent-color:var(--orange)"> Beim Start automatisch verbinden</label>
+    </div>
+  </section>
 
-    <!-- Bluetooth Connection Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Card 1: Smart Trainer (FTMS) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div id="trainer-icon-bg" class="w-11 h-11 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center transition-colors">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="font-bold text-white text-sm sm:text-base">1. Smart Trainer (FTMS)</h2>
-                <span id="trainer-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
-              </div>
-              <p id="trainer-device-name" class="text-xs text-slate-400 mt-0.5">Nicht verbunden (Wahoo, Tacx, Kickr Core, Zwift Hub...)</p>
-            </div>
-          </div>
-          <button id="connect-trainer-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white shadow-md shadow-sky-600/20 transition whitespace-nowrap">
-            Trainer verbinden
-          </button>
-        </div>
-
-        <!-- Control Mode Selector -->
-        <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-400">Steuerungs-Modus:</span>
-          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
-            <button type="button" data-mode="sim" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-500 text-white transition">
-              Steigung (%)
-            </button>
-            <button type="button" data-mode="res" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
-              Widerstand (%)
-            </button>
-            <button type="button" data-mode="erg" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
-              ERG (Watt)
-            </button>
-          </div>
-        </div>
+  <!-- ===== DIAGNOSE ===== -->
+  <section class="card hidden" id="diag">
+    <div class="card-head" style="flex-wrap:wrap;gap:8px">
+      <span class="eyebrow" style="color:var(--orange)">Bluetooth-Diagnose</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary small" id="fix-all" type="button">Alles automatisch reparieren</button>
+        <button class="btn small" id="forget" type="button" title="Gespeicherte Geräte vergessen und neu koppeln">Geräte vergessen &amp; neu koppeln</button>
+        <button class="btn small" id="diag-close" type="button">Schließen</button>
       </div>
+    </div>
+    <p class="hint" style="padding:0">Jede Zeile zeigt live, ob etwas hakt – und bietet direkt den passenden Fix an.</p>
+    <div class="diag-list" id="diag-list"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+      <span class="eyebrow">Live-Protokoll</span>
+      <div style="display:flex;gap:8px"><button class="btn small" id="log-copy" type="button">Kopieren</button><button class="btn small" id="log-clear" type="button">Leeren</button></div>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+</main>
 
-      <!-- Card 2: Zwift Controller -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div id="controller-icon-bg" class="w-11 h-11 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center transition-colors">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="font-bold text-white text-sm sm:text-base">2. Zwift Controller</h2>
-                <span id="controller-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
-              </div>
-              <p id="controller-device-name" class="text-xs text-slate-400 mt-0.5">Nicht verbunden (Click, Play oder Ride)</p>
-            </div>
-          </div>
-          <button id="connect-controller-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-orange-500 hover:bg-orange-400 active:scale-[0.98] text-white shadow-md shadow-orange-500/20 transition whitespace-nowrap">
-            Controller verbinden
-          </button>
-        </div>
+<footer>Läuft 100 % lokal im Browser über Web Bluetooth (FTMS &amp; Zwift BLE) · Pfeiltasten ↑ ↓ oder + − schalten</footer>
 
-        <!-- Button Learning Bar -->
-        <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button id="learn-down-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5">
-              <span>➖</span> <span id="learn-down-label">Runter (-) anlernen</span>
-            </button>
-            <button id="learn-up-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5">
-              <span>➕</span> <span id="learn-up-label">Hoch (+) anlernen</span>
-            </button>
-          </div>
-          <button id="reset-learned-btn" type="button" title="Gespeicherte Tasten-Codes löschen" class="text-[11px] text-slate-500 hover:text-rose-400 underline transition">
-            Reset
-          </button>
-        </div>
-      </div>
-    </section>
+<!-- learn sheet -->
+<div class="sheet hidden" id="learn-sheet"><div class="sheet-body">
+  <div class="ring"></div>
+  <div style="flex:1"><b id="learn-title">Taste anlernen</b><p id="learn-sub"></p></div>
+  <button class="btn small" id="learn-cancel" type="button">Abbrechen</button>
+</div></div>
 
-    <!-- Main Cycling Computer Dashboard -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- help -->
+<dialog id="help"><div class="dlg">
+  <h2>Hilfe &amp; Setup</h2>
+  <h3>So geht's</h3>
+  <ol>
+    <li>Seite in <b>Chrome</b> oder <b>Edge</b> öffnen (auf iOS: Bluefy).</li>
+    <li><b>„Alles verbinden“</b> klicken. Beim ersten Mal wählst du Trainer und Controller einmalig aus. Danach merkt sich der Browser die Geräte – dann genügt 1 Klick, ohne Auswahlfenster (oder sogar automatisch beim Start).</li>
+    <li>Der Controller wird beim ersten Mal in 2 Schritten angelernt: erst <b>+</b>, dann <b>−</b> drücken.</li>
+  </ol>
+  <h3>Warum sehe ich mehrere Controller?</h3>
+  <p>Das Auswahlfenster listet alles, was in der Nähe funkt: Click, Play (links und rechts sind zwei Geräte) und Ride. Du brauchst <b>nur einen</b> – genau das Gerät, das am Lenker sitzt. Mehr als einen gleichzeitig verbindet diese App nicht.</p>
+  <h3>Wenn Bluetooth zickt</h3>
+  <ul>
+    <li><b>Diagnose</b> (oben rechts) zeigt, was hakt, und repariert es per Klick.</li>
+    <li>Click, Play und die meisten Trainer lassen nur <b>eine Steuer-Verbindung</b> zu: Zwift, Companion-App, Garmin, Handy-Apps oder andere Browser-Tabs vorher schließen.</li>
+    <li>Controller schläft? Eine Taste drücken, dann „Reparieren“.</li>
+    <li>Neuere Click V2 / Ride: ggf. einmal kurz die Zwift-App öffnen (kostenloses Konto), Controller koppeln, App schließen.</li>
+    <li>Hilft alles nicht: Bluetooth am Mac aus- und einschalten, dann „Geräte vergessen &amp; neu koppeln“.</li>
+  </ul>
+  <h3>Hosting auf GitHub Pages</h3>
+  <ol>
+    <li>Neues Repository anlegen, diese Datei als <code>index.html</code> hochladen.</li>
+    <li><b>Settings → Pages</b> → Branch <code>main</code> wählen.</li>
+    <li>Nach etwa 30 s unter <code>https://DEINNAME.github.io/REPO/</code> erreichbar.</li>
+  </ol>
+  <form method="dialog" style="text-align:right"><button class="btn primary">Schließen</button></form>
+</div></dialog>
 
-      <!-- Virtual Gear Shifter Card (Left / Center Prominent) -->
-      <div class="lg:col-span-6 bg-gradient-to-b from-slate-900 to-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden">
-        <div class="absolute -top-24 -right-24 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
+<script>
+(() => {
+'use strict';
 
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-orange-400">Virtueller Gang</span>
-            <p id="gear-range-subtitle" class="text-xs text-slate-400 mt-0.5">24-Gang Setup • Pfeiltasten ↑/↓ aktiv</p>
-          </div>
-          <div class="text-right">
-            <span id="target-metric-label" class="text-[11px] uppercase tracking-wider text-slate-400 block">Simulierte Steigung</span>
-            <span id="target-metric-value" class="font-mono text-lg sm:text-xl font-extrabold text-sky-400">+2.0 %</span>
-          </div>
-        </div>
+/* =====================================================================
+   0. KONSTANTEN, HELFER, STATE
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const FTMS = 0x1826, BIKE_DATA = 0x2AD2, CTRL_POINT = 0x2AD9;
+const ZW_LEGACY = '00000001-19ca-4651-86e5-fa29dcdd09d1';
+const ZW_NEW    = '0000fc82-0000-1000-8000-00805f9b34fb';
+const KEY_UP = 'zwift_web_shifter_hex_up', KEY_DOWN = 'zwift_web_shifter_hex_down';
+const KEY_SET = 'zs_settings', KEY_TDEV = 'zs_trainer_dev', KEY_CDEV = 'zs_controller_dev';
 
-        <!-- Big Gear Number & Touch Shifters -->
-        <div class="my-6 flex items-center justify-between gap-4">
-          <button id="shift-down-btn" type="button" aria-label="Runterschalten" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700/80 flex items-center justify-center text-slate-200 shadow-lg transition select-none">
-            <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
-            </svg>
-          </button>
+const LS = {
+  get(k, d = null){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch{} },
+  del(k){ try{ localStorage.removeItem(k); }catch{} }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const withTimeout = (p, ms, label) => Promise.race([
+  p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(`${label}: Zeitüberschreitung nach ${ms/1000} s`), { name: 'TimeoutError' })), ms))
+]);
+const hexOf = dv => Array.from({ length: dv.byteLength }, (_, i) => dv.getUint8(i).toString(16).padStart(2, '0').toUpperCase()).join(' ');
+const hasBLE = () => !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+const fmtAge = ms => ms < 1500 ? 'gerade eben' : ms < 90000 ? `vor ${Math.round(ms/1000)} s` : `vor ${Math.round(ms/60000)} min`;
 
-          <div class="text-center select-none">
-            <div class="flex items-baseline justify-center gap-1.5">
-              <span id="current-gear-display" class="font-mono text-7xl sm:text-8xl font-black tracking-tighter text-white leading-none">8</span>
-              <span class="font-mono text-2xl sm:text-3xl font-bold text-slate-500">/ 24</span>
-            </div>
-            <div id="gear-feel-badge" class="mt-2 inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700/70">
-              Flachland / Grundlagen
-            </div>
-          </div>
+let saved = {};
+try { saved = JSON.parse(LS.get(KEY_SET, '{}')) || {}; } catch { saved = {}; }
 
-          <button id="shift-up-btn" type="button" aria-label="Hochschalten" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-orange-500 hover:bg-orange-400 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-orange-500/25 transition select-none">
-            <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-          </button>
-        </div>
+const S = {
+  gear: clamp(parseInt(saved.gear) || 8, 1, 24), maxGears: 24,
+  mode: ['sim','res','erg'].includes(saved.mode) ? saved.mode : 'sim',
+  offset: Number.isFinite(saved.offset) ? saved.offset : 0,
+  mult: [0.75, 1, 1.35].includes(saved.mult) ? saved.mult : 1,
+  ftp: clamp(parseInt(saved.ftp) || 200, 60, 600),
+  weight: clamp(parseInt(saved.weight) || 75, 30, 200),
+  autoConnect: saved.autoConnect !== false,
+  power: 0, cadence: 0, speed: 0,
+  powerSum: 0, powerN: 0, maxPower: 0, cadSum: 0, cadN: 0,
+  recentPower: [],
+  running: false, elapsed: 0, dist: 0,
+  btAvailable: null,
+  upHex: LS.get(KEY_UP), downHex: LS.get(KEY_DOWN)
+};
+function saveSettings(){
+  LS.set(KEY_SET, JSON.stringify({ gear: S.gear, mode: S.mode, offset: S.offset, mult: S.mult, ftp: S.ftp, weight: S.weight, autoConnect: S.autoConnect }));
+}
 
-        <!-- Visual 24-Gear Bar -->
-        <div class="space-y-2">
-          <div id="gear-bars-container" class="grid grid-cols-24 gap-1 h-4 items-end" style="grid-template-columns: repeat(24, minmax(0, 1fr));">
-            <!-- Bars generated via JS -->
-          </div>
-          <div class="flex justify-between text-[11px] font-mono text-slate-500">
-            <span>1 (Leicht)</span>
-            <span>12</span>
-            <span>24 (Schwer)</span>
-          </div>
-        </div>
-      </div>
+/* Verbindungs-Objekte. status: idle | connecting | connected | reconnecting | lost */
+const mk = () => ({ dev: null, server: null, status: 'idle', want: false, busy: false, reconnecting: false, attempts: 0, connectedAt: 0, err: null });
+const T = Object.assign(mk(), { ctrl: null, data: null, granted: null, lastData: 0, stalls: 0, ctrlMsg: '', lastReReq: 0 });
+const C = Object.assign(mk(), { notify: null, write: null, lastPacket: 0, packets: 0, lastHex: '' });
+let connectBusy = false;
 
-      <!-- Live Telemetry & Ride Timer (Right 6 Columns) -->
-      <div class="lg:col-span-6 flex flex-col gap-4">
-        <!-- Power & Cadence Row -->
-        <div class="grid grid-cols-2 gap-4 flex-1">
-          <!-- Power Card -->
-          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Leistung</span>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20">WATT</span>
-            </div>
-            <div class="my-3">
-              <span id="live-power" class="font-mono text-5xl sm:text-6xl font-black text-white tracking-tight">0</span>
-            </div>
-            <div class="text-xs text-slate-400 flex items-center justify-between">
-              <span>Ø Leistung:</span>
-              <span id="avg-power" class="font-mono font-bold text-slate-200">0 W</span>
-            </div>
-          </div>
+/* =====================================================================
+   1. LOG, TOASTS
+   ===================================================================== */
+const logLines = [];
+function log(src, msg, lvl = ''){
+  const t = new Date().toLocaleTimeString('de-DE', { hour12: false });
+  logLines.push(`[${t}] [${src}] ${msg}`); if (logLines.length > 400) logLines.shift();
+  const box = $('log'); if (!box) return;
+  const d = document.createElement('div'); if (lvl) d.className = lvl;
+  const a = document.createElement('span'); a.className = 't'; a.textContent = `[${t}] `;
+  const b = document.createElement('span'); b.className = 's'; b.textContent = `[${src}] `;
+  d.append(a, b, document.createTextNode(msg));
+  box.appendChild(d);
+  while (box.children.length > 200) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function toast(msg, type = 'info', title = ''){
+  const el = document.createElement('div'); el.className = `toast ${type}`;
+  if (title){ const b = document.createElement('b'); b.textContent = title; el.appendChild(b); }
+  el.appendChild(document.createTextNode(msg));
+  $('toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; setTimeout(() => el.remove(), 320); }, type === 'error' ? 7000 : 3800);
+  while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
+}
 
-          <!-- Cadence Card -->
-          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Trittfrequenz</span>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">RPM</span>
-            </div>
-            <div class="my-3">
-              <span id="live-cadence" class="font-mono text-5xl sm:text-6xl font-black text-white tracking-tight">0</span>
-            </div>
-            <div class="text-xs text-slate-400 flex items-center justify-between">
-              <span>Geschwindigkeit:</span>
-              <span id="live-speed" class="font-mono font-bold text-slate-200">0.0 km/h</span>
-            </div>
-          </div>
-        </div>
+/* Fehler → verständliche Erklärung */
+function explain(e){
+  const n = e && e.name, m = (e && e.message) || String(e);
+  if (n === 'NotFoundError' && /cancel/i.test(m)) return { cancel: true };
+  if (n === 'NotFoundError' && /service/i.test(m)) return { title: 'Falsches Gerät gewählt', hint: 'Das gewählte Gerät bietet den erwarteten Bluetooth-Dienst nicht. Wähle im Fenster den richtigen Trainer bzw. Controller.' };
+  if (n === 'NotFoundError') return { title: 'Gerät nicht gefunden', hint: 'Gerät einschalten bzw. aufwecken (Pedal drehen / Taste drücken) und näher heranrücken.' };
+  if (n === 'TimeoutError') return { title: 'Gerät antwortet nicht', hint: 'Meist ist es von einer anderen App belegt (Zwift, Companion, Garmin, anderes Browser-Tab) oder schläft. Andere Apps schließen, Gerät aufwecken, nochmal versuchen.' };
+  if (n === 'SecurityError' || n === 'NotAllowedError') return { title: 'Browser blockiert den Zugriff', hint: 'Bluetooth-Auswahl muss direkt durch einen Klick ausgelöst werden und die Seite braucht https (GitHub Pages). Bluetooth-Berechtigung in der Adressleiste prüfen.' };
+  if (n === 'NotSupportedError' || /adapter/i.test(m)) return { title: 'Bluetooth nicht verfügbar', hint: 'Bluetooth am Computer einschalten (Mac: Menüleiste → Bluetooth) und Seite neu laden.' };
+  if (n === 'InvalidStateError' || /in progress/i.test(m)) return { title: 'Bluetooth ist beschäftigt', hint: 'Kurz warten und erneut versuchen – oder „Reparieren“ klicken.' };
+  if (n === 'NetworkError' || /GATT|connect|disconnect|unsupported device/i.test(m)) return { title: 'Verbindung fehlgeschlagen', hint: 'Gerät außer Reichweite, schläft oder ist bereits mit einer anderen App verbunden. Zwift/Companion/Garmin schließen, Gerät aufwecken, dann „Reparieren“.' };
+  return { title: 'Bluetooth-Fehler', hint: m };
+}
+function reportError(label, X, e){
+  const ex = explain(e);
+  if (ex.cancel) return ex;
+  if (X) X.err = `${ex.title} – ${ex.hint}`;
+  log(label, `${e.name || 'Fehler'}: ${e.message || e}`, 'err');
+  toast(ex.hint, 'error', `${label}: ${ex.title}`);
+  return ex;
+}
 
-        <!-- Ride Timer & Distance Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
-          <div class="flex items-center gap-6">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Fahrzeit</span>
-              <span id="ride-timer" class="font-mono text-2xl sm:text-3xl font-extrabold text-white">00:00:00</span>
-            </div>
-            <div class="h-10 w-px bg-slate-800"></div>
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Distanz (est.)</span>
-              <span id="ride-distance" class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-200">0.00 <span class="text-sm font-normal text-slate-400">km</span></span>
-            </div>
-          </div>
+/* =====================================================================
+   2. GÄNGE, ZIELWERTE
+   ===================================================================== */
+function target(gear){
+  const ratio = (gear - 1) / (S.maxGears - 1);
+  if (S.mode === 'sim'){
+    const g = clamp(Number((-2.0 + ratio * 14.0 * S.mult + S.offset).toFixed(1)), -15, 25);
+    return { value: g, label: 'Simulierte Steigung', display: `${g >= 0 ? '+' : ''}${g.toFixed(1)} %`,
+      feel: g < 0 ? 'Abfahrt / Rückenwind' : g < 3.5 ? 'Flachland / Grundlagen' : g < 7.5 ? 'Anstieg / Tempo' : 'Steiler Berg / Kraft' };
+  }
+  if (S.mode === 'res'){
+    const r = clamp(Math.round(5 + ratio * 85 * S.mult + S.offset * 3), 0, 100);
+    return { value: r, label: 'Trainer-Widerstand', display: `${r} %`,
+      feel: r < 25 ? 'Leichter Gang' : r < 55 ? 'Mittlerer Widerstand' : r < 80 ? 'Hoher Widerstand' : 'Maximaler Widerstand' };
+  }
+  const w = clamp(Math.round((80 + ratio * 300 * S.mult + S.offset * 10) / 5) * 5, 40, 1200);
+  return { value: w, label: 'Ziel-Leistung (ERG)', display: `${w} W`,
+    feel: w < 140 ? 'Locker / Regeneration' : w < 220 ? 'Ausdauer / GA1-GA2' : w < 300 ? 'Schwelle / Tempo' : 'VO2max / Sprint' };
+}
 
-          <div class="flex items-center gap-2">
-            <button id="timer-toggle-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
-              Start
-            </button>
-            <button id="timer-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-              Reset
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
+/* Gang-Balken einmalig bauen */
+const bars = [];
+function buildBars(){
+  const box = $('bars'); box.innerHTML = '';
+  for (let g = 1; g <= S.maxGears; g++){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bar'; b.title = `Direkt zu Gang ${g}`;
+    b.style.height = `${28 + Math.round((g / S.maxGears) * 72)}%`;
+    b.addEventListener('click', () => setGear(g));
+    box.appendChild(b); bars.push(b);
+  }
+}
+function renderGear(pop){
+  const t = target(S.gear);
+  const num = $('gear-num'); num.textContent = S.gear;
+  if (pop){ num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
+  $('gear-feel').textContent = t.feel;
+  $('target-lbl').textContent = t.label; $('target-val').textContent = t.display;
+  $('mode-tag').textContent = { sim: 'Steigung', res: 'Widerstand', erg: 'ERG' }[S.mode];
+  bars.forEach((b, i) => b.className = 'bar' + (i + 1 < S.gear ? ' on' : '') + (i + 1 === S.gear ? ' on cur' : ''));
+  const slope = $('slope');
+  if (S.mode === 'sim'){
+    slope.style.visibility = 'visible';
+    const dy = clamp(t.value, -15, 25) / 25 * 20;
+    $('slope-line').setAttribute('y1', 27 + dy / 2); $('slope-line').setAttribute('y2', 27 - dy / 2);
+    $('slope-fill').setAttribute('d', `M4 ${27 + dy / 2} L60 ${27 - dy / 2} L60 32 L4 32 Z`);
+  } else slope.style.visibility = 'hidden';
+}
 
-    <!-- Fine-Tuning & Gear Spread Settings -->
-    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          <span class="text-xs sm:text-sm font-bold text-slate-200">Abstufung anpassen (falls es sich zu leicht oder zu schwer anfühlt)</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-4 text-xs">
-          <label class="flex items-center gap-2 text-slate-300">
-            <span>Basis-Offset:</span>
-            <input id="offset-slider" type="range" min="-5" max="10" step="0.5" value="0" class="w-24 accent-orange-500 cursor-pointer" />
-            <span id="offset-value" class="font-mono font-bold text-orange-400 w-10 text-right">0.0</span>
-          </label>
-          <label class="flex items-center gap-2 text-slate-300">
-            <span>Gang-Sprung:</span>
-            <select id="step-multiplier" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 font-mono focus:outline-none focus:border-orange-500">
-              <option value="0.75">Fein (0.75x)</option>
-              <option value="1" selected>Standard (1.0x)</option>
-              <option value="1.35">Sportlich (1.35x)</option>
-            </select>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live BLE Raw Hex Inspector & Log -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Bluetooth Live-Log &amp; Hex-Inspektor</h3>
-        </div>
-        <div class="flex items-center gap-3 text-[11px] font-mono">
-          <span class="text-slate-400">Letztes Controller-Paket: <strong id="last-raw-hex" class="text-orange-400">--</strong></span>
-          <button id="clear-log-btn" type="button" class="text-slate-400 hover:text-white underline">Log leeren</button>
-        </div>
-      </div>
-      <div id="ble-log" class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 h-36 overflow-y-auto font-mono text-[11px] leading-relaxed text-slate-400 space-y-1">
-        <div class="text-slate-500">[System] Bereit. Klicke oben auf „Trainer verbinden“ und „Controller verbinden“.</div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
-    Läuft 100 % lokal im Browser über Web Bluetooth (FTMS 0x1826 &amp; Zwift BLE) • Keine Cloud, kein Abo.
-  </footer>
-
-  <script>
-    /**
-     * Zwift Cog & Controller Web-Schaltung
-     * Single-File Web Bluetooth FTMS + Zwift Controller Bridge
-     */
-
-    // =========================================================================
-    // 1. STATE & CONSTANTS
-    // =========================================================================
-    const FTMS_SERVICE_UUID = 0x1826;
-    const INDOOR_BIKE_DATA_UUID = 0x2AD2;
-    const FITNESS_MACHINE_CONTROL_POINT_UUID = 0x2AD9;
-
-    // Zwift Controller BLE Service UUIDs (Legacy/Click V1/Play & Newer Click V2/Ride)
-    const ZWIFT_SERVICE_LEGACY = '00000001-19ca-4651-86e5-fa29dcdd09d1';
-    const ZWIFT_SERVICE_NEW    = '0000fc82-0000-1000-8000-00805f9b34fb';
-
-    const STORAGE_KEY_UP   = 'zwift_web_shifter_hex_up';
-    const STORAGE_KEY_DOWN = 'zwift_web_shifter_hex_down';
-
-    const state = {
-      gear: 8,
-      maxGears: 24,
-      mode: 'sim', // 'sim' (Grade %), 'res' (Resistance %), 'erg' (Target Watts)
-      offset: 0,
-      stepMultiplier: 1.0,
-
-      // Trainer BLE
-      trainerDevice: null,
-      trainerServer: null,
-      ftmsControlChar: null,
-      ftmsDataChar: null,
-      trainerControlGranted: false,
-      writeQueue: Promise.resolve(),
-
-      // Controller BLE
-      controllerDevice: null,
-      controllerNotifyChar: null,
-      controllerWriteChar: null,
-
-      // Button Learning
-      learningTarget: null, // 'up' | 'down' | null
-      learnedUpHex: localStorage.getItem(STORAGE_KEY_UP) || null,
-      learnedDownHex: localStorage.getItem(STORAGE_KEY_DOWN) || null,
-      lastPacketHex: '',
-      lastShiftTimestamp: 0,
-
-      // Telemetry & Ride Timer
-      power: 0,
-      cadence: 0,
-      speedKmh: 0,
-      powerSum: 0,
-      powerSamples: 0,
-      timerRunning: false,
-      elapsedSeconds: 0,
-      distanceKm: 0,
-      timerInterval: null
-    };
-
-    // =========================================================================
-    // 2. DOM ELEMENTS
-    // =========================================================================
-    const el = {
-      toastContainer: document.getElementById('toast-container'),
-      bleSupportBadge: document.getElementById('ble-support-badge'),
-      toggleGuideBtn: document.getElementById('toggle-guide-btn'),
-      closeGuideBtn: document.getElementById('close-guide-btn'),
-      setupGuidePanel: document.getElementById('setup-guide-panel'),
-
-      connectTrainerBtn: document.getElementById('connect-trainer-btn'),
-      trainerDeviceName: document.getElementById('trainer-device-name'),
-      trainerStatusDot: document.getElementById('trainer-status-dot'),
-      trainerIconBg: document.getElementById('trainer-icon-bg'),
-
-      connectControllerBtn: document.getElementById('connect-controller-btn'),
-      controllerDeviceName: document.getElementById('controller-device-name'),
-      controllerStatusDot: document.getElementById('controller-status-dot'),
-      controllerIconBg: document.getElementById('controller-icon-bg'),
-
-      learnDownBtn: document.getElementById('learn-down-btn'),
-      learnUpBtn: document.getElementById('learn-up-btn'),
-      learnDownLabel: document.getElementById('learn-down-label'),
-      learnUpLabel: document.getElementById('learn-up-label'),
-      resetLearnedBtn: document.getElementById('reset-learned-btn'),
-
-      modeBtns: document.querySelectorAll('.mode-btn'),
-      shiftDownBtn: document.getElementById('shift-down-btn'),
-      shiftUpBtn: document.getElementById('shift-up-btn'),
-      currentGearDisplay: document.getElementById('current-gear-display'),
-      gearFeelBadge: document.getElementById('gear-feel-badge'),
-      targetMetricLabel: document.getElementById('target-metric-label'),
-      targetMetricValue: document.getElementById('target-metric-value'),
-      gearBarsContainer: document.getElementById('gear-bars-container'),
-
-      livePower: document.getElementById('live-power'),
-      avgPower: document.getElementById('avg-power'),
-      liveCadence: document.getElementById('live-cadence'),
-      liveSpeed: document.getElementById('live-speed'),
-
-      rideTimer: document.getElementById('ride-timer'),
-      rideDistance: document.getElementById('ride-distance'),
-      timerToggleBtn: document.getElementById('timer-toggle-btn'),
-      timerResetBtn: document.getElementById('timer-reset-btn'),
-
-      offsetSlider: document.getElementById('offset-slider'),
-      offsetValue: document.getElementById('offset-value'),
-      stepMultiplier: document.getElementById('step-multiplier'),
-
-      lastRawHex: document.getElementById('last-raw-hex'),
-      bleLog: document.getElementById('ble-log'),
-      clearLogBtn: document.getElementById('clear-log-btn'),
-    };
-
-    // =========================================================================
-    // 3. UI HELPERS & LOGGING
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const colors = {
-        info: 'bg-slate-800 border-slate-700 text-slate-100',
-        success: 'bg-emerald-950/90 border-emerald-600/60 text-emerald-200',
-        warn: 'bg-amber-950/90 border-amber-500/60 text-amber-200',
-        error: 'bg-rose-950/90 border-rose-500/60 text-rose-200'
-      };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      el.toastContainer.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-6px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
-    }
-
-    function logMsg(source, msg, highlight = false) {
-      const now = new Date().toLocaleTimeString('de-DE', { hour12: false });
-      const line = document.createElement('div');
-      line.className = highlight ? 'text-orange-300 font-semibold' : 'text-slate-400';
-      line.innerHTML = `<span class="text-slate-600">[${now}]</span> <span class="text-slate-300">[${source}]</span> ${msg}`;
-      el.bleLog.appendChild(line);
-      if (el.bleLog.children.length > 120) {
-        el.bleLog.removeChild(el.bleLog.firstChild);
-      }
-      el.bleLog.scrollTop = el.bleLog.scrollHeight;
-    }
-
-    function bufferToHex(dataView) {
-      const bytes = [];
-      for (let i = 0; i < dataView.byteLength; i++) {
-        bytes.push(dataView.getUint8(i).toString(16).padStart(2, '0').toUpperCase());
-      }
-      return bytes.join(' ');
-    }
-
-    function updateLearnedLabels() {
-      if (state.learnedDownHex) {
-        el.learnDownLabel.textContent = `Runter (-): Gespeichert`;
-        el.learnDownBtn.classList.add('border-emerald-500/50', 'text-emerald-300');
-      } else {
-        el.learnDownLabel.textContent = `Runter (-) anlernen`;
-        el.learnDownBtn.classList.remove('border-emerald-500/50', 'text-emerald-300');
-      }
-
-      if (state.learnedUpHex) {
-        el.learnUpLabel.textContent = `Hoch (+): Gespeichert`;
-        el.learnUpBtn.classList.add('border-emerald-500/50', 'text-emerald-300');
-      } else {
-        el.learnUpLabel.textContent = `Hoch (+) anlernen`;
-        el.learnUpBtn.classList.remove('border-emerald-500/50', 'text-emerald-300');
+/* =====================================================================
+   3. FTMS-SCHREIBEN (Queue mit Timeout, „letzter Wert gewinnt“)
+   ===================================================================== */
+const ftms = { busy: false, ctrlQueue: [], pending: null };
+function ftmsReset(){ ftms.ctrlQueue = []; ftms.pending = null; }
+function ftmsControl(bytes, desc){ ftms.ctrlQueue.push({ bytes, desc }); pump(); }
+function ftmsTarget(bytes, desc){ ftms.pending = { bytes, desc }; pump(); }
+async function pump(){
+  if (ftms.busy) return; ftms.busy = true;
+  try{
+    while (T.ctrl && T.status === 'connected' && (ftms.ctrlQueue.length || ftms.pending)){
+      let job = ftms.ctrlQueue.shift();
+      if (!job){ job = ftms.pending; ftms.pending = null; }
+      try{
+        await ftmsWrite(job.bytes);
+        T.stalls = 0; T.err = null;
+        if (!/Steigung|Widerstand|ERG/.test(job.desc)) log('Trainer ▶', `${job.desc}`);
+      }catch(e){
+        if (e.name === 'TimeoutError'){ T.stalls++; log('Trainer', `Schreiben hängt (${job.desc}) – ${T.stalls}. Mal`, 'warn'); if (T.stalls >= 2) T.err = 'Trainer reagiert nicht auf Befehle'; }
+        else log('Trainer', `Schreiben fehlgeschlagen (${job.desc}): ${e.message}`, 'err');
       }
     }
+  } finally { ftms.busy = false; }
+}
+async function ftmsWrite(bytes, retry = true){
+  const ch = T.ctrl; if (!ch) throw new Error('Kein Control Point');
+  const data = new Uint8Array(bytes);
+  const fn = ch.writeValueWithResponse ? ch.writeValueWithResponse.bind(ch) : ch.writeValue.bind(ch);
+  try{ await withTimeout(fn(data), 4000, 'Trainer-Schreibzugriff'); }
+  catch(e){
+    if (retry && (e.name === 'InvalidStateError' || /in progress/i.test(e.message))){ await sleep(250); return ftmsWrite(bytes, false); }
+    throw e;
+  }
+}
+function applyGear(){
+  if (!T.ctrl || T.status !== 'connected') return;
+  const t = target(S.gear);
+  if (S.mode === 'sim'){
+    const buf = new ArrayBuffer(7), v = new DataView(buf);
+    v.setUint8(0, 0x11); v.setInt16(1, 0, true); v.setInt16(3, Math.round(t.value * 100), true);
+    v.setUint8(5, 40); v.setUint8(6, 51);            // Crr 0.0040, Cw 0.51
+    ftmsTarget(new Uint8Array(buf), `Steigung ${t.display}`);
+  } else if (S.mode === 'res'){
+    ftmsTarget([0x04, Math.min(200, Math.round(t.value * 2))], `Widerstand ${t.display}`);
+  } else {
+    const buf = new ArrayBuffer(3), v = new DataView(buf);
+    v.setUint8(0, 0x05); v.setUint16(1, t.value, true);
+    ftmsTarget(new Uint8Array(buf), `ERG ${t.display}`);
+  }
+}
+function setGear(n, source = 'ui'){
+  const g = clamp(n, 1, S.maxGears);
+  const changed = g !== S.gear;
+  S.gear = g; saveSettings(); renderGear(changed); applyGear();
+  if (source !== 'ui'){ const b = $(source === 'up' ? 'shift-up' : 'shift-down'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 140); }
+}
+const shiftUp   = src => S.gear < S.maxGears ? setGear(S.gear + 1, src) : log('Schaltung', 'Höchster Gang erreicht.');
+const shiftDown = src => S.gear > 1 ? setGear(S.gear - 1, src) : log('Schaltung', 'Niedrigster Gang erreicht.');
 
-    function renderGearBars() {
-      el.gearBarsContainer.innerHTML = '';
-      for (let g = 1; g <= state.maxGears; g++) {
-        const bar = document.createElement('button');
-        bar.type = 'button';
-        bar.title = `Direkt zu Gang ${g}`;
-        const heightPct = 30 + Math.round((g / state.maxGears) * 70);
-        bar.style.height = `${heightPct}%`;
-        bar.className = g <= state.gear
-          ? 'rounded-sm bg-orange-500 hover:bg-orange-400 transition-all'
-          : 'rounded-sm bg-slate-800 hover:bg-slate-700 transition-all';
-        bar.addEventListener('click', () => setGear(g));
-        el.gearBarsContainer.appendChild(bar);
+/* =====================================================================
+   4. VERBINDUNGS-GRUNDLAGEN (Retry, Reconnect)
+   ===================================================================== */
+function setStatus(X, s){ X.status = s; renderConnections(); }
+const isUp = X => X.status === 'connected';
+
+async function gattConnect(device, label){
+  let last;
+  for (let i = 1; i <= 3; i++){
+    try{ log(label, i === 1 ? 'Baue Verbindung auf …' : `Versuch ${i}/3 …`); return await withTimeout(device.gatt.connect(), 12000, 'Verbindung'); }
+    catch(e){ last = e; if (e.name === 'SecurityError' || e.name === 'NotAllowedError') break; if (i < 3) await sleep(700 * i); }
+  }
+  throw last;
+}
+
+async function scheduleReconnect(X, label, setup){
+  if (X.reconnecting) return; X.reconnecting = true;
+  const delays = [1000, 2000, 4000, 6000, 8000, 10000, 15000, 15000];
+  for (let i = 0; i < delays.length && X.want; i++){
+    X.attempts = i + 1; setStatus(X, 'reconnecting');
+    await sleep(delays[i]); if (!X.want) break;
+    try{ await setup(X.dev); X.reconnecting = false; toast(`${label} ist wieder verbunden.`, 'success'); return; }
+    catch(e){ log(label, `Reconnect ${i + 1} fehlgeschlagen: ${e.message}`, 'warn'); }
+  }
+  X.reconnecting = false; if (X.want) setStatus(X, 'lost');
+}
+function handleGone(X, label, setup){
+  if (X.busy) return;                                       // laufender Setup meldet den Fehler selbst
+  log(label, 'Bluetooth-Verbindung getrennt.', 'warn');
+  X.server = null;
+  if (X === T){ T.ctrl = null; T.data = null; ftmsReset(); S.power = 0; S.cadence = 0; S.speed = 0; scheduleLive(); }
+  else { C.notify = null; C.write = null; }
+  if (!X.want){ setStatus(X, 'idle'); return; }
+  toast(`${label} getrennt – verbinde automatisch neu …`, 'warn');
+  scheduleReconnect(X, label, setup);
+}
+function disconnect(X){
+  X.want = false;
+  try{ if (X.dev && X.dev.gatt.connected) X.dev.gatt.disconnect(); }catch{}
+  X.server = null; setStatus(X, 'idle');
+}
+
+/* =====================================================================
+   5. TRAINER (FTMS)
+   ===================================================================== */
+function onTrainerGone(){ handleGone(T, 'Trainer', setupTrainer); }
+async function setupTrainer(device){
+  T.dev = device; T.want = true; T.busy = true; T.err = null;
+  if (T.status !== 'reconnecting') setStatus(T, 'connecting');
+  device.removeEventListener('gattserverdisconnected', onTrainerGone);
+  device.addEventListener('gattserverdisconnected', onTrainerGone);
+  try{
+    T.server = await gattConnect(device, 'Trainer');
+    const svc = await T.server.getPrimaryService(FTMS);
+    T.data = null;
+    try{
+      T.data = await svc.getCharacteristic(BIKE_DATA);
+      await T.data.startNotifications();
+      T.data.addEventListener('characteristicvaluechanged', onBikeData);
+    }catch(e){ log('Trainer', `Live-Daten nicht verfügbar: ${e.message}`, 'warn'); }
+    T.ctrl = await svc.getCharacteristic(CTRL_POINT);
+    try{ await T.ctrl.startNotifications(); T.ctrl.addEventListener('characteristicvaluechanged', onCtrlPoint); }catch{}
+    T.granted = null; T.stalls = 0; T.lastData = 0; T.connectedAt = Date.now(); T.attempts = 0; T.ctrlMsg = '';
+    LS.set(KEY_TDEV, JSON.stringify({ id: device.id, name: device.name || '' }));
+    T.busy = false; setStatus(T, 'connected');
+    log('Trainer', `Verbunden: ${device.name || 'FTMS-Trainer'}`, 'ok');
+    ftmsReset(); ftmsControl([0x00], 'Kontrolle anfordern'); ftmsControl([0x07], 'Start/Resume'); applyGear();
+    keepAwake();
+  }catch(e){
+    T.busy = false; if (!T.reconnecting) setStatus(T, 'lost'); throw e;
+  }
+}
+function onCtrlPoint(ev){
+  const v = ev.target.value; if (v.byteLength < 3 || v.getUint8(0) !== 0x80) return;
+  const op = v.getUint8(1), res = v.getUint8(2);
+  const names = { 0x00: 'Kontrolle anfordern', 0x07: 'Start/Resume', 0x11: 'Steigung setzen', 0x05: 'Ziel-Watt setzen', 0x04: 'Widerstand setzen', 0x01: 'Reset' };
+  const resTxt = { 1: 'OK', 2: 'nicht unterstützt', 3: 'ungültiger Parameter', 4: 'fehlgeschlagen', 5: 'keine Berechtigung (Trainer von anderer App gesteuert?)' }[res] || `Code ${res}`;
+  if (op === 0x00){ T.granted = res === 1; log('Trainer ◀', `Kontrolle: ${resTxt}`, res === 1 ? 'ok' : 'warn'); }
+  if (res === 1){ if (op !== 0x00 && op !== 0x07) T.ctrlMsg = ''; return; }
+  T.ctrlMsg = `${names[op] || 'Befehl 0x' + op.toString(16)}: ${resTxt}`;
+  log('Trainer ◀', T.ctrlMsg, 'warn');
+  if (res === 5 && Date.now() - T.lastReReq > 5000){          // Selbstheilung: Kontrolle neu anfordern
+    T.lastReReq = Date.now(); log('Trainer', 'Fordere Kontrolle automatisch neu an …');
+    ftmsControl([0x00], 'Kontrolle neu anfordern'); ftmsControl([0x07], 'Start/Resume'); applyGear();
+  }
+}
+function onBikeData(ev){
+  const v = ev.target.value; if (v.byteLength < 4) return;
+  T.lastData = Date.now();
+  const flags = v.getUint16(0, true); let o = 2;
+  if (!(flags & 0x0001) && o + 2 <= v.byteLength){ S.speed = v.getUint16(o, true) / 100; o += 2; }
+  if (flags & 0x0002) o += 2;
+  if ((flags & 0x0004) && o + 2 <= v.byteLength){ S.cadence = Math.round(v.getUint16(o, true) * 0.5); o += 2; }
+  if (flags & 0x0008) o += 2;
+  if (flags & 0x0010) o += 3;
+  if (flags & 0x0020) o += 2;
+  if ((flags & 0x0040) && o + 2 <= v.byteLength){
+    S.power = Math.max(0, v.getInt16(o, true)); o += 2;
+    if (S.power > 0 && !S.running) startTimer();
+  }
+  scheduleLive();
+}
+
+/* =====================================================================
+   6. CONTROLLER (Click / Play / Ride)
+   ===================================================================== */
+function onCtrlGone(){ handleGone(C, 'Controller', setupController); }
+async function setupController(device){
+  C.dev = device; C.want = true; C.busy = true; C.err = null;
+  if (C.status !== 'reconnecting') setStatus(C, 'connecting');
+  device.removeEventListener('gattserverdisconnected', onCtrlGone);
+  device.addEventListener('gattserverdisconnected', onCtrlGone);
+  try{
+    C.server = await gattConnect(device, 'Controller');
+    let svc;
+    try{ svc = await C.server.getPrimaryService(ZW_NEW); log('Controller', 'Zwift-Dienst 0xFC82 gefunden.'); }
+    catch{ svc = await C.server.getPrimaryService(ZW_LEGACY); log('Controller', 'Zwift-Legacy-Dienst gefunden.'); }
+    const chars = await svc.getCharacteristics();
+    C.notify = null; C.write = null;
+    for (const ch of chars){
+      if (ch.properties.notify && !C.notify) C.notify = ch;
+      if ((ch.properties.writeWithoutResponse || ch.properties.write) && ch.uuid.toLowerCase().includes('0003')) C.write = ch;
+    }
+    if (!C.write) C.write = chars.find(c => c.properties.writeWithoutResponse || c.properties.write) || null;
+    if (!C.notify) throw Object.assign(new Error('Keine Tasten-Charakteristik gefunden (falsches Gerät?)'), { name: 'NotFoundError', message: 'Keine Tasten-Charakteristik – Service not found' });
+    await subscribeController(false);
+    await rideOn();
+    C.lastPacket = 0; C.packets = 0; C.connectedAt = Date.now(); C.attempts = 0;
+    LS.set(KEY_CDEV, JSON.stringify({ id: device.id, name: device.name || '' }));
+    C.busy = false; setStatus(C, 'connected');
+    log('Controller', `Verbunden: ${device.name || 'Zwift Controller'}`, 'ok');
+    keepAwake();
+    if (!S.upHex || !S.downHex){ toast('Controller verbunden – jetzt einmalig + und − anlernen.', 'info'); setTimeout(() => { if (isUp(C) && (!S.upHex || !S.downHex) && !L.active) startLearn(!S.upHex && !S.downHex ? 'both' : (!S.upHex ? 'up' : 'down')); }, 600); }
+  }catch(e){
+    C.busy = false; if (!C.reconnecting) setStatus(C, 'lost'); throw e;
+  }
+}
+async function subscribeController(reset){
+  if (!C.notify) return;
+  if (reset){ try{ await C.notify.stopNotifications(); }catch{} }
+  await C.notify.startNotifications();
+  C.notify.addEventListener('characteristicvaluechanged', onControllerPacket);
+}
+async function rideOn(){
+  if (!C.write) return;
+  try{
+    const b = new Uint8Array([0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e]);       // "RideOn"
+    if (C.write.properties.writeWithoutResponse) await C.write.writeValueWithoutResponse(b); else await C.write.writeValueWithResponse(b);
+    log('Controller', 'Handshake „RideOn“ gesendet.');
+  }catch(e){ log('Controller', `Handshake fehlgeschlagen: ${e.message}`, 'warn'); }
+}
+
+/* --- Tasten anlernen (geführt: + dann −) --- */
+const L = { active: false, step: null, queue: [], recent: [], ignore: new Set(), timer: null };
+function startLearn(which){
+  if (!isUp(C)){ toast('Bitte zuerst den Controller verbinden.', 'warn'); return; }
+  L.active = true; L.queue = which === 'both' ? ['up', 'down'] : [which]; L.recent = []; L.first = true;
+  $('learn-sheet').classList.remove('hidden'); nextLearnStep();
+}
+function nextLearnStep(){
+  const step = L.queue.shift();
+  if (!step){ endLearn(true); return; }
+  L.step = null;
+  const wait = 1300; const first = L.first; L.first = false;   // Pause: Leerlauf-/Release-Pakete sammeln, damit sie nicht als Taste gelten
+  $('learn-title').textContent = first ? 'Controller kurz nicht berühren …' : 'Kurz loslassen …';
+  $('learn-sub').textContent = first ? 'Gleich sagt dir die App, welche Taste du drücken sollst.' : 'Gleich geht es mit der nächsten Taste weiter.';
+  clearTimeout(L.timer);
+  L.timer = setTimeout(() => {
+    const now = Date.now();
+    L.ignore = new Set(L.recent.filter(r => now - r.t < 3000).map(r => r.hex));   // Release-/Idle-Pakete der letzten Taste
+    L.step = step;
+    $('learn-title').textContent = `Drücke jetzt ${step === 'up' ? 'PLUS (+) – Hochschalten' : 'MINUS (−) – Runterschalten'}`;
+    $('learn-sub').textContent = 'Ein einziger Druck genügt.';
+    log('Anlernen', `Warte auf Taste ${step === 'up' ? '+' : '−'} …`, 'warn');
+  }, wait);
+}
+function endLearn(ok){
+  clearTimeout(L.timer); L.active = false; L.step = null; L.queue = [];
+  $('learn-sheet').classList.add('hidden');
+  if (ok) toast('Tasten gespeichert – ab jetzt kannst du am Controller schalten.', 'success');
+  renderConnections();
+}
+function learnPacket(hex){
+  L.recent.push({ hex, t: Date.now() }); if (L.recent.length > 40) L.recent.shift();
+  if (!L.step) return;
+  if (L.ignore.has(hex) || ['23 08 00', '23 08 03 10 03 18 03', '37 00'].includes(hex)) return;
+  const other = L.step === 'up' ? S.downHex : S.upHex;
+  if (other && hex === other){ toast('Das war dieselbe Taste wie die andere – bitte die richtige drücken.', 'warn'); return; }
+  if (L.step === 'up'){ S.upHex = hex; LS.set(KEY_UP, hex); } else { S.downHex = hex; LS.set(KEY_DOWN, hex); }
+  log('Anlernen', `${L.step === 'up' ? '+' : '−'} gespeichert: [${hex}]`, 'ok');
+  L.ignore.add(hex); L.step = null; nextLearnStep();
+}
+
+/* --- Paket-Verarbeitung --- */
+const M = { lastHex: '', lastTime: 0, otherSince: true };
+let pulseTimer = null;
+function onControllerPacket(ev){
+  const v = ev.target.value; if (!v || !v.byteLength) return;
+  const hex = hexOf(v), now = Date.now();
+  C.lastPacket = now; C.packets++;
+  $('ctl-pulse').classList.add('on'); clearTimeout(pulseTimer); pulseTimer = setTimeout(() => $('ctl-pulse').classList.remove('on'), 120);
+  if (v.getUint8(0) === 0x15) return;                    // Keepalive
+  C.lastHex = hex; $('last-hex').textContent = hex.length > 28 ? hex.slice(0, 28) + '…' : hex;
+  if (L.active){ learnPacket(hex); return; }
+  const isUpKey = S.upHex && hex === S.upHex, isDownKey = S.downHex && hex === S.downHex;
+  if (!isUpKey && !isDownKey){ M.otherSince = true; log('Controller ◀', `Paket ${hex}`); return; }
+  const repeat = hex === M.lastHex && !M.otherSince && now - M.lastTime < 600;   // gedrückt gehalten → kein Mehrfach-Schalten
+  if (repeat || now - M.lastTime < 120) return;
+  M.lastHex = hex; M.lastTime = now; M.otherSince = false;
+  log('Controller ◀', `${isUpKey ? 'Hochschalten (+)' : 'Runterschalten (−)'} [${hex}]`, 'ok');
+  isUpKey ? shiftUp('up') : shiftDown('down');
+}
+
+/* =====================================================================
+   7. 1-KLICK-VERBINDEN
+   ===================================================================== */
+const CTRL_FILTERS = [{ services: [ZW_LEGACY] }, { services: [ZW_NEW] }, { namePrefix: 'Zwift Click' }, { namePrefix: 'Zwift Play' }, { namePrefix: 'Zwift Ride' }];
+const pickTrainer = () => navigator.bluetooth.requestDevice({ filters: [{ services: [FTMS] }], optionalServices: [FTMS] });
+const pickController = () => navigator.bluetooth.requestDevice({ filters: CTRL_FILTERS, optionalServices: [ZW_LEGACY, ZW_NEW] });
+
+function savedDev(key){ try{ return JSON.parse(LS.get(key)) || null; }catch{ return null; } }
+async function knownDevices(){
+  const out = {};
+  if (!hasBLE() || !navigator.bluetooth.getDevices) return out;
+  try{
+    const devs = await navigator.bluetooth.getDevices();
+    const t = savedDev(KEY_TDEV), c = savedDev(KEY_CDEV);
+    out.all = devs;
+    if (t) out.trainer = devs.find(d => d.id === t.id) || null;
+    if (c) out.controller = devs.find(d => d.id === c.id) || null;
+  }catch(e){ log('System', `getDevices nicht verfügbar: ${e.message}`); }
+  return out;
+}
+
+async function connectAll(opts = {}){
+  const wantT = opts.trainer !== false, wantC = opts.controller !== false, silent = !!opts.silent;
+  if (!hasBLE()){ if (!silent){ toast('Dieser Browser kann kein Web Bluetooth. Nutze Chrome oder Edge (iOS: Bluefy).', 'error'); openDiag(true); } return; }
+  if (connectBusy) return;
+  connectBusy = true; renderConnections();
+  const jobs = [];
+  try{
+    const known = await knownDevices();
+    const needT = wantT && !isUp(T) && !T.busy, needC = wantC && !isUp(C) && !C.busy;
+    let tDev = needT ? (T.dev || known.trainer || null) : null;
+    let cDev = needC ? (C.dev || known.controller || null) : null;
+
+    if (needT && !tDev && !silent){
+      try{ tDev = await pickTrainer(); }
+      catch(e){ const ex = explain(e); if (ex.cancel){ log('Trainer', 'Auswahl abgebrochen.'); return; } throw e; }
+    }
+    if (tDev) jobs.push(setupTrainer(tDev).catch(e => reportErrorUnless(silent, 'Trainer', T, e)));
+
+    if (needC && !cDev && !silent){
+      try{ cDev = await pickController(); }
+      catch(e){
+        const ex = explain(e);
+        if (ex.cancel) log('Controller', 'Auswahl abgebrochen.');
+        else if (e.name === 'SecurityError') toast('Klicke nochmal auf „Controller verbinden“, um den Controller zu wählen.', 'info');
+        else reportError('Controller', C, e);
       }
     }
+    if (cDev) jobs.push(setupController(cDev).catch(e => reportErrorUnless(silent, 'Controller', C, e)));
+    await Promise.all(jobs);
+    if (isUp(T) && isUp(C)) toast('Trainer und Controller sind verbunden.', 'success');
+    else if (isUp(T) && !C.dev && !silent) toast('Trainer verbunden. Controller kannst du jederzeit mit einem Klick nachziehen.', 'info');
+  }catch(e){
+    if (!silent) reportError('Bluetooth', null, e); else log('Auto-Connect', e.message, 'warn');
+  }finally{ connectBusy = false; renderConnections(); }
+}
+function reportErrorUnless(silent, label, X, e){ if (silent){ log(label, `Auto-Connect: ${e.message}`, 'warn'); if (X) X.err = explain(e).hint; } else reportError(label, X, e); }
 
-    // =========================================================================
-    // 4. VIRTUAL GEAR CALCULATION & FTMS COMMANDS
-    // =========================================================================
-    function calculateGearTarget(gear) {
-      // Normalized position 0.0 (Gear 1) to 1.0 (Gear 24)
-      const ratio = (gear - 1) / (state.maxGears - 1);
+function disconnectAll(){ disconnect(T); disconnect(C); S.power = S.cadence = S.speed = 0; scheduleLive(); toast('Getrennt.', 'info'); }
 
-      if (state.mode === 'sim') {
-        // Road Grade: Gear 1 = -2.0%, Gear 8 = ~+2.0%, Gear 24 = +12.0%
-        const baseGrade = -2.0 + ratio * 14.0 * state.stepMultiplier + state.offset;
-        const clampedGrade = Math.max(-15.0, Math.min(25.0, Number(baseGrade.toFixed(1))));
-        return {
-          value: clampedGrade,
-          label: 'Simulierte Steigung',
-          display: `${clampedGrade >= 0 ? '+' : ''}${clampedGrade.toFixed(1)} %`,
-          feel: clampedGrade < 0 ? 'Abfahrt / Rückenwind' : clampedGrade < 3.5 ? 'Flachland / Grundlagen' : clampedGrade < 7.5 ? 'Anstieg / Tempo' : 'Steiler Berg / Kraft'
-        };
-      } else if (state.mode === 'res') {
-        // Trainer Resistance Level: 5% to 95%
-        const baseRes = 5 + ratio * 85 * state.stepMultiplier + (state.offset * 3);
-        const clampedRes = Math.max(0, Math.min(100, Math.round(baseRes)));
-        return {
-          value: clampedRes,
-          label: 'Trainer-Widerstand',
-          display: `${clampedRes} %`,
-          feel: clampedRes < 25 ? 'Leichter Gang' : clampedRes < 55 ? 'Mittlerer Widerstand' : clampedRes < 80 ? 'Hoher Widerstand' : 'Maximaler Widerstand'
-        };
-      } else {
-        // ERG Mode Target Watts: 80W to 380W
-        const baseWatts = 80 + ratio * 300 * state.stepMultiplier + (state.offset * 10);
-        const clampedWatts = Math.max(40, Math.min(1200, Math.round(baseWatts / 5) * 5));
-        return {
-          value: clampedWatts,
-          label: 'Ziel-Leistung (ERG)',
-          display: `${clampedWatts} W`,
-          feel: clampedWatts < 140 ? 'Locker / Regeneration' : clampedWatts < 220 ? 'Ausdauer / GA1-GA2' : clampedWatts < 300 ? 'Schwelle / Tempo' : 'VO2max / Sprint'
-        };
+/* =====================================================================
+   8. REPARATUR-AKTIONEN
+   ===================================================================== */
+const waitFor = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms){ if (fn()) return true; await sleep(150); } return false; };
+
+async function repairTrainer(){
+  if (!T.dev) return connectAll({ controller: false });
+  T.want = true; log('Reparatur', 'Trainer …', 'warn');
+  if (!isUp(T) || !T.dev.gatt.connected){
+    T.reconnecting = false;
+    try{ await setupTrainer(T.dev); toast('Trainer wieder verbunden.', 'success'); }
+    catch(e){ reportError('Trainer', T, e); toast('Hilft nichts? Dann unter Diagnose „Geräte vergessen & neu koppeln“.', 'info'); }
+    return;
+  }
+  try{
+    if (T.data){ try{ await T.data.stopNotifications(); }catch{} await T.data.startNotifications(); }
+    T.granted = null; T.stalls = 0; T.err = null; ftmsReset();
+    ftmsControl([0x00], 'Kontrolle neu anfordern'); ftmsControl([0x07], 'Start/Resume'); applyGear();
+    toast('Trainer-Steuerung neu aufgebaut.', 'success');
+  }catch(e){ reportError('Trainer', T, e); }
+}
+async function repairController(quiet){
+  if (!C.dev) return connectAll({ trainer: false });
+  C.want = true; log('Reparatur', 'Controller …', 'warn');
+  if (!isUp(C) || !C.dev.gatt.connected){
+    C.reconnecting = false;
+    try{ await setupController(C.dev); toast('Controller wieder verbunden.', 'success'); }
+    catch(e){ reportError('Controller', C, e); }
+    return;
+  }
+  try{ await subscribeController(true); await rideOn(); if (!quiet) toast('Tasten neu aktiviert. Drücke eine Taste zum Testen.', 'success'); }
+  catch(e){ reportError('Controller', C, e); }
+}
+async function controllerTest(){
+  if (!isUp(C)){ toast('Controller ist nicht verbunden.', 'warn'); return; }
+  toast('Drücke jetzt eine Taste am Controller …', 'info');
+  let base = C.packets;
+  if (await waitFor(() => C.packets > base, 8000)){ toast('Controller sendet – alles in Ordnung ✓', 'success'); return; }
+  log('Controller', 'Kein Signal – aktiviere Tasten neu.', 'warn');
+  await repairController(true);
+  toast('Nichts empfangen – Tasten neu aktiviert. Bitte nochmal drücken.', 'warn');
+  base = C.packets;
+  if (await waitFor(() => C.packets > base, 8000)) toast('Jetzt kommt ein Signal ✓', 'success');
+  else toast('Immer noch nichts. Controller aufwecken, Zwift/Companion schließen oder „Geräte vergessen & neu koppeln“.', 'error');
+}
+async function requestControl(){
+  if (!isUp(T)){ toast('Trainer ist nicht verbunden.', 'warn'); return; }
+  T.granted = null; ftmsReset(); ftmsControl([0x00], 'Kontrolle anfordern'); ftmsControl([0x07], 'Start/Resume'); applyGear();
+}
+async function repairAll(){
+  toast('Repariere Bluetooth-Verbindungen …', 'info');
+  if (!T.dev && !C.dev) return connectAll();
+  await Promise.all([T.dev ? repairTrainer() : null, C.dev ? repairController(true) : null]);
+  if (!T.dev || !C.dev) await connectAll();
+}
+async function forgetAll(){
+  disconnect(T); disconnect(C);
+  try{ if (navigator.bluetooth.getDevices){ for (const d of await navigator.bluetooth.getDevices()) if (d.forget) await d.forget(); } }catch{}
+  T.dev = null; C.dev = null; T.err = C.err = null; LS.del(KEY_TDEV); LS.del(KEY_CDEV);
+  renderConnections(); toast('Geräte vergessen. Klicke auf „Alles verbinden“ und wähle sie neu aus.', 'success');
+}
+
+/* =====================================================================
+   9. DIAGNOSE
+   ===================================================================== */
+const ACT = {
+  conn_t: () => connectAll({ controller: false }), conn_c: () => connectAll({ trainer: false }),
+  fix_t: repairTrainer, fix_c: () => repairController(false), test_c: controllerTest,
+  learn: () => startLearn('both'), req: requestControl, bt: refreshAvail,
+  reload: () => location.reload()
+};
+function health(){
+  const now = Date.now(), items = [];
+  const ble = hasBLE();
+  if (!ble) items.push({ id: 'ble', title: 'Browser', status: 'fail', detail: 'Dieser Browser unterstützt Web Bluetooth nicht. Nutze Chrome oder Edge (Mac/Windows/Android), auf iOS die App „Bluefy“. Safari und Firefox funktionieren nicht.', actions: [] });
+  else if (!window.isSecureContext) items.push({ id: 'ble', title: 'Browser', status: 'fail', detail: 'Die Seite muss über https laufen (z. B. GitHub Pages), sonst blockiert der Browser Bluetooth.', actions: [] });
+  else if (S.btAvailable === false) items.push({ id: 'ble', title: 'Bluetooth am Computer', status: 'fail', detail: 'Bluetooth ist ausgeschaltet. Am Mac: Menüleiste → Bluetooth einschalten, dann erneut prüfen.', actions: [{ id: 'bt', label: 'Erneut prüfen' }] });
+  else items.push({ id: 'ble', title: 'Browser & Bluetooth', status: 'ok', detail: 'Web Bluetooth ist verfügbar.', actions: [] });
+
+  // Trainer
+  const ts = T.status;
+  if (ts === 'idle') items.push({ id: 't1', title: 'Trainer', status: 'idle', detail: 'Noch nicht verbunden.', actions: [{ id: 'conn_t', label: 'Verbinden' }] });
+  else if (ts === 'connecting') items.push({ id: 't1', title: 'Trainer', status: 'warn', detail: 'Verbindung wird aufgebaut …', actions: [] });
+  else if (ts === 'reconnecting') items.push({ id: 't1', title: 'Trainer', status: 'warn', detail: `Verbindung verloren – verbinde automatisch neu (Versuch ${T.attempts}).`, actions: [{ id: 'fix_t', label: 'Jetzt versuchen' }] });
+  else if (ts === 'lost') items.push({ id: 't1', title: 'Trainer', status: 'fail', detail: (T.err || 'Verbindung verloren.') + ' Tipp: Zwift/Companion/Garmin schließen, Pedal drehen um den Trainer aufzuwecken.', actions: [{ id: 'fix_t', label: 'Reparieren' }] });
+  else items.push({ id: 't1', title: 'Trainer', status: 'ok', detail: `Verbunden${T.dev && T.dev.name ? ': ' + T.dev.name : ''}.`, actions: [] });
+  if (isUp(T)){
+    const age = T.lastData ? now - T.lastData : now - T.connectedAt;
+    if (!T.lastData && age > 8000) items.push({ id: 't2', title: 'Live-Daten (Watt/Trittfrequenz)', status: 'fail', detail: 'Es kommen keine Daten an. Einmal kurz treten, falls der Trainer schläft.', actions: [{ id: 'fix_t', label: 'Neu abonnieren' }] });
+    else if (T.lastData && age > 6000) items.push({ id: 't2', title: 'Live-Daten (Watt/Trittfrequenz)', status: 'warn', detail: `Letzte Daten ${fmtAge(age)}.`, actions: [{ id: 'fix_t', label: 'Neu abonnieren' }] });
+    else items.push({ id: 't2', title: 'Live-Daten (Watt/Trittfrequenz)', status: T.lastData ? 'ok' : 'idle', detail: T.lastData ? `Aktuell (${fmtAge(age)}).` : 'Warte auf erste Daten …', actions: [] });
+    if (T.stalls >= 2 || T.err) items.push({ id: 't3', title: 'Trainer-Steuerung', status: 'fail', detail: (T.err || 'Befehle kommen nicht an.') + ' Der Trainer reagiert nicht auf Schaltbefehle.', actions: [{ id: 'fix_t', label: 'Reparieren' }] });
+    else if (T.ctrlMsg) items.push({ id: 't3', title: 'Trainer-Steuerung', status: 'warn', detail: `Trainer meldet: ${T.ctrlMsg}`, actions: [{ id: 'req', label: 'Steuerung neu anfordern' }] });
+    else if (T.granted === false) items.push({ id: 't3', title: 'Trainer-Steuerung', status: 'warn', detail: 'Der Trainer hat die Steuerung abgelehnt – meist hält eine andere App sie fest.', actions: [{ id: 'req', label: 'Steuerung neu anfordern' }] });
+    else if (T.granted === null && now - T.connectedAt > 4000) items.push({ id: 't3', title: 'Trainer-Steuerung', status: 'idle', detail: 'Keine Bestätigung erhalten (manche Trainer antworten nicht) – Schalten funktioniert meist trotzdem.', actions: [{ id: 'req', label: 'Neu anfordern' }] });
+    else items.push({ id: 't3', title: 'Trainer-Steuerung', status: T.granted ? 'ok' : 'idle', detail: T.granted ? 'Steuerung gewährt.' : 'Wird angefordert …', actions: [] });
+  }
+
+  // Controller
+  const cs = C.status;
+  if (cs === 'idle') items.push({ id: 'c1', title: 'Controller', status: 'idle', detail: 'Noch nicht verbunden (optional – du kannst auch mit Tastatur oder Touch schalten).', actions: [{ id: 'conn_c', label: 'Verbinden' }] });
+  else if (cs === 'connecting') items.push({ id: 'c1', title: 'Controller', status: 'warn', detail: 'Verbindung wird aufgebaut …', actions: [] });
+  else if (cs === 'reconnecting') items.push({ id: 'c1', title: 'Controller', status: 'warn', detail: `Verbindung verloren – verbinde automatisch neu (Versuch ${C.attempts}). Eine Taste drücken weckt ihn auf.`, actions: [{ id: 'fix_c', label: 'Jetzt versuchen' }] });
+  else if (cs === 'lost') items.push({ id: 'c1', title: 'Controller', status: 'fail', detail: (C.err || 'Verbindung verloren.') + ' Tipp: Taste drücken, Zwift/Companion-App schließen (der Controller kann nur eine Verbindung).', actions: [{ id: 'fix_c', label: 'Reparieren' }] });
+  else items.push({ id: 'c1', title: 'Controller', status: 'ok', detail: `Verbunden${C.dev && C.dev.name ? ': ' + C.dev.name : ''}.`, actions: [] });
+  if (isUp(C)){
+    const sil = C.packets === 0 && now - C.connectedAt > 20000;
+    items.push({ id: 'c2', title: 'Tasten-Signal', status: sil ? 'warn' : 'ok',
+      detail: sil ? 'Seit dem Verbinden ist noch nichts angekommen. Drücke eine Taste – tut sich nichts, hilft „Tasten neu aktivieren“.'
+        : (C.lastPacket ? `Letztes Signal ${fmtAge(now - C.lastPacket)}. Kein Signal ist normal, solange du keine Taste drückst.` : 'Warte auf Tastendruck …'),
+      actions: [{ id: 'test_c', label: 'Controller testen' }, { id: 'fix_c', label: 'Tasten neu aktivieren' }] });
+    items.push({ id: 'c3', title: 'Tasten-Zuordnung', status: (S.upHex && S.downHex) ? 'ok' : 'warn',
+      detail: (S.upHex && S.downHex) ? 'Plus und Minus sind angelernt.' : 'Plus/Minus sind noch nicht angelernt.', actions: [{ id: 'learn', label: (S.upHex && S.downHex) ? 'Neu anlernen' : 'Jetzt anlernen' }] });
+  }
+  return items;
+}
+const ICON = { ok: '✓', warn: '!', fail: '✕', idle: '•' };
+let diagSig = '';
+function renderDiag(items){
+  const list = $('diag-list');
+  const sig = items.map(i => i.id + i.status + (i.actions || []).map(a => a.id + a.label).join(',')).join('|');
+  if (sig !== diagSig){
+    diagSig = sig; list.innerHTML = '';
+    for (const it of items){
+      const row = document.createElement('div'); row.className = `d-item ${it.status}`; row.dataset.id = it.id;
+      const ic = document.createElement('div'); ic.className = 'd-ico'; ic.textContent = ICON[it.status];
+      const mid = document.createElement('div');
+      const ti = document.createElement('div'); ti.className = 'd-title'; ti.textContent = it.title;
+      const de = document.createElement('div'); de.className = 'd-detail'; de.textContent = it.detail;
+      mid.append(ti, de);
+      const ac = document.createElement('div'); ac.className = 'd-actions';
+      for (const a of it.actions || []){
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (it.status === 'fail' || it.status === 'warn' ? ' primary' : ''); b.textContent = a.label;
+        b.addEventListener('click', () => ACT[a.id] && ACT[a.id]()); ac.appendChild(b);
       }
+      row.append(ic, mid, ac); list.appendChild(row);
     }
-
-    function updateGearUI() {
-      el.currentGearDisplay.textContent = state.gear;
-      const target = calculateGearTarget(state.gear);
-      el.targetMetricLabel.textContent = target.label;
-      el.targetMetricValue.textContent = target.display;
-      el.gearFeelBadge.textContent = target.feel;
-      renderGearBars();
-    }
-
-    function queueFtmsWrite(payloadArray, description) {
-      if (!state.ftmsControlChar) return;
-      state.writeQueue = state.writeQueue.then(async () => {
-        try {
-          const data = new Uint8Array(payloadArray);
-          await state.ftmsControlChar.writeValueWithResponse(data);
-          logMsg('FTMS TX', `${description} -> [${Array.from(data).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' ')}]`);
-        } catch (err) {
-          logMsg('FTMS Fehler', `Schreiben fehlgeschlagen (${description}): ${err.message}`, true);
-        }
-      });
-    }
-
-    function applyGearToTrainer() {
-      const target = calculateGearTarget(state.gear);
-      if (!state.ftmsControlChar) return;
-
-      if (state.mode === 'sim') {
-        // FTMS OpCode 0x11: Set Indoor Bike Simulation Parameters
-        // Payload (7 bytes):
-        // [0x11, windSpeedLo, windSpeedHi, gradeLo, gradeHi, crr, cw]
-        // Grade is sint16 with resolution 0.01% (e.g., +2.5% = 250)
-        const gradeRaw = Math.round(target.value * 100);
-        const buf = new ArrayBuffer(7);
-        const view = new DataView(buf);
-        view.setUint8(0, 0x11);
-        view.setInt16(1, 0, true);          // Wind speed = 0.000 m/s
-        view.setInt16(3, gradeRaw, true);   // Grade in 0.01%
-        view.setUint8(5, 40);               // Crr = 0.0040 (standard road tire)
-        view.setUint8(6, 51);               // Cw = 0.51 kg/m
-        queueFtmsWrite(new Uint8Array(buf), `Steigung ${target.display}`);
-      } else if (state.mode === 'res') {
-        // FTMS OpCode 0x04: Set Target Resistance Level
-        // Payload (2 bytes): [0x04, uint8 level in 0.1 resolution or 0-100 depending on trainer]
-        // Most FTMS trainers expect uint8 in 0.1 resolution (so 50% = 500 -> capped or 0-200)
-        // Standard FTMS spec: uint8 with 0.1 resolution (max 25.5) OR 1-100%. We send 0.1 resolution up to 200 (20.0) or direct:
-        const resVal = Math.min(200, Math.round(target.value * 2));
-        queueFtmsWrite([0x04, resVal], `Widerstand ${target.display}`);
-      } else if (state.mode === 'erg') {
-        // FTMS OpCode 0x05: Set Target Power
-        // Payload (3 bytes): [0x05, uint16_le watts]
-        const buf = new ArrayBuffer(3);
-        const view = new DataView(buf);
-        view.setUint8(0, 0x05);
-        view.setUint16(1, target.value, true);
-        queueFtmsWrite(new Uint8Array(buf), `ERG ${target.display}`);
-      }
-    }
-
-    function setGear(newGear) {
-      const clamped = Math.max(1, Math.min(state.maxGears, newGear));
-      if (clamped === state.gear && state.ftmsControlChar) {
-        // Still re-send if user clicks explicitly
-        applyGearToTrainer();
-        return;
-      }
-      state.gear = clamped;
-      updateGearUI();
-      applyGearToTrainer();
-    }
-
-    function shiftUp() {
-      if (state.gear < state.maxGears) {
-        setGear(state.gear + 1);
-      } else {
-        logMsg('Schaltung', 'Höchster Gang (24) erreicht.');
-      }
-    }
-
-    function shiftDown() {
-      if (state.gear > 1) {
-        setGear(state.gear - 1);
-      } else {
-        logMsg('Schaltung', 'Niedrigster Gang (1) erreicht.');
-      }
-    }
-
-    // =========================================================================
-    // 5. SMART TRAINER BLUETOOTH (FTMS 0x1826)
-    // =========================================================================
-    async function connectTrainer() {
-      if (!navigator.bluetooth) {
-        showToast('Web Bluetooth wird von diesem Browser nicht unterstützt. Bitte Chrome oder Edge nutzen.', 'error');
-        return;
-      }
-
-      try {
-        logMsg('Trainer', 'Suche nach FTMS Smart Trainern (0x1826)...');
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [{ services: [FTMS_SERVICE_UUID] }],
-          optionalServices: [FTMS_SERVICE_UUID]
-        });
-
-        state.trainerDevice = device;
-        device.addEventListener('gattserverdisconnected', onTrainerDisconnected);
-
-        logMsg('Trainer', `Verbinde mit ${device.name || 'Smart Trainer'}...`);
-        const server = await device.gatt.connect();
-        state.trainerServer = server;
-
-        const ftmsService = await server.getPrimaryService(FTMS_SERVICE_UUID);
-
-        // 1. Subscribe to Indoor Bike Data (0x2AD2)
-        try {
-          state.ftmsDataChar = await ftmsService.getCharacteristic(INDOOR_BIKE_DATA_UUID);
-          await state.ftmsDataChar.startNotifications();
-          state.ftmsDataChar.addEventListener('characteristicvaluechanged', handleIndoorBikeData);
-          logMsg('Trainer', 'Live-Daten (Watt/Cadence 0x2AD2) abonniert.');
-        } catch (e) {
-          logMsg('Trainer Warnung', `Indoor Bike Data nicht lesbar: ${e.message}`);
-        }
-
-        // 2. Get Control Point (0x2AD9)
-        state.ftmsControlChar = await ftmsService.getCharacteristic(FITNESS_MACHINE_CONTROL_POINT_UUID);
-        try {
-          await state.ftmsControlChar.startNotifications();
-          state.ftmsControlChar.addEventListener('characteristicvaluechanged', (ev) => {
-            const hex = bufferToHex(ev.target.value);
-            logMsg('FTMS Antwort', `Control Point Indication: ${hex}`);
-          });
-        } catch (_) {
-          // Some trainers don't require indications on 0x2AD9 before writing
-        }
-
-        // Request Control (0x00) and Start/Resume (0x07)
-        queueFtmsWrite([0x00], 'Kontrolle anfordern (Request Control)');
-        queueFtmsWrite([0x07], 'Training starten (Start/Resume)');
-
-        // Update UI
-        el.trainerDeviceName.textContent = `Verbunden: ${device.name || 'FTMS Smart Trainer'}`;
-        el.trainerDeviceName.classList.replace('text-slate-400', 'text-emerald-400');
-        el.trainerStatusDot.classList.replace('bg-slate-600', 'bg-emerald-400');
-        el.trainerIconBg.classList.replace('bg-slate-800', 'bg-sky-500/20');
-        el.trainerIconBg.classList.replace('text-slate-400', 'text-sky-400');
-        el.connectTrainerBtn.textContent = 'Verbunden';
-        el.connectTrainerBtn.classList.replace('bg-sky-600', 'bg-emerald-600');
-
-        showToast(`Smart Trainer "${device.name || 'FTMS'}" verbunden!`, 'success');
-
-        // Send initial gear setting after handshake
-        setTimeout(() => applyGearToTrainer(), 600);
-
-      } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          logMsg('Trainer Fehler', err.message, true);
-          showToast(`Trainer-Verbindung fehlgeschlagen: ${err.message}`, 'error');
-        }
-      }
-    }
-
-    function onTrainerDisconnected() {
-      logMsg('Trainer', 'Bluetooth-Verbindung zum Trainer getrennt.', true);
-      showToast('Smart Trainer getrennt.', 'warn');
-      state.ftmsControlChar = null;
-      state.ftmsDataChar = null;
-      el.trainerDeviceName.textContent = 'Verbindung getrennt – erneut verbinden';
-      el.trainerDeviceName.classList.replace('text-emerald-400', 'text-rose-400');
-      el.trainerStatusDot.classList.replace('bg-emerald-400', 'bg-rose-500');
-      el.connectTrainerBtn.textContent = 'Trainer verbinden';
-      el.connectTrainerBtn.classList.replace('bg-emerald-600', 'bg-sky-600');
-    }
-
-    /**
-     * Parses FTMS Indoor Bike Data (Characteristic 0x2AD2) according to Bluetooth SIG spec
-     */
-    function handleIndoorBikeData(event) {
-      const view = event.target.value;
-      if (view.byteLength < 4) return;
-
-      const flags = view.getUint16(0, true);
-      let offset = 2;
-
-      // Bit 0: More Data (0 = Instantaneous Speed is present!)
-      if ((flags & 0x0001) === 0 && offset + 2 <= view.byteLength) {
-        const rawSpeed = view.getUint16(offset, true); // resolution 0.01 km/h
-        state.speedKmh = rawSpeed / 100;
-        offset += 2;
-      }
-
-      // Bit 1: Average Speed present
-      if ((flags & 0x0002) !== 0) offset += 2;
-
-      // Bit 2: Instantaneous Cadence present (resolution 0.5 rpm)
-      if ((flags & 0x0004) !== 0 && offset + 2 <= view.byteLength) {
-        const rawCadence = view.getUint16(offset, true);
-        state.cadence = Math.round(rawCadence * 0.5);
-        offset += 2;
-      }
-
-      // Bit 3: Average Cadence present
-      if ((flags & 0x0008) !== 0) offset += 2;
-
-      // Bit 4: Total Distance present (uint24 = 3 bytes)
-      if ((flags & 0x0010) !== 0) offset += 3;
-
-      // Bit 5: Resistance Level present (sint16 = 2 bytes)
-      if ((flags & 0x0020) !== 0) offset += 2;
-
-      // Bit 6: Instantaneous Power present (sint16 = 2 bytes, resolution 1 Watt)
-      if ((flags & 0x0040) !== 0 && offset + 2 <= view.byteLength) {
-        const rawPower = view.getInt16(offset, true);
-        state.power = Math.max(0, rawPower);
-        if (state.power > 0) {
-          state.powerSum += state.power;
-          state.powerSamples += 1;
-          // Auto-start ride timer when pedaling starts
-          if (!state.timerRunning) startTimer();
-        }
-        offset += 2;
-      }
-
-      // Update Dashboard Numbers
-      el.livePower.textContent = state.power;
-      el.liveCadence.textContent = state.cadence;
-      el.liveSpeed.textContent = `${state.speedKmh.toFixed(1)} km/h`;
-      if (state.powerSamples > 0) {
-        el.avgPower.textContent = `${Math.round(state.powerSum / state.powerSamples)} W`;
-      }
-    }
-
-    // =========================================================================
-    // 6. ZWIFT CONTROLLER BLUETOOTH (CLICK / PLAY / RIDE)
-    // =========================================================================
-    async function connectZwiftController() {
-      if (!navigator.bluetooth) {
-        showToast('Web Bluetooth wird von diesem Browser nicht unterstützt.', 'error');
-        return;
-      }
-
-      try {
-        logMsg('Controller', 'Suche nach Zwift Controller (Click / Play / Ride)...');
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [
-            { services: [ZWIFT_SERVICE_LEGACY] },
-            { services: [ZWIFT_SERVICE_NEW] },
-            { namePrefix: 'Zwift' }
-          ],
-          optionalServices: [ZWIFT_SERVICE_LEGACY, ZWIFT_SERVICE_NEW]
-        });
-
-        state.controllerDevice = device;
-        device.addEventListener('gattserverdisconnected', onControllerDisconnected);
-
-        logMsg('Controller', `Verbinde mit ${device.name || 'Zwift Controller'}...`);
-        const server = await device.gatt.connect();
-
-        // Try new Zwift service first, fallback to legacy service
-        let service = null;
-        try {
-          service = await server.getPrimaryService(ZWIFT_SERVICE_NEW);
-          logMsg('Controller', 'Zwift Service (0xFC82) gefunden.');
-        } catch (_) {
-          service = await server.getPrimaryService(ZWIFT_SERVICE_LEGACY);
-          logMsg('Controller', 'Zwift Legacy Service (0001-19ca...) gefunden.');
-        }
-
-        const characteristics = await service.getCharacteristics();
-        for (const char of characteristics) {
-          const uuid = char.uuid.toLowerCase();
-          // Measurement / Notify characteristic usually ends in ...0002-... or has notify property
-          if (char.properties.notify && !state.controllerNotifyChar) {
-            state.controllerNotifyChar = char;
-          }
-          // Control Point / Write characteristic usually ends in ...0003-...
-          if ((char.properties.writeWithoutResponse || char.properties.write) && uuid.includes('0003')) {
-            state.controllerWriteChar = char;
-          }
-        }
-
-        // Fallback if write char wasn't matched by '0003'
-        if (!state.controllerWriteChar) {
-          state.controllerWriteChar = characteristics.find(c => c.properties.writeWithoutResponse || c.properties.write);
-        }
-
-        if (state.controllerNotifyChar) {
-          await state.controllerNotifyChar.startNotifications();
-          state.controllerNotifyChar.addEventListener('characteristicvaluechanged', handleZwiftControllerPacket);
-          logMsg('Controller', 'Tasten-Notifications aktiviert.');
-        }
-
-        // Send "RideOn" handshake ([0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e])
-        if (state.controllerWriteChar) {
-          const rideOnBytes = new Uint8Array([0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e]);
-          if (state.controllerWriteChar.properties.writeWithoutResponse) {
-            await state.controllerWriteChar.writeValueWithoutResponse(rideOnBytes);
-          } else {
-            await state.controllerWriteChar.writeValueWithResponse(rideOnBytes);
-          }
-          logMsg('Controller', 'Handshake "RideOn" gesendet!', true);
-        }
-
-        // Update UI
-        el.controllerDeviceName.textContent = `Verbunden: ${device.name || 'Zwift Controller'}`;
-        el.controllerDeviceName.classList.replace('text-slate-400', 'text-emerald-400');
-        el.controllerStatusDot.classList.replace('bg-slate-600', 'bg-emerald-400');
-        el.controllerIconBg.classList.replace('bg-slate-800', 'bg-orange-500/20');
-        el.controllerIconBg.classList.replace('text-slate-400', 'text-orange-400');
-        el.connectControllerBtn.textContent = 'Verbunden';
-        el.connectControllerBtn.classList.replace('bg-orange-500', 'bg-emerald-600');
-
-        if (!state.learnedUpHex || !state.learnedDownHex) {
-          showToast('Controller verbunden! Bitte jetzt einmal (+) und (-) anlernen.', 'info');
-        } else {
-          showToast('Zwift Controller verbunden & gespeicherte Tasten geladen!', 'success');
-        }
-
-      } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          logMsg('Controller Fehler', err.message, true);
-          showToast(`Controller-Verbindung fehlgeschlagen: ${err.message}`, 'error');
-        }
-      }
-    }
-
-    function onControllerDisconnected() {
-      logMsg('Controller', 'Zwift Controller getrennt.', true);
-      showToast('Zwift Controller getrennt.', 'warn');
-      state.controllerNotifyChar = null;
-      state.controllerWriteChar = null;
-      el.controllerDeviceName.textContent = 'Verbindung getrennt – erneut verbinden';
-      el.controllerDeviceName.classList.replace('text-emerald-400', 'text-rose-400');
-      el.controllerStatusDot.classList.replace('bg-emerald-400', 'bg-rose-500');
-      el.connectControllerBtn.textContent = 'Controller verbinden';
-      el.connectControllerBtn.classList.replace('bg-emerald-600', 'bg-orange-500');
-    }
-
-    /**
-     * Handles incoming packets from Zwift Click / Play / Ride
-     */
-    function handleZwiftControllerPacket(event) {
-      const view = event.target.value;
-      const hex = bufferToHex(view);
-      const firstByte = view.getUint8(0);
-
-      // Ignore periodic idle/keepalive packets (e.g., 0x15 or empty)
-      if (firstByte === 0x15 || view.byteLength === 0) {
-        return;
-      }
-
-      el.lastRawHex.textContent = hex;
-
-      // 1. Check if we are currently in "Button Learning Mode"
-      if (state.learningTarget) {
-        // Ignore pure "button released" all-zero state packets if a shorter release frame arrives
-        // Usually button press packets on Zwift Click/Play start with 0x23 or 0x37 and contain non-zero payload
-        if (hex === '23 08 00' || hex === '23 08 03 10 03 18 03' || hex === '37 00') {
-          return;
-        }
-
-        if (state.learningTarget === 'up') {
-          state.learnedUpHex = hex;
-          localStorage.setItem(STORAGE_KEY_UP, hex);
-          logMsg('Anlernen', `Hochschalten (+) gespeichert als: [${hex}]`, true);
-          showToast('Taste für Hochschalten (+) erfolgreich gespeichert!', 'success');
-        } else if (state.learningTarget === 'down') {
-          state.learnedDownHex = hex;
-          localStorage.setItem(STORAGE_KEY_DOWN, hex);
-          logMsg('Anlernen', `Runterschalten (-) gespeichert als: [${hex}]`, true);
-          showToast('Taste für Runterschalten (-) erfolgreich gespeichert!', 'success');
-        }
-
-        state.learningTarget = null;
-        el.learnUpBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
-        el.learnDownBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
-        updateLearnedLabels();
-        return;
-      }
-
-      // 2. Normal Operation: Match against learned hex patterns
-      const now = Date.now();
-      // Debounce 180ms so one press doesn't double-shift
-      if (now - state.lastShiftTimestamp < 180) return;
-
-      if (state.learnedUpHex && hex === state.learnedUpHex) {
-        state.lastShiftTimestamp = now;
-        logMsg('Controller RX', `Hochschalten (+) erkannt [${hex}]`, true);
-        shiftUp();
-      } else if (state.learnedDownHex && hex === state.learnedDownHex) {
-        state.lastShiftTimestamp = now;
-        logMsg('Controller RX', `Runterschalten (-) erkannt [${hex}]`, true);
-        shiftDown();
-      } else {
-        // Log unknown/unmapped packets (like button release or steering) so user can inspect
-        logMsg('Controller RX', `Paket: ${hex}`);
-      }
-    }
-
-    // =========================================================================
-    // 7. RIDE TIMER & DISTANCE TRACKING
-    // =========================================================================
-    function formatDuration(totalSec) {
-      const hrs = Math.floor(totalSec / 3600).toString().padStart(2, '0');
-      const mins = Math.floor((totalSec % 3600) / 60).toString().padStart(2, '0');
-      const secs = (totalSec % 60).toString().padStart(2, '0');
-      return `${hrs}:${mins}:${secs}`;
-    }
-
-    function startTimer() {
-      if (state.timerRunning) return;
-      state.timerRunning = true;
-      el.timerToggleBtn.textContent = 'Pause';
-      el.timerToggleBtn.classList.replace('bg-emerald-600', 'bg-amber-600');
-      el.timerToggleBtn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-500');
-
-      state.timerInterval = setInterval(() => {
-        state.elapsedSeconds += 1;
-        el.rideTimer.textContent = formatDuration(state.elapsedSeconds);
-
-        // Estimate speed from power if trainer doesn't send speed
-        let effectiveSpeed = state.speedKmh;
-        if (effectiveSpeed === 0 && state.power > 0) {
-          // Simple physics approximation for flat road speed (km/h)
-          effectiveSpeed = Math.pow(state.power / 0.25, 1 / 2.6);
-        }
-        state.distanceKm += effectiveSpeed / 3600;
-        el.rideDistance.innerHTML = `${state.distanceKm.toFixed(2)} <span class="text-sm font-normal text-slate-400">km</span>`;
-      }, 1000);
-    }
-
-    function pauseTimer() {
-      state.timerRunning = false;
-      clearInterval(state.timerInterval);
-      el.timerToggleBtn.textContent = 'Weiter';
-      el.timerToggleBtn.classList.replace('bg-amber-600', 'bg-emerald-600');
-      el.timerToggleBtn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
-    }
-
-    function resetTimer() {
-      pauseTimer();
-      state.elapsedSeconds = 0;
-      state.distanceKm = 0;
-      state.powerSum = 0;
-      state.powerSamples = 0;
-      el.rideTimer.textContent = '00:00:00';
-      el.rideDistance.innerHTML = `0.00 <span class="text-sm font-normal text-slate-400">km</span>`;
-      el.avgPower.textContent = '0 W';
-      el.timerToggleBtn.textContent = 'Start';
-    }
-
-    // =========================================================================
-    // 8. EVENT LISTENERS & INITIALIZATION
-    // =========================================================================
-    el.connectTrainerBtn.addEventListener('click', connectTrainer);
-    el.connectControllerBtn.addEventListener('click', connectZwiftController);
-
-    el.shiftUpBtn.addEventListener('click', shiftUp);
-    el.shiftDownBtn.addEventListener('click', shiftDown);
-
-    // Keyboard shortcuts (ArrowUp / ArrowRight = Shift Up, ArrowDown / ArrowLeft = Shift Down)
-    window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        shiftUp();
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        shiftDown();
-      }
-    });
-
-    // Learning Mode Triggers
-    el.learnUpBtn.addEventListener('click', () => {
-      if (!state.controllerNotifyChar) {
-        showToast('Bitte zuerst den Zwift Controller verbinden!', 'warn');
-        return;
-      }
-      state.learningTarget = 'up';
-      el.learnUpBtn.classList.add('ring-2', 'ring-orange-400', 'bg-orange-500/20');
-      el.learnDownBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
-      showToast('Drücke jetzt die PLUS-Taste (+) an deinem Zwift Controller...', 'info');
-      logMsg('Anlernen', 'Warte auf Tastendruck für Hochschalten (+)...', true);
-    });
-
-    el.learnDownBtn.addEventListener('click', () => {
-      if (!state.controllerNotifyChar) {
-        showToast('Bitte zuerst den Zwift Controller verbinden!', 'warn');
-        return;
-      }
-      state.learningTarget = 'down';
-      el.learnDownBtn.classList.add('ring-2', 'ring-orange-400', 'bg-orange-500/20');
-      el.learnUpBtn.classList.remove('ring-2', 'ring-orange-400', 'bg-orange-500/20');
-      showToast('Drücke jetzt die MINUS-Taste (-) an deinem Zwift Controller...', 'info');
-      logMsg('Anlernen', 'Warte auf Tastendruck für Runterschalten (-)...', true);
-    });
-
-    el.resetLearnedBtn.addEventListener('click', () => {
-      state.learnedUpHex = null;
-      state.learnedDownHex = null;
-      localStorage.removeItem(STORAGE_KEY_UP);
-      localStorage.removeItem(STORAGE_KEY_DOWN);
-      updateLearnedLabels();
-      showToast('Gespeicherte Tasten-Zuordnung zurückgesetzt.', 'info');
-    });
-
-    // Mode Switching (Sim / Resistance / ERG)
-    el.modeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        el.modeBtns.forEach(b => {
-          b.classList.remove('bg-orange-500', 'text-white');
-          b.classList.add('text-slate-400');
-        });
-        btn.classList.add('bg-orange-500', 'text-white');
-        btn.classList.remove('text-slate-400');
-
-        state.mode = btn.dataset.mode;
-        updateGearUI();
-        applyGearToTrainer();
-      });
-    });
-
-    // Offset & Multiplier Adjustments
-    el.offsetSlider.addEventListener('input', (e) => {
-      state.offset = parseFloat(e.target.value);
-      el.offsetValue.textContent = state.offset.toFixed(1);
-      updateGearUI();
-      applyGearToTrainer();
-    });
-
-    el.stepMultiplier.addEventListener('change', (e) => {
-      state.stepMultiplier = parseFloat(e.target.value);
-      updateGearUI();
-      applyGearToTrainer();
-    });
-
-    // Timer Controls
-    el.timerToggleBtn.addEventListener('click', () => {
-      if (state.timerRunning) pauseTimer();
-      else startTimer();
-    });
-    el.timerResetBtn.addEventListener('click', resetTimer);
-
-    // Setup Guide Toggle
-    el.toggleGuideBtn.addEventListener('click', () => {
-      el.setupGuidePanel.classList.toggle('hidden');
-    });
-    el.closeGuideBtn.addEventListener('click', () => {
-      el.setupGuidePanel.classList.add('hidden');
-    });
-
-    // Clear Log
-    el.clearLogBtn.addEventListener('click', () => {
-      el.bleLog.innerHTML = '';
-    });
-
-    // Check Web Bluetooth support on load
-    window.addEventListener('load', () => {
-      if (!navigator.bluetooth) {
-        el.bleSupportBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20';
-        el.bleSupportBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Kein Web Bluetooth (nutze Chrome/Edge)';
-      }
-      updateLearnedLabels();
-      updateGearUI();
-    });
-  </script>
+  } else {
+    for (const it of items){ const d = list.querySelector(`[data-id="${it.id}"] .d-detail`); if (d && d.textContent !== it.detail) d.textContent = it.detail; }
+  }
+}
+function openDiag(force){ const d = $('diag'); if (force === true) d.classList.remove('hidden'); else d.classList.toggle('hidden'); if (!d.classList.contains('hidden')){ renderDiag(health()); d.scrollIntoView && d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
+async function refreshAvail(){
+  try{ if (navigator.bluetooth && navigator.bluetooth.getAvailability) S.btAvailable = await navigator.bluetooth.getAvailability(); }catch{}
+}
+
+/* =====================================================================
+   10. UI-RENDERING (Verbindungen, Banner, Badge)
+   ===================================================================== */
+const STATUS_TXT = { idle: 'Nicht verbunden', connecting: 'Verbinde …', connected: 'Verbunden', reconnecting: 'Verbinde neu …', lost: 'Verbindung verloren' };
+const STATUS_COL = { idle: 'var(--mut)', connecting: 'var(--warn)', reconnecting: 'var(--warn)', connected: 'var(--ok)', lost: 'var(--bad)' };
+function renderConnections(){
+  for (const [X, k, def] of [[T, 'trainer', 'Wahoo, Tacx, Kickr, Zwift Hub …'], [C, 'controller', 'Click, Play oder Ride – einer reicht']]){
+    $(`${k}-dot`).className = `dot ${X.status}`; $(`chip-${k}-dot`).className = `dot ${X.status}`;
+    $(`${k}-state`).textContent = X.status === 'reconnecting' ? `Verbinde neu … (Versuch ${X.attempts})` : STATUS_TXT[X.status];
+    $(`${k}-state`).style.color = STATUS_COL[X.status];
+    $(`${k}-name`).textContent = X.dev && X.dev.name ? X.dev.name : (savedDev(k === 'trainer' ? KEY_TDEV : KEY_CDEV)?.name || def);
+    $(`dev-${k}`).className = 'dev ' + (X.status === 'connected' ? 'up' : X.status === 'lost' ? 'lost' : '');
+    $(`${k}-state`).parentElement; // no-op
+  }
+  $('trainer-fix').classList.toggle('hidden', !(T.status === 'lost' || T.status === 'reconnecting'));
+  $('ctl-fix').classList.toggle('hidden', !(C.status === 'lost' || C.status === 'reconnecting'));
+  $('learn-btn').classList.toggle('hidden', !isUp(C));
+  $('learn-btn').textContent = (S.upHex && S.downHex) ? 'Neu anlernen' : 'Tasten anlernen';
+  const kb = $('keys-badge'); kb.textContent = `Tasten: ${S.upHex ? '+✓' : '+–'} ${S.downHex ? '−✓' : '−–'}`; kb.className = 'keys' + (S.upHex && S.downHex ? ' ok' : '');
+
+  const upT = isUp(T), upC = isUp(C);
+  const busy = connectBusy || T.status === 'connecting' || C.status === 'connecting';
+  const cta = $('cta'); cta.classList.toggle('busy', busy); cta.classList.toggle('done', !busy && upT && upC);
+  $('cta-spin').classList.toggle('hidden', !busy);
+  $('cta-label').textContent = busy ? 'Verbinde …' : (upT && upC) ? '✓ Alles verbunden' : (!upT && !upC) ? 'Alles verbinden' : !upT ? 'Trainer verbinden' : 'Controller verbinden';
+  const known = savedDev(KEY_TDEV) || savedDev(KEY_CDEV);
+  $('cta-sub').textContent = (upT && upC) ? 'Alles bereit – viel Spaß! 🚴'
+    : known ? 'Gespeicherte Geräte werden direkt verbunden – ohne Auswahlfenster.'
+    : 'Beim ersten Mal wählst du Trainer und Controller einmal aus. Danach reicht 1 Klick.';
+  $('disconnect-btn').classList.toggle('hidden', !(upT || upC));
+  $('pick-hint').classList.toggle('hidden', !!known && !!(T.dev && C.dev));
+  updateBanner();
+}
+function updateBanner(){
+  const items = health();
+  const fails = items.filter(i => i.status === 'fail'), warns = items.filter(i => i.status === 'warn');
+  const worst = fails[0] || warns.find(i => !/Verbindung wird aufgebaut/.test(i.detail));
+  const used = T.dev || C.dev;
+  const b = $('banner');
+  if (used && worst && !connectBusy){
+    b.classList.remove('hidden'); b.classList.toggle('warn', !fails.length);
+    $('banner-text').innerHTML = ''; const bold = document.createElement('b'); bold.textContent = worst.title + ': ';
+    $('banner-text').append(bold, document.createTextNode(worst.detail));
+  } else b.classList.add('hidden');
+  const badge = $('diag-badge');
+  const st = fails.length ? 'fail' : warns.length ? 'warn' : (T.dev || C.dev) ? 'ok' : '';
+  badge.className = 'badge ' + st; badge.textContent = fails.length || warns.length || (st === 'ok' ? '✓' : '·');
+  if (!$('diag').classList.contains('hidden')) renderDiag(items);
+}
+
+/* =====================================================================
+   11. GAUGES
+   ===================================================================== */
+const ZONES = [
+  { max: .55, c: '#94a3b8', n: 'Z1 Erholung' }, { max: .75, c: '#38bdf8', n: 'Z2 Grundlage' }, { max: .90, c: '#4ade80', n: 'Z3 Tempo' },
+  { max: 1.05, c: '#facc15', n: 'Z4 Schwelle' }, { max: 1.20, c: '#fb923c', n: 'Z5 VO2max' }, { max: 1.50, c: '#f87171', n: 'Z6 Anaerob' }, { max: 99, c: '#c084fc', n: 'Z7 Sprint' }
+];
+const zoneOf = w => { const r = w / S.ftp; const i = ZONES.findIndex(z => r < z.max); return { i, ...ZONES[i < 0 ? 6 : i] }; };
+const polar = (r, a) => [100 + r * Math.cos(a * Math.PI / 180), 100 + r * Math.sin(a * Math.PI / 180)];
+const arcD = (r, a0, a1) => { const [x0, y0] = polar(r, a0), [x1, y1] = polar(r, a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+const A0 = 135, A1 = 405, R = 84;
+const powerMax = () => Math.max(300, Math.ceil(S.ftp * 1.9 / 50) * 50);
+const CAD_MAX = 140;
+
+function gaugeSkeleton(svg, withLabels){
+  const ticks = [];
+  for (let i = 0; i <= 20; i++){
+    const a = A0 + (A1 - A0) * i / 20, [x0, y0] = polar(R + 12, a), [x1, y1] = polar(R + (i % 5 === 0 ? 19 : 15.5), a);
+    ticks.push(`<line class="g-tick" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`);
+  }
+  svg.innerHTML = `<g>${ticks.join('')}</g><path class="g-track" d="${arcD(R, A0, A1)}" pathLength="100"/><g class="g-zones"></g><path class="g-val" d="${arcD(R, A0, A1)}" pathLength="100" stroke-dasharray="0 100"/>
+    <text class="g-lbl" x="${polar(R + 2, A0)[0] - 4}" y="${polar(R, A0)[1] + 22}" text-anchor="middle">0</text><text class="g-lbl gmax" x="${polar(R + 2, A1)[0] + 4}" y="${polar(R, A1)[1] + 22}" text-anchor="middle"></text>`;
+}
+function buildPowerGauge(){
+  const svg = $('power-gauge'); gaugeSkeleton(svg); const max = powerMax();
+  svg.querySelector('.gmax').textContent = max;
+  const g = svg.querySelector('.g-zones'); g.innerHTML = '';
+  let prev = 0;
+  for (const z of ZONES){
+    const hi = Math.min(max, z.max * S.ftp); if (hi <= prev) continue;
+    const start = prev / max * 100, len = (hi - prev) / max * 100;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('class', 'g-zone'); p.setAttribute('d', arcD(R, A0, A1)); p.setAttribute('pathLength', '100');
+    p.setAttribute('stroke', z.c); p.setAttribute('stroke-dasharray', `${len.toFixed(2)} 100`); p.setAttribute('stroke-dashoffset', (-start).toFixed(2));
+    g.appendChild(p); prev = hi; if (hi >= max) break;
+  }
+}
+function buildCadGauge(){
+  const svg = $('cad-gauge'); gaugeSkeleton(svg);
+  svg.querySelector('.gmax').textContent = CAD_MAX;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('class', 'g-band'); p.setAttribute('d', arcD(R, A0, A1)); p.setAttribute('pathLength', '100');
+  p.setAttribute('stroke-dasharray', `${(20 / CAD_MAX * 100).toFixed(2)} 100`); p.setAttribute('stroke-dashoffset', (-(80 / CAD_MAX * 100)).toFixed(2));
+  svg.querySelector('.g-zones').appendChild(p);
+}
+const cadColor = c => c === 0 ? ['#64748b', 'Keine Tritte'] : c < 60 ? ['#38bdf8', 'Zu niedrig'] : c < 80 ? ['#22d3ee', 'Kraftvoll'] : c <= 100 ? ['#34d399', 'Optimal'] : c <= 115 ? ['#fbbf24', 'Hoch'] : ['#fb7185', 'Sehr hoch'];
+
+let liveQueued = false;
+function scheduleLive(){ if (liveQueued) return; liveQueued = true; requestAnimationFrame(() => { liveQueued = false; renderLive(); }); }
+function renderLive(){
+  const pm = powerMax(), z = zoneOf(S.power);
+  const pv = $('power-gauge').querySelector('.g-val');
+  pv.setAttribute('stroke-dasharray', `${(clamp(S.power / pm, 0, 1) * 100).toFixed(2)} 100`); pv.style.setProperty('--c', z.c);
+  $('live-power').textContent = S.power; $('zone-tag').textContent = S.power ? `Z${z.i + 1}` : 'Z–'; $('zone-tag').style.color = S.power ? z.c : ''; $('zone-tag').style.borderColor = S.power ? z.c : '';
+  $('zone-name').textContent = S.power ? z.n : 'Pause'; $('zone-name').style.color = S.power ? z.c : 'var(--mut)';
+  const now = Date.now(); S.recentPower = S.recentPower.filter(s => now - s.t < 3000);
+  const avg3 = S.recentPower.length ? Math.round(S.recentPower.reduce((a, s) => a + s.p, 0) / S.recentPower.length) : 0;
+  $('p3').textContent = `${avg3} W`; $('pftp').textContent = `${Math.round(S.power / S.ftp * 100)} %`; $('pwkg').textContent = S.power ? (S.power / S.weight).toFixed(1) : '–';
+  const [cc, cn] = cadColor(S.cadence);
+  const cv = $('cad-gauge').querySelector('.g-val'); cv.setAttribute('stroke-dasharray', `${(clamp(S.cadence / CAD_MAX, 0, 1) * 100).toFixed(2)} 100`); cv.style.setProperty('--c', cc);
+  $('live-cadence').textContent = S.cadence; $('cad-name').textContent = cn; $('cad-name').style.color = cc;
+  $('live-speed').textContent = `${S.speed.toFixed(1)} km/h`; $('st-speed').textContent = S.speed.toFixed(1);
+  $('avg-cad').textContent = S.cadN ? Math.round(S.cadSum / S.cadN) : 0;
+}
+
+/* =====================================================================
+   12. VERLAUFS-GRAFIK
+   ===================================================================== */
+const HIST_N = 180, hist = [];
+function drawGraph(){
+  const cv = $('graph'), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const padL = 34, padB = 20, padT = 8, gw = w - padL - 6, gh = h - padB - padT;
+  const maxP = Math.max(S.ftp * 1.4, ...hist.map(s => s.p), 100) * 1.08;
+  const Y = v => padT + gh - clamp(v / maxP, 0, 1) * gh, X = i => padL + (i / (HIST_N - 1)) * gw;
+  // Zonenbänder & Raster
+  x.font = '10px JetBrains Mono, monospace'; x.textAlign = 'right'; x.textBaseline = 'middle';
+  let lo = 0;
+  ZONES.forEach(z => { const hi = Math.min(maxP, z.max * S.ftp); if (hi > lo){ x.fillStyle = z.c + '12'; x.fillRect(padL, Y(hi), gw, Y(lo) - Y(hi)); lo = hi; } });
+  x.strokeStyle = 'rgba(255,255,255,.07)'; x.fillStyle = '#5b667c'; x.lineWidth = 1;
+  const step = maxP > 500 ? 200 : maxP > 250 ? 100 : 50;
+  for (let v = 0; v <= maxP; v += step){ x.beginPath(); x.moveTo(padL, Y(v)); x.lineTo(padL + gw, Y(v)); x.stroke(); x.fillText(v, padL - 6, Y(v)); }
+  x.textAlign = 'center'; x.textBaseline = 'top';
+  [['-3 min', 0], ['-2', HIST_N / 3], ['-1', 2 * HIST_N / 3], ['jetzt', HIST_N - 1]].forEach(([t, i]) => x.fillText(t, clamp(X(i), padL + 14, w - 18), h - padB + 5));
+  if (hist.length < 2) return;
+  const off = HIST_N - hist.length;
+  // ERG-Ziellinie
+  if (S.mode === 'erg'){ x.setLineDash([5, 4]); x.strokeStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.moveTo(padL, Y(target(S.gear).value)); x.lineTo(padL + gw, Y(target(S.gear).value)); x.stroke(); x.setLineDash([]); }
+  // Watt-Fläche
+  const grad = x.createLinearGradient(0, padT, 0, padT + gh); grad.addColorStop(0, 'rgba(255,106,31,.55)'); grad.addColorStop(1, 'rgba(255,106,31,0)');
+  x.beginPath(); hist.forEach((s, i) => i ? x.lineTo(X(off + i), Y(s.p)) : x.moveTo(X(off + i), Y(s.p)));
+  x.lineTo(X(HIST_N - 1), padT + gh); x.lineTo(X(off), padT + gh); x.closePath(); x.fillStyle = grad; x.fill();
+  // Linie, nach Zone eingefärbt
+  const lg = x.createLinearGradient(0, padT + gh, 0, padT);
+  ZONES.forEach(z => lg.addColorStop(clamp(Math.min(z.max * S.ftp, maxP) / maxP, 0, 1), z.c));
+  x.lineWidth = 2.2; x.lineJoin = 'round'; x.strokeStyle = lg; x.beginPath();
+  hist.forEach((s, i) => i ? x.lineTo(X(off + i), Y(s.p)) : x.moveTo(X(off + i), Y(s.p))); x.stroke();
+  // Trittfrequenz
+  x.strokeStyle = 'rgba(34,211,238,.8)'; x.lineWidth = 1.5; x.beginPath();
+  hist.forEach((s, i) => { const yy = padT + gh - clamp(s.c / CAD_MAX, 0, 1) * gh; i ? x.lineTo(X(off + i), yy) : x.moveTo(X(off + i), yy); }); x.stroke();
+}
+
+/* =====================================================================
+   13. TIMER, STATISTIK, TICK (1 Hz)
+   ===================================================================== */
+const fmtDur = s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+function startTimer(){ S.running = true; $('timer-toggle').textContent = 'Pause'; }
+function pauseTimer(){ S.running = false; $('timer-toggle').textContent = S.elapsed ? 'Weiter' : 'Start'; }
+function resetTimer(){
+  S.running = false; S.elapsed = 0; S.dist = 0; S.powerSum = S.powerN = S.maxPower = S.cadSum = S.cadN = 0;
+  $('timer-toggle').textContent = 'Start'; renderStats(); renderLive();
+}
+function renderStats(){
+  $('st-time').textContent = fmtDur(S.elapsed); $('st-dist').textContent = S.dist.toFixed(2);
+  $('st-avg').textContent = S.powerN ? Math.round(S.powerSum / S.powerN) : 0; $('st-max').textContent = S.maxPower;
+}
+setInterval(() => {
+  const now = Date.now();
+  // veraltete Werte nullen, falls der Trainer verstummt
+  if (T.lastData && now - T.lastData > 5000 && (S.power || S.cadence || S.speed)){ S.power = S.cadence = S.speed = 0; scheduleLive(); }
+  S.recentPower.push({ t: now, p: S.power });
+  hist.push({ p: S.power, c: S.cadence }); if (hist.length > HIST_N) hist.shift();
+  if (S.running){
+    S.elapsed++;
+    if (S.power > 0){ S.powerSum += S.power; S.powerN++; S.maxPower = Math.max(S.maxPower, S.power); }
+    if (S.cadence > 0){ S.cadSum += S.cadence; S.cadN++; }
+    let v = S.speed; if (!v && S.power > 0) v = Math.pow(S.power / 0.25, 1 / 2.6);
+    S.dist += v / 3600;
+  }
+  renderStats(); renderLive(); drawGraph();
+  // Zombie-Check: Browser meldet „connected“, Gerät ist aber weg
+  for (const [X, l, s] of [[T, 'Trainer', setupTrainer], [C, 'Controller', setupController]])
+    if (X.status === 'connected' && X.dev && !X.dev.gatt.connected) handleGone(X, l, s);
+  updateBanner();
+}, 1000);
+
+/* =====================================================================
+   14. WAKE LOCK, EVENTS, INIT
+   ===================================================================== */
+let wakeLock = null;
+async function keepAwake(){ try{ if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible'){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } }catch{} }
+
+$('cta').addEventListener('click', () => connectAll());
+$('disconnect-btn').addEventListener('click', disconnectAll);
+$('trainer-fix').addEventListener('click', repairTrainer);
+$('ctl-fix').addEventListener('click', () => repairController(false));
+$('learn-btn').addEventListener('click', () => startLearn('both'));
+$('learn-cancel').addEventListener('click', () => endLearn(false));
+$('chip-trainer').addEventListener('click', () => openDiag(true));
+$('chip-controller').addEventListener('click', () => openDiag(true));
+$('diag-btn').addEventListener('click', () => openDiag());
+$('diag-close').addEventListener('click', () => $('diag').classList.add('hidden'));
+$('banner-btn').addEventListener('click', repairAll);
+$('fix-all').addEventListener('click', repairAll);
+$('forget').addEventListener('click', forgetAll);
+$('help-btn').addEventListener('click', () => $('help').showModal());
+$('log-clear').addEventListener('click', () => { $('log').innerHTML = ''; logLines.length = 0; });
+$('log-copy').addEventListener('click', async () => { try{ await navigator.clipboard.writeText(logLines.join('\n')); toast('Protokoll kopiert.', 'success'); }catch{ toast('Kopieren nicht möglich.', 'warn'); } });
+$('shift-up').addEventListener('click', () => shiftUp('ui'));
+$('shift-down').addEventListener('click', () => shiftDown('ui'));
+$('timer-toggle').addEventListener('click', () => S.running ? pauseTimer() : startTimer());
+$('timer-reset').addEventListener('click', resetTimer);
+
+window.addEventListener('keydown', e => {
+  const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('help').open) return;
+  if (['ArrowUp', 'ArrowRight', '+', '='].includes(e.key)){ e.preventDefault(); shiftUp('up'); }
+  else if (['ArrowDown', 'ArrowLeft', '-', '_'].includes(e.key)){ e.preventDefault(); shiftDown('down'); }
+});
+
+document.querySelectorAll('#mode-seg button').forEach(b => b.addEventListener('click', () => {
+  S.mode = b.dataset.mode; syncSettingsUI(); saveSettings(); renderGear(false); applyGear();
+}));
+$('offset').addEventListener('input', e => { S.offset = parseFloat(e.target.value); $('offset-val').textContent = S.offset.toFixed(1); saveSettings(); renderGear(false); applyGear(); });
+$('mult').addEventListener('change', e => { S.mult = parseFloat(e.target.value); saveSettings(); renderGear(false); applyGear(); });
+$('ftp').addEventListener('change', e => { S.ftp = clamp(parseInt(e.target.value) || 200, 60, 600); e.target.value = S.ftp; saveSettings(); buildPowerGauge(); renderLive(); drawGraph(); });
+$('weight').addEventListener('change', e => { S.weight = clamp(parseInt(e.target.value) || 75, 30, 200); e.target.value = S.weight; saveSettings(); renderLive(); });
+$('auto-connect').addEventListener('change', e => { S.autoConnect = e.target.checked; saveSettings(); });
+function syncSettingsUI(){
+  document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  $('offset').value = S.offset; $('offset-val').textContent = S.offset.toFixed(1); $('mult').value = String(S.mult);
+  $('ftp').value = S.ftp; $('weight').value = S.weight; $('auto-connect').checked = S.autoConnect;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  keepAwake(); drawGraph();
+  for (const [X, l, s] of [[T, 'Trainer', setupTrainer], [C, 'Controller', setupController]])
+    if (X.status === 'connected' && X.dev && !X.dev.gatt.connected) handleGone(X, l, s);
+});
+window.addEventListener('resize', drawGraph);
+if (hasBLE() && navigator.bluetooth.addEventListener) navigator.bluetooth.addEventListener('availabilitychanged', e => { S.btAvailable = e.value; log('System', `Bluetooth ${e.value ? 'eingeschaltet' : 'ausgeschaltet'}`, e.value ? 'ok' : 'err'); updateBanner(); });
+
+(async function init(){
+  buildBars(); buildPowerGauge(); buildCadGauge(); syncSettingsUI();
+  renderGear(false); renderLive(); renderStats(); renderConnections(); drawGraph();
+  log('System', 'Bereit.');
+  await refreshAvail(); updateBanner();
+  if (!hasBLE()){ openDiag(true); return; }
+  if (S.autoConnect && navigator.bluetooth.getDevices){
+    const k = await knownDevices();
+    if (k.trainer || k.controller){ log('System', 'Gespeicherte Geräte gefunden – verbinde automatisch …'); connectAll({ silent: true }); }
+  }
+})();
+})();
+</script>
 </body>
 </html>
