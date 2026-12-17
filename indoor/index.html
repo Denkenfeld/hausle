@@ -254,7 +254,17 @@
   body.ride .ambient{--amb-boost:1}
   canvas#route-canvas{width:100%;height:120px;display:block;margin-top:12px}
   .rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
-  body.ride .route-load,body.ride .map-ctl,body.ride .rc-ctl{display:none !important}
+  body.ride .route-load,body.ride .map-ctl,body.ride .rc-ctl,body.ride .fx{display:none !important}
+  .fx{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);padding:6px;max-height:156px;overflow:auto}
+  .fx-h{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+  .fx-h button{font-size:13px;opacity:.7;padding:0 4px}.fx-h button:hover{opacity:1}
+  .fx-item{display:grid;grid-template-columns:20px 1fr auto 20px;gap:8px;align-items:center;width:100%;text-align:left;padding:7px 8px;border-radius:9px;font-size:12.5px}
+  .fx-item:hover{background:rgba(255,255,255,.06)}
+  .fx-item.on{background:rgba(255,106,31,.14);box-shadow:inset 0 0 0 1px var(--orange)}
+  .fx-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fx-m{font-family:var(--mono);font-size:10.5px;color:var(--mut);white-space:nowrap}
+  .fx-x{opacity:.45;text-align:center;border-radius:6px}.fx-x:hover{opacity:1;color:var(--bad);background:rgba(255,255,255,.08)}
+  .fx-e{padding:4px 8px 6px;font-size:11.5px;color:var(--mut);line-height:1.5}
   .rc-in{background:rgba(0,0,0,.3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:7px 10px;font-family:var(--mono);font-size:12px;width:150px}
   .rc-row{display:grid;grid-template-columns:28px 1fr auto auto;gap:12px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13px}
   .rc-row.me{border-color:var(--orange);background:rgba(255,106,31,.10)}
@@ -441,6 +451,7 @@
       <button class="btn small hidden" id="route-toggle" type="button">Route pausieren</button>
       <button class="btn small hidden" id="route-clear" type="button">Entfernen</button>
     </div>
+    <div class="fx" id="fx-gpx"></div>
     <p class="hint" id="route-hint" style="padding:8px 0 0">GPX-Datei laden und losfahren: Der Trainer folgt der Steigung der Strecke. Deine Gänge verschieben sie nach oben oder unten.</p>
     <div id="route-body" class="hidden">
       <div class="map-ctl">
@@ -506,6 +517,7 @@
       <button class="btn small hidden" id="ghost-clear" type="button">Geist entfernen</button>
       <span class="hint" id="ghost-info" style="padding:0"></span>
     </div>
+    <div class="fx" id="fx-fit"></div>
     <p class="hint" id="rc-status" style="padding:8px 0 0">Beide laden dieselbe GPX. Einer erstellt das Rennen und schickt den Link, der andere fügt ihn ein und tritt bei.</p>
     <div id="rc-list" style="display:grid;gap:6px;margin-top:10px"></div>
   </section>
@@ -1625,13 +1637,11 @@ function routeTick(){
 }
 function routeReset(){ lastRouteSent = null; renderGear(false); applyGear(); }
 $('gpx-btn').addEventListener('click', () => $('gpx-file').click());
-$('gpx-file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try{
-    installRoute(parseGpx(await f.text()), f.name);
-  }catch(err){ toast(err.message || String(err), 'error', 'GPX laden fehlgeschlagen'); }
-  e.target.value = '';
-});
+async function loadGpxFile(f, noSave){
+  try{ const txt = await f.text(); installRoute(parseGpx(txt), f.name); FX.cur.gpx = f.name; if (!noSave) fxSave(f.name, 'gpx', txt); else fxRender(); }
+  catch(err){ toast(err.message || String(err), 'error', 'GPX laden fehlgeschlagen'); }
+}
+$('gpx-file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await loadGpxFile(f); e.target.value = ''; });
 $('route-toggle').addEventListener('click', () => { if (!route) return; route.on = !route.on; $('route-toggle').textContent = route.on ? 'Route pausieren' : 'Route fortsetzen'; routeReset(); routeTick(); });
 $('route-clear').addEventListener('click', () => {
   destroyMap(); route = null; $('route-body').classList.add('hidden'); $('route-toggle').classList.add('hidden'); $('route-clear').classList.add('hidden');
@@ -1918,10 +1928,9 @@ function ghostUI(){
   $('ghost-info').textContent = on ? `👻 ${ghost.name} · ${(ghost.total / 1000).toFixed(1)} km · ${fmtDur(Math.round(ghost.dur))}` : '';
 }
 $('ghost-btn').addEventListener('click', () => $('fit-file').click());
-$('fit-file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
+async function loadFitFile(f, noSave){
   try{
-    const recs = parseFit(await f.arrayBuffer());
+    const buf = await f.arrayBuffer(), recs = parseFit(buf);
     ghost = ghostFromFit(recs, f.name.replace(/\.fit$/i, '').slice(0, 20) || 'Geist');
     const gps = recs.filter(r => r.lat != null && r.lon != null);
     if (!route){
@@ -1931,9 +1940,10 @@ $('fit-file').addEventListener('change', async e => {
       toast(`Der Geist ist ${(ghost.total / 1000).toFixed(1)} km lang, deine Route ${(route.total / 1000).toFixed(1)} km. Er fährt seine eigene Distanz.`, 'warn', 'Geist');
     ghostUI(); log('Geist', `${f.name}: ${(ghost.total / 1000).toFixed(1)} km in ${fmtDur(Math.round(ghost.dur))}`, 'ok');
     if (route) toast('Geist geladen. „Gegen Geist starten“ drücken.', 'success', 'Geist');
+    FX.cur.fit = f.name; if (!noSave) fxSave(f.name, 'fit', buf); else fxRender();
   }catch(err){ toast(err.message || String(err), 'error', 'FIT laden fehlgeschlagen'); }
-  e.target.value = '';
-});
+}
+$('fit-file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await loadFitFile(f); e.target.value = ''; });
 $('ghost-go').addEventListener('click', () => { if (!route){ toast('Es ist keine Route geladen.', 'warn', 'Geist'); return; } rcCountdown(5); });
 $('ghost-clear').addEventListener('click', () => { if (rc.riders.ghost && rc.riders.ghost.mk && map) map.removeLayer(rc.riders.ghost.mk); delete rc.riders.ghost; ghost = null; ghostUI(); rcRender(); drawRoute(); });
 
@@ -1995,6 +2005,88 @@ window.addEventListener('keydown', e => {
   if (e.key === 'm' || e.key === 'M') setMapFs(!fsActive());
   else if (e.key === 'Escape' && fsActive()) setMapFs(false);
 });
+
+
+/* =====================================================================
+   UPGRADE: Datei-Explorer (Ordner neben der index.html + Browser-Cache)
+   ===================================================================== */
+const FX = { folder: new Map(), cache: [], scanned: false, cur: { gpx: '', fit: '' }, busy: false };
+const fxSize = n => n == null ? '' : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} kB`;
+function fxDb(){
+  return new Promise(res => { try{ const rq = indexedDB.open('zs_files', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('f', { keyPath: 'k' }); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }catch{ res(null); } });
+}
+async function fxSave(name, kind, data){
+  const db = await fxDb();
+  if (db){ try{ db.transaction('f', 'readwrite').objectStore('f').put({ k: `${kind}:${name}`, name, kind, size: data.byteLength != null ? data.byteLength : new Blob([data]).size, ts: Date.now(), data }); }catch{} }
+  await fxCacheLoad(); fxRender();
+}
+async function fxCacheLoad(){
+  const db = await fxDb(); if (!db){ FX.cache = []; return; }
+  FX.cache = await new Promise(res => { try{ const rq = db.transaction('f').objectStore('f').getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); }catch{ res([]); } });
+}
+async function fxDel(k){ const db = await fxDb(); if (db){ try{ db.transaction('f', 'readwrite').objectStore('f').delete(k); }catch{} } await fxCacheLoad(); fxRender(); }
+async function fxScanFolder(){
+  const found = new Map();
+  const add = (raw, size) => { const m = /\.(gpx|fit)$/i.exec(raw); if (!m) return; let nm = raw.split('/').pop(); try{ nm = decodeURIComponent(nm); }catch{} found.set(nm, { name: nm, kind: m[1].toLowerCase(), size }); };
+  try{ const r = await fetch('files.json', { cache: 'no-cache' }); if (r.ok){ const j = await r.json(); (Array.isArray(j) ? j : [...(j.gpx || []), ...(j.fit || [])]).forEach(n => add(String(n))); } }catch{}
+  try{ const r = await fetch('./', { cache: 'no-cache' }); if (r.ok && /text\/html/.test(r.headers.get('content-type') || '')){ const t = await r.text(); for (const m of t.matchAll(/href="([^"?#]+\.(?:gpx|fit))"/gi)) add(m[1]); } }catch{}
+  if (/\.github\.io$/.test(location.hostname)){
+    try{
+      const owner = location.hostname.split('.')[0], parts = location.pathname.split('/').filter(Boolean);
+      if (parts.length && /\.[a-z0-9]+$/i.test(parts[parts.length - 1])) parts.pop();
+      const repo = parts.length ? parts[0] : `${owner}.github.io`, dir = parts.slice(1).join('/');
+      const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${dir}`);
+      if (r.ok) (await r.json()).forEach(f => { if (f.type === 'file') add(f.name, f.size); });
+    }catch{}
+  }
+  FX.folder = found; FX.scanned = true;
+}
+function fxList(kind){
+  const map = new Map();
+  FX.folder.forEach(f => { if (f.kind === kind) map.set(f.name, { name: f.name, size: f.size, folder: true }); });
+  FX.cache.forEach(c => { if (c.kind === kind){ const e = map.get(c.name) || { name: c.name, size: c.size }; e.cache = c.k; e.size = e.size != null ? e.size : c.size; map.set(c.name, e); } });
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
+}
+function fxRender(){
+  [['gpx', 'GPX-Dateien', loadGpxFile], ['fit', 'FIT-Dateien', loadFitFile]].forEach(([kind, title, loader]) => {
+    const box = $(`fx-${kind}`), items = fxList(kind); box.innerHTML = '';
+    const h = document.createElement('div'); h.className = 'fx-h';
+    const ht = document.createElement('span'); ht.textContent = `${title} · Ordner & Cache`;
+    const rf = document.createElement('button'); rf.type = 'button'; rf.title = 'Ordner neu einlesen'; rf.textContent = '⟳'; rf.addEventListener('click', () => fxRefresh(true));
+    h.append(ht, rf); box.appendChild(h);
+    if (!items.length){
+      const e = document.createElement('div'); e.className = 'fx-e';
+      e.textContent = FX.scanned ? `Keine .${kind}-Dateien gefunden. Lege sie neben die index.html (bei GitHub Pages ggf. in files.json eintragen) oder lade eine Datei – sie landet dann im Cache.` : 'Suche Dateien …';
+      box.appendChild(e); return;
+    }
+    items.forEach(it => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fx-item' + (FX.cur[kind] === it.name ? ' on' : '');
+      const ic = document.createElement('span'); ic.textContent = kind === 'gpx' ? '🗺️' : '👻';
+      const n = document.createElement('span'); n.className = 'fx-n'; n.textContent = it.name; n.title = it.name;
+      const m = document.createElement('span'); m.className = 'fx-m'; m.textContent = [fxSize(it.size), it.folder ? 'Ordner' : '', it.cache ? 'Cache' : ''].filter(Boolean).join(' · ');
+      const x = document.createElement('span'); x.className = 'fx-x';
+      if (it.cache){ x.textContent = '×'; x.title = 'Aus dem Cache löschen'; x.addEventListener('click', ev => { ev.stopPropagation(); fxDel(it.cache); }); }
+      b.append(ic, n, m, x);
+      b.addEventListener('click', () => fxOpen(kind, it, loader));
+      box.appendChild(b);
+    });
+  });
+}
+async function fxOpen(kind, it, loader){
+  if (FX.busy) return; FX.busy = true;
+  try{
+    let blob = null;
+    if (it.folder){ try{ const r = await fetch(encodeURI(it.name), { cache: 'no-cache' }); if (r.ok) blob = await r.blob(); }catch{} }
+    if (!blob && it.cache){ const c = FX.cache.find(x => x.k === it.cache); if (c) blob = new Blob([c.data]); }
+    if (!blob){ toast(`${it.name} konnte nicht geladen werden. Läuft die Seite über einen Server (nicht file://)?`, 'error', 'Datei öffnen'); return; }
+    await loader(new File([blob], it.name), true);
+  } finally { FX.busy = false; }
+}
+async function fxRefresh(rescan){
+  await fxCacheLoad(); fxRender();
+  if (rescan || !FX.scanned){ await fxScanFolder(); fxRender(); }
+}
+fxRefresh();
 
 syncSound();
 
