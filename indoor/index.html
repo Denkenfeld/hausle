@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🚴%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#07090f" />
 <title>Zwift Cog Shifter</title>
@@ -1038,10 +1039,12 @@ function onControllerPacket(ev){
   C.lastPacket = now; C.packets++;
   $('ctl-pulse').classList.add('on'); clearTimeout(pulseTimer); pulseTimer = setTimeout(() => $('ctl-pulse').classList.remove('on'), 120);
   if (v.getUint8(0) === 0x15) return;                    // Keepalive
+  if (v.getUint8(0) === 0x23 && hex !== S.upHex && hex !== S.downHex) C.relWait = 0;   // Loslassen-/Leerlauf-Signal kam an
   C.lastHex = hex; $('last-hex').textContent = hex.length > 28 ? hex.slice(0, 28) + '…' : hex;
   if (L.active){ learnPacket(hex, v); return; }
   const isUpKey = S.upHex && hex === S.upHex, isDownKey = S.downHex && hex === S.downHex;
   if (!isUpKey && !isDownKey){ M.otherSince = true; log('Controller ◀', `Paket ${hex}${describePkt(v)}`); return; }
+  C.relWait = now;                                       // Taste erkannt: jetzt muss bald ein Loslassen-Signal folgen
   const repeat = hex === M.lastHex && !M.otherSince && now - M.lastTime < 600;   // gedrückt gehalten → kein Mehrfach-Schalten
   if (repeat || now - M.lastTime < 120) return;
   M.lastHex = hex; M.lastTime = now; M.otherSince = false;
@@ -1150,6 +1153,16 @@ async function repairController(quiet){
   }
   try{ await subscribeController(true); await rideOn(); if (!quiet) toast('Tasten neu aktiviert. Drücke eine Taste zum Testen.', 'success'); }
   catch(e){ reportError('Controller', C, e); }
+}
+/* Selbstheilung: Nach jedem Tastendruck sendet der Click kurz danach ein Loslassen-Signal. Bleibt es aus,
+   hat er sich aufgehängt (Verbindung steht, Tasten kommen aber nicht mehr) – dann Tasten automatisch neu aktivieren. */
+function ctrlWatchdog(){
+  if (!C.relWait || !isUp(C)) return;
+  const now = Date.now(); if (now - C.relWait < 3000) return;
+  C.relWait = 0; if (now - (C.lastHeal || 0) < 15000) return;
+  C.lastHeal = now;
+  log('Controller', 'Nach dem Tastendruck kam kein Loslassen-Signal – aktiviere die Tasten automatisch neu.', 'warn');
+  repairController(true);
 }
 async function controllerTest(){
   if (!isUp(C)){ toast('Controller ist nicht verbunden.', 'warn'); return; }
@@ -1450,7 +1463,7 @@ setInterval(() => {
     let v = S.speed; if (!v && S.power > 0) v = Math.pow(S.power / 0.25, 1 / 2.6);
     S.dist += v / 3600; S.kj += S.power / 1000;
   }
-  renderStats(); renderLive(); drawGraph(); routeTick(); ghostTick(); rcTick();
+  renderStats(); renderLive(); drawGraph(); routeTick(); ghostTick(); rcTick(); ctrlWatchdog();
   // Zombie-Check: Browser meldet „connected“, Gerät ist aber weg
   for (const [X, l, s] of [[T, 'Trainer', setupTrainer], [C, 'Controller', setupController]])
     if (X.status === 'connected' && X.dev && !X.dev.gatt.connected) handleGone(X, l, s);
@@ -2028,8 +2041,7 @@ async function fxDel(k){ const db = await fxDb(); if (db){ try{ db.transaction('
 async function fxScanFolder(){
   const found = new Map();
   const add = (raw, size) => { const m = /\.(gpx|fit)$/i.exec(raw); if (!m) return; let nm = raw.split('/').pop(); try{ nm = decodeURIComponent(nm); }catch{} found.set(nm, { name: nm, kind: m[1].toLowerCase(), size }); };
-  try{ const r = await fetch('files.json', { cache: 'no-cache' }); if (r.ok){ const j = await r.json(); (Array.isArray(j) ? j : [...(j.gpx || []), ...(j.fit || [])]).forEach(n => add(String(n))); } }catch{}
-  try{ const r = await fetch('./', { cache: 'no-cache' }); if (r.ok && /text\/html/.test(r.headers.get('content-type') || '')){ const t = await r.text(); for (const m of t.matchAll(/href="([^"?#]+\.(?:gpx|fit))"/gi)) add(m[1]); } }catch{}
+  // 1) GitHub Pages: Repository-Inhalt über die GitHub-API
   if (/\.github\.io$/.test(location.hostname)){
     try{
       const owner = location.hostname.split('.')[0], parts = location.pathname.split('/').filter(Boolean);
@@ -2038,6 +2050,13 @@ async function fxScanFolder(){
       const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${dir}`);
       if (r.ok) (await r.json()).forEach(f => { if (f.type === 'file') add(f.name, f.size); });
     }catch{}
+  } else {
+    // 2) Lokaler Server mit Verzeichnisliste (z. B. python3 -m http.server)
+    try{ const r = await fetch('./', { cache: 'no-cache' }); if (r.ok && /text\/html/.test(r.headers.get('content-type') || '')){ const t = await r.text(); for (const m of t.matchAll(/href="([^"?#]+\.(?:gpx|fit))"/gi)) add(m[1]); } }catch{}
+  }
+  // 3) Nur wenn nichts gefunden wurde: files.json im selben Ordner
+  if (!found.size){
+    try{ const r = await fetch('files.json', { cache: 'no-cache' }); if (r.ok){ const j = await r.json(); (Array.isArray(j) ? j : [...(j.gpx || []), ...(j.fit || [])]).forEach(n => add(String(n))); } }catch{}
   }
   FX.folder = found; FX.scanned = true;
 }
