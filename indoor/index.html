@@ -384,7 +384,7 @@
           <button class="btn small hidden" id="ctl2-fix" type="button">Reparieren</button>
         </div>
       </div>
-      <p class="hint" id="pick-hint">Tipp: Im Auswahlfenster tauchen alle Zwift-Geräte in der Nähe auf (Click, Play links/rechts, Ride). Hast du <b>zwei Clicks</b> (links und rechts am Lenker), verbinde den ersten mit „Alles verbinden“ und den zweiten mit „Controller 2 verbinden“. Danach funktionieren beide.</p>
+      <p class="hint" id="pick-hint">Tipp: „Alles verbinden“ fragt nacheinander Trainer, Controller 1 und (bei zwei Clicks) Controller 2 ab. Controller 1 schaltet hoch (+), Controller 2 runter (−) – tauschbar unter Einstellungen. Dort schaltest du auch „Zwei Clicks“ ein oder aus.</p>
     </div>
   </section>
 
@@ -553,6 +553,8 @@
       <label class="setting">FTP <input id="ftp" type="number" min="60" max="600" step="5" value="200"> W</label>
       <label class="setting">Gewicht <input id="weight" type="number" min="30" max="200" step="1" value="75"> kg</label>
       <label class="setting"><input type="checkbox" id="auto-connect" checked style="accent-color:var(--orange)"> Beim Start automatisch verbinden</label>
+      <label class="setting"><input type="checkbox" id="two-clicks" style="accent-color:var(--orange)"> Zwei Clicks (links + rechts)</label>
+      <label class="setting" id="c1dir-wrap">Controller 1 schaltet <select id="c1dir"><option value="up">hoch (+)</option><option value="down">runter (−)</option></select> · Controller 2 das Gegenteil</label>
     </div>
   </section>
 
@@ -595,7 +597,7 @@
     <li>Der Controller wird beim ersten Mal in 2 Schritten angelernt: erst <b>+</b>, dann <b>−</b> drücken.</li>
   </ol>
   <h3>Warum sehe ich mehrere Controller?</h3>
-  <p>Das Auswahlfenster listet alles, was in der Nähe funkt: Click, Play (links und rechts sind zwei Geräte) und Ride. Du brauchst <b>nur einen</b> – genau das Gerät, das am Lenker sitzt. Mehr als einen gleichzeitig verbindet diese App nicht.</p>
+  <p>Das Auswahlfenster listet alles, was in der Nähe funkt. Mit <b>zwei Clicks</b> (links + rechts) ist unter Einstellungen „Zwei Clicks“ aktiv: Controller 1 schaltet hoch (+), Controller 2 runter (−), jede Taste am Click zählt, ein Anlernen ist nicht nötig. Mit <b>einem Click</b> lernst du + und − einmal an.</p>
   <h3>Wenn Bluetooth zickt</h3>
   <ul>
     <li><b>Diagnose</b> (oben rechts) zeigt, was hakt, und repariert es per Klick.</li>
@@ -654,6 +656,7 @@ const S = {
   ftp: clamp(parseInt(saved.ftp) || 200, 60, 600),
   weight: clamp(parseInt(saved.weight) || 75, 30, 200),
   autoConnect: saved.autoConnect !== false,
+  two: typeof saved.two === 'boolean' ? saved.two : !!LS.get(KEY_CDEV2), c1dir: saved.c1dir === 'down' ? 'down' : 'up',
   power: 0, cadence: 0, speed: 0,
   powerSum: 0, powerN: 0, maxPower: 0, cadSum: 0, cadN: 0,
   recentPower: [],
@@ -664,13 +667,13 @@ const S = {
 if (S.upHex && !isKeyHex(S.upHex)){ S.upHex = null; S.upSrc = ''; LS.del(KEY_UP); LS.del('zs_up_src'); S.cleaned = '+'; }
 if (S.downHex && !isKeyHex(S.downHex)){ S.downHex = null; S.downSrc = ''; LS.del(KEY_DOWN); LS.del('zs_down_src'); S.cleaned = (S.cleaned ? S.cleaned + ' und ' : '') + '−'; }
 function saveSettings(){
-  LS.set(KEY_SET, JSON.stringify({ gear: S.gear, mode: S.mode, offset: S.offset, mult: S.mult, ftp: S.ftp, weight: S.weight, autoConnect: S.autoConnect }));
+  LS.set(KEY_SET, JSON.stringify({ gear: S.gear, mode: S.mode, offset: S.offset, mult: S.mult, ftp: S.ftp, weight: S.weight, autoConnect: S.autoConnect, two: S.two, c1dir: S.c1dir }));
 }
 
 /* Verbindungs-Objekte. status: idle | connecting | connected | reconnecting | lost */
 const mk = () => ({ dev: null, server: null, status: 'idle', want: false, busy: false, reconnecting: false, attempts: 0, connectedAt: 0, err: null });
 const T = Object.assign(mk(), { ctrl: null, data: null, granted: null, lastData: 0, stalls: 0, ctrlMsg: '', lastReReq: 0 });
-const mkC = n => Object.assign(mk(), { notify: null, write: null, lastPacket: 0, packets: 0, lastHex: '', relWait: 0, lastHeal: 0, pulseTimer: null, sync: null, keepSeen: false, lastRide: 0, lastKey: 0, silent: 0,
+const mkC = n => Object.assign(mk(), { notify: null, write: null, lastPacket: 0, packets: 0, lastHex: '', relWait: 0, lastHeal: 0, pulseTimer: null, sync: null, keepSeen: false, lastRide: 0, lastKey: 0, silent: 0, down: false, lastShift: 0,
   m: { lastHex: '', lastTime: 0, otherSince: true }, n, label: `Controller ${n}`, key: n === 1 ? KEY_CDEV : KEY_CDEV2, pulse: n === 1 ? 'ctl-pulse' : 'ctl2-pulse' });
 const C = mkC(1), C2 = mkC(2), CS = [C, C2];
 let connectBusy = false;
@@ -961,9 +964,10 @@ async function setupController(device, X = C){
     X.lastPacket = 0; X.packets = 0; X.connectedAt = Date.now(); X.attempts = 0; X.relWait = 0; X.lastRide = Date.now(); X.lastKey = 0;
     LS.set(X.key, JSON.stringify({ id: device.id, name: device.name || '' }));
     X.busy = false; setStatus(X, 'connected');
+    if (X === C2 && !S.two){ S.two = true; saveSettings(); syncSettingsUI(); }
     log(X.label, `Verbunden: ${device.name || 'Zwift Controller'}`, 'ok');
     keepAwake();
-    if ((!S.upHex || !S.downHex) && (X === C || !isUp(C))){ toast('Controller verbunden – jetzt einmalig + und − anlernen.', 'info'); setTimeout(() => { if (isUp(X) && (!S.upHex || !S.downHex) && !L.active) startLearn(!S.upHex && !S.downHex ? 'both' : (!S.upHex ? 'up' : 'down')); }, 600); }
+    if (!S.two && (!S.upHex || !S.downHex)){ toast('Controller verbunden – jetzt einmalig + und − anlernen.', 'info'); setTimeout(() => { if (isUp(X) && !S.two && (!S.upHex || !S.downHex) && !L.active) startLearn(!S.upHex && !S.downHex ? 'both' : (!S.upHex ? 'up' : 'down')); }, 600); }
   }catch(e){
     X.busy = false; if (!X.reconnecting) setStatus(X, 'lost'); throw e;
   }
@@ -1004,6 +1008,7 @@ function isKeyPacket(v){
   return b === 0x07;
 }
 function startLearn(which){
+  if (S.two){ toast('Bei zwei Clicks ist kein Anlernen nötig: Controller 1 und 2 schalten direkt.', 'info'); return; }
   if (!CS.some(isUp)){ toast('Bitte zuerst einen Controller verbinden.', 'warn'); return; }
   L.active = true; L.queue = which === 'both' ? ['up', 'down'] : [which]; L.recent = []; L.first = true;
   $('learn-sheet').classList.remove('hidden'); nextLearnStep();
@@ -1032,23 +1037,19 @@ function endLearn(ok){
   renderConnections();
 }
 function learnPacket(hex, v, X){
-  const srcId = X.dev ? X.dev.id : '';
-  L.recent.push({ hex, src: X.n, t: Date.now() }); if (L.recent.length > 40) L.recent.shift();
-  const desc = describePkt(v), dec = decodeClick(v);
+  L.recent.push({ hex, t: Date.now() }); if (L.recent.length > 40) L.recent.shift();
+  const desc = describePkt(v);
   if (!L.step){ log('Anlernen', `Paket (Pause) [${hex}]${desc}`); return; }
-  if (!isKeyPacket(v)){ log('Anlernen', `ignoriert: kein Tastenpaket (Handshake/Status) [${hex}]`); return; }
-  if (L.ignore.has(`${X.n}|${hex}`) || ['23 08 00', '23 08 03 10 03 18 03', '37 00'].includes(hex) || (dec && !dec.pressed.length)){
-    log('Anlernen', `ignoriert: Leerlauf/Loslassen [${hex}]${desc}`); return; }
+  if (!isKeyPacket(v)) return;                           // Loslassen, Keepalive, Handshake …: nie eine Taste
   const name = L.step === 'up' ? '+' : '−';
   const other = L.step === 'up' ? S.downHex : S.upHex;
-  const otherSrc = L.step === 'up' ? S.downSrc : S.upSrc;
-  if (other && hex === other && otherSrc === srcId){
+  if (other && hex === other){
     log('Anlernen', `abgelehnt: gleiche Taste wie ${L.step === 'up' ? '−' : '+'} [${hex}]${desc}`, 'warn');
     toast(`Dieses Signal ist schon für ${L.step === 'up' ? '−' : '+'} gespeichert. Bitte die andere Taste drücken.`, 'warn'); return; }
-  if (L.step === 'up'){ S.upHex = hex; S.upSrc = srcId; LS.set(KEY_UP, hex); LS.set('zs_up_src', srcId); } else { S.downHex = hex; S.downSrc = srcId; LS.set(KEY_DOWN, hex); LS.set('zs_down_src', srcId); }
+  if (L.step === 'up'){ S.upHex = hex; LS.set(KEY_UP, hex); } else { S.downHex = hex; LS.set(KEY_DOWN, hex); }
   log('Anlernen', `Taste ${name} gespeichert: [${hex}]${desc}`, 'ok');
-  toast(`Taste ${name} gespeichert${dec && dec.pressed.length ? ' (Bit ' + dec.pressed.join('+') + ')' : ''}.`, 'success');
-  L.ignore.add(`${X.n}|${hex}`); L.step = null; nextLearnStep();
+  toast(`Taste ${name} gespeichert.`, 'success');
+  L.step = null; nextLearnStep();
 }
 
 /* Click-Pakete (0x23 + Protobuf): Feld 1 = Tasten-Bitmaske, ein gelöschtes Bit = Taste gedrückt */
@@ -1068,26 +1069,30 @@ function decodeClick(v){
 const describePkt = v => { const d = decodeClick(v); return d ? (d.pressed.length ? ` → gedrückt: Bit ${d.pressed.join('+')}` : ' → keine Taste gedrückt (Loslassen/Leerlauf)') : ''; };
 
 /* --- Paket-Verarbeitung --- */
+/* Zwei Clicks: Controller 1 = eine Richtung, Controller 2 = die andere (jede Taste am Click zählt, kein Anlernen).
+   Ein Click: gelernte Tasten + / − (nach Signal). */
 function onControllerPacket(ev){
   const X = CS.find(c => c.notify === ev.target) || C;
   const v = ev.target.value; if (!v || !v.byteLength) return;
-  const hex = hexOf(v), now = Date.now(), M = X.m, lbl = (isUp(C) && isUp(C2)) ? `${X.label} ◀` : 'Controller ◀';
+  const hex = hexOf(v), now = Date.now(), b0 = v.getUint8(0);
   X.lastPacket = now; X.packets++; X.silent = 0;
   const pe = $(X.pulse); pe.classList.add('on'); clearTimeout(X.pulseTimer); X.pulseTimer = setTimeout(() => pe.classList.remove('on'), 120);
-  if (v.getUint8(0) === 0x15){ X.keepSeen = true; return; }                  // Keepalive
-  if (v.getUint8(0) === 0x2A || v.getUint8(0) === 0x52) return;            // Handshake-Antwort: nie eine Taste
-  if (v.getUint8(0) === 0x23 && hex !== S.upHex && hex !== S.downHex) X.relWait = 0;   // Loslassen-/Leerlauf-Signal kam an
+  if (b0 === 0x15 || b0 === 0x19){ X.keepSeen = true; return; }          // Keepalive
+  if (b0 === 0x2A || b0 === 0x52 || b0 === 0xFF) return;                // Handshake / Status / Schlüsselaustausch
   X.lastHex = hex; $('last-hex').textContent = hex.length > 28 ? hex.slice(0, 28) + '…' : hex;
+  const pressed = isKeyPacket(v);
+  if (b0 === 0x23 && !pressed){ X.relWait = 0; X.down = false; }        // Loslassen-Signal
   if (L.active){ learnPacket(hex, v, X); return; }
-  let isUpKey = !!S.upHex && hex === S.upHex, isDownKey = !!S.downHex && hex === S.downHex;
-  if (isUpKey && isDownKey){ const id = X.dev ? X.dev.id : ''; isUpKey = S.upSrc === id; isDownKey = S.downSrc === id; }   // beide Clicks senden dasselbe Signal: Gerät entscheidet
-  if (!isUpKey && !isDownKey){ M.otherSince = true; log(lbl, `Paket ${hex}${describePkt(v)}`); return; }
-  X.relWait = now; X.lastKey = now;                      // Taste erkannt: jetzt muss bald ein Loslassen-Signal folgen
-  const repeat = hex === M.lastHex && !M.otherSince && now - M.lastTime < 600;   // gedrückt gehalten → kein Mehrfach-Schalten
-  if (repeat || now - M.lastTime < 120) return;
-  M.lastHex = hex; M.lastTime = now; M.otherSince = false;
-  log(lbl, `${isUpKey ? 'Hochschalten (+)' : 'Runterschalten (−)'} [${hex}]${describePkt(v)}`, 'ok');
-  isUpKey ? shiftUp('up') : shiftDown('down');
+  if (!pressed) return;
+  let dir;
+  if (S.two) dir = ((X === C) === (S.c1dir === 'up')) ? 'up' : 'down';
+  else dir = (S.upHex && hex === S.upHex) ? 'up' : (S.downHex && hex === S.downHex) ? 'down' : null;
+  if (!dir){ log(X.label + ' ◀', `Paket ${hex}${describePkt(v)}`); return; }
+  X.relWait = now;                                       // Taste erkannt: jetzt muss bald ein Loslassen-Signal folgen
+  if (X.down && now - X.lastShift < 900) return;        // gedrückt gehalten → kein Mehrfach-Schalten
+  X.down = true; X.lastShift = now; X.lastKey = now;
+  log(X.label + ' ◀', `${dir === 'up' ? 'Hochschalten (+)' : 'Runterschalten (−)'} [${hex}]`, 'ok');
+  dir === 'up' ? shiftUp('up') : shiftDown('down');
 }
 
 /* =====================================================================
@@ -1126,34 +1131,41 @@ async function connectAll(opts = {}){
   if (!hasBLE()){ if (!silent){ toast('Dieser Browser kann kein Web Bluetooth. Nutze Chrome oder Edge (iOS: Bluefy).', 'error'); openDiag(true); } return; }
   if (connectBusy) return;
   connectBusy = true; renderConnections();
-  const jobs = [];
+  const jobs = []; let stop = false;
+  const pickIt = async (fn, label) => {
+    if (stop) return null;
+    try{ return await fn(); }
+    catch(e){
+      stop = true; const ex = explain(e);
+      if (ex.cancel) log(label, 'Auswahl abgebrochen.');
+      else if (e.name === 'SecurityError' || e.name === 'NotAllowedError') toast(`Klicke nochmal auf „Alles verbinden“ – dann geht es mit ${label} weiter.`, 'info');
+      else reportError(label, null, e);
+      return null;
+    }
+  };
   try{
     const known = await knownDevices();
-    const needT = wantT && !isUp(T) && !T.busy, needC = wantC && !isUp(C) && !C.busy;
+    const needT = wantT && !isUp(T) && !T.busy, needC = wantC && !isUp(C) && !C.busy, needC2 = wantC && S.two && !isUp(C2) && !C2.busy;
     let tDev = needT ? (T.dev || known.trainer || null) : null;
     let cDev = needC ? (C.dev || known.controller || null) : null;
+    let c2Dev = needC2 ? (C2.dev || known.controller2 || null) : null;
 
-    if (needT && !tDev && !silent){
-      try{ tDev = await pickTrainer(); }
-      catch(e){ const ex = explain(e); if (ex.cancel){ log('Trainer', 'Auswahl abgebrochen.'); return; } throw e; }
-    }
+    if (needT && !tDev && !silent) tDev = await pickIt(pickTrainer, 'Trainer');
     if (tDev) jobs.push(setupTrainer(tDev).catch(e => reportErrorUnless(silent, 'Trainer', T, e)));
 
-    if (needC && !cDev && !silent){
-      try{ cDev = await pickController(); }
-      catch(e){
-        const ex = explain(e);
-        if (ex.cancel) log('Controller', 'Auswahl abgebrochen.');
-        else if (e.name === 'SecurityError') toast('Klicke nochmal auf „Controller verbinden“, um den Controller zu wählen.', 'info');
-        else reportError('Controller', C, e);
-      }
+    if (needC && !cDev && !silent) cDev = await pickIt(pickController, 'Controller 1');
+    if (cDev) jobs.push(setupController(cDev, C).catch(e => reportErrorUnless(silent, C.label, C, e)));
+
+    if (needC2 && !c2Dev && !silent){
+      c2Dev = await pickIt(pickController, 'Controller 2');
+      const c1id = (cDev || C.dev || {}).id;
+      if (c2Dev && c1id && c2Dev.id === c1id){ toast('Das ist schon Controller 1 – bitte den anderen Click wählen.', 'warn'); c2Dev = null; }
     }
-    if (cDev) jobs.push(setupController(cDev).catch(e => reportErrorUnless(silent, 'Controller', C, e)));
-    const c2d = wantC && !isUp(C2) && !C2.busy ? (C2.dev || known.controller2 || null) : null;
-    if (c2d && (savedDev(KEY_CDEV2) || C2.dev)) jobs.push(setupController(c2d, C2).catch(e => reportErrorUnless(silent, C2.label, C2, e)));
+    if (c2Dev) jobs.push(setupController(c2Dev, C2).catch(e => reportErrorUnless(silent, C2.label, C2, e)));
+
     await Promise.all(jobs);
-    if (isUp(T) && isUp(C)) toast('Trainer und Controller sind verbunden.', 'success');
-    else if (isUp(T) && !C.dev && !silent) toast('Trainer verbunden. Controller kannst du jederzeit mit einem Klick nachziehen.', 'info');
+    if (isUp(T) && isUp(C) && (!S.two || isUp(C2))) toast(S.two ? 'Trainer und beide Controller sind verbunden.' : 'Trainer und Controller sind verbunden.', 'success');
+    else if (!stop && !silent && isUp(T) && !C.dev) toast('Trainer verbunden. Controller kannst du jederzeit mit einem Klick nachziehen.', 'info');
   }catch(e){
     if (!silent) reportError('Bluetooth', null, e); else log('Auto-Connect', e.message, 'warn');
   }finally{ connectBusy = false; renderConnections(); }
@@ -1244,8 +1256,6 @@ function ctrlWatchdog(){
       }
       continue;
     }
-    // 3) Vorsorge gegen „Einschlafen“: im Leerlauf den Handshake regelmäßig auffrischen
-    if (now - X.lastRide > 20000 && now - X.lastKey > 8000) rideOn(X, true);
   }
 }
 async function controllerTest(){
@@ -1269,7 +1279,7 @@ async function repairAll(){
   toast('Repariere Bluetooth-Verbindungen …', 'info');
   if (!T.dev && !C.dev) return connectAll();
   await Promise.all([T.dev ? repairTrainer() : null, (C.dev || C2.dev) ? repairControllers(true) : null]);
-  if (!T.dev || !C.dev) await connectAll();
+  if (!T.dev || !C.dev || (S.two && !C2.dev)) await connectAll();
 }
 async function forgetAll(){
   disconnect(T); disconnect(C); disconnect(C2);
@@ -1282,9 +1292,9 @@ async function forgetAll(){
    9. DIAGNOSE
    ===================================================================== */
 const ACT = {
-  conn_t: () => connectAll({ controller: false }), conn_c: () => connectAll({ trainer: false }),
-  fix_t: repairTrainer, fix_c: () => repairControllers(false), fix_c2: () => repairController(false, C2), test_c: controllerTest,
-  learn: () => startLearn('both'), learn_up: () => startLearn('up'), learn_down: () => startLearn('down'), req: requestControl, bt: refreshAvail,
+  conn_t: () => connectAll({ controller: false }), conn_c: () => connectAll({ trainer: false }), conn_c2: connectSecond,
+  fix_t: repairTrainer, fix_c1: () => repairController(false, C), fix_c2: () => repairController(false, C2),
+  learn: () => startLearn('both'), req: requestControl, bt: refreshAvail,
   reload: () => location.reload()
 };
 function health(){
@@ -1314,30 +1324,20 @@ function health(){
     else items.push({ id: 't3', title: 'Trainer-Steuerung', status: T.granted ? 'ok' : 'idle', detail: T.granted ? 'Steuerung gewährt.' : 'Wird angefordert …', actions: [] });
   }
 
-  // Controller
-  const cs = C.status;
-  if (cs === 'idle') items.push({ id: 'c1', title: 'Controller', status: 'idle', detail: 'Noch nicht verbunden (optional – du kannst auch mit Tastatur oder Touch schalten).', actions: [{ id: 'conn_c', label: 'Verbinden' }] });
-  else if (cs === 'connecting') items.push({ id: 'c1', title: 'Controller', status: 'warn', detail: 'Verbindung wird aufgebaut …', actions: [] });
-  else if (cs === 'reconnecting') items.push({ id: 'c1', title: 'Controller', status: 'warn', detail: `Verbindung verloren – verbinde automatisch neu (Versuch ${C.attempts}). Eine Taste drücken weckt ihn auf.`, actions: [{ id: 'fix_c', label: 'Jetzt versuchen' }] });
-  else if (cs === 'lost') items.push({ id: 'c1', title: 'Controller', status: 'fail', detail: (C.err || 'Verbindung verloren.') + ' Tipp: Taste drücken, Zwift/Companion-App schließen (der Controller kann nur eine Verbindung).', actions: [{ id: 'fix_c', label: 'Reparieren' }] });
-  else items.push({ id: 'c1', title: 'Controller', status: 'ok', detail: `Verbunden${C.dev && C.dev.name ? ': ' + C.dev.name : ''}.`, actions: [] });
-  if (isUp(C)){
-    const sil = C.packets === 0 && now - C.connectedAt > 20000;
-    items.push({ id: 'c2', title: 'Tasten-Signal', status: sil ? 'warn' : 'ok',
-      detail: sil ? 'Seit dem Verbinden ist noch nichts angekommen. Drücke eine Taste – tut sich nichts, hilft „Tasten neu aktivieren“.'
-        : (C.lastPacket ? `Letztes Signal ${fmtAge(now - C.lastPacket)}. Kein Signal ist normal, solange du keine Taste drückst.` : 'Warte auf Tastendruck …'),
-      actions: [{ id: 'test_c', label: 'Controller testen' }, { id: 'fix_c', label: 'Tasten neu aktivieren' }] });
+  // Controller (Controller 2 nur bei „Zwei Clicks“)
+  for (const X of CS){
+    if (X === C2 && !S.two && !C2.dev) continue;
+    const st = X.status, id = X === C ? 'c1' : 'c2', fixId = X === C ? 'fix_c1' : 'fix_c2', connId = X === C ? 'conn_c' : 'conn_c2';
+    const role = S.two ? ` Schaltet ${((X === C) === (S.c1dir === 'up')) ? 'hoch (+)' : 'runter (−)'}.` : '';
+    if (st === 'idle') items.push({ id, title: X.label, status: 'idle', detail: 'Noch nicht verbunden.', actions: [{ id: connId, label: 'Verbinden' }] });
+    else if (st === 'connecting') items.push({ id, title: X.label, status: 'warn', detail: 'Verbindung wird aufgebaut …', actions: [] });
+    else if (st === 'reconnecting') items.push({ id, title: X.label, status: 'warn', detail: `Verbindung verloren – verbinde automatisch neu (Versuch ${X.attempts}). Eine Taste am Click drücken weckt ihn auf.`, actions: [{ id: fixId, label: 'Jetzt versuchen' }] });
+    else if (st === 'lost') items.push({ id, title: X.label, status: 'fail', detail: (X.err || 'Verbindung verloren.') + ' Tipp: Taste drücken, Zwift/Companion-App schließen (ein Click kann nur eine Verbindung).', actions: [{ id: fixId, label: 'Reparieren' }] });
+    else items.push({ id, title: X.label, status: 'ok', detail: `Verbunden${X.dev && X.dev.name ? ': ' + X.dev.name : ''}.${role} ${X.lastKey ? 'Letzter Tastendruck ' + fmtAge(now - X.lastKey) + '.' : 'Noch kein Tastendruck.'}`, actions: [{ id: fixId, label: 'Tasten neu aktivieren' }] });
   }
-  if (CS.some(isUp)){
-    items.push({ id: 'c3', title: 'Tasten-Zuordnung', status: (S.upHex && S.downHex) ? 'ok' : 'warn',
-      detail: (S.upHex && S.downHex) ? 'Plus und Minus sind angelernt.' : `Noch nicht angelernt: ${[!S.upHex ? 'Plus (+)' : '', !S.downHex ? 'Minus (−)' : ''].filter(Boolean).join(' und ')}.`,
-      actions: [{ id: 'learn', label: (S.upHex && S.downHex) ? 'Beide neu anlernen' : 'Jetzt anlernen' }, { id: 'learn_up', label: 'Nur + anlernen' }, { id: 'learn_down', label: 'Nur − anlernen' }] });
-  }
-  if (C2.dev){
-    const s2 = C2.status;
-    items.push({ id: 'c4', title: 'Controller 2', status: s2 === 'connected' ? 'ok' : s2 === 'lost' ? 'fail' : 'warn',
-      detail: s2 === 'connected' ? `Verbunden${C2.dev.name ? ': ' + C2.dev.name : ''}. ${C2.lastPacket ? 'Letztes Signal ' + fmtAge(now - C2.lastPacket) + '.' : 'Warte auf Tastendruck …'}` : `${STATUS_TXT[s2]}.`,
-      actions: [{ id: 'fix_c2', label: s2 === 'connected' ? 'Tasten neu aktivieren' : 'Reparieren' }] });
+  if (!S.two && isUp(C)){
+    const okMap = S.upHex && S.downHex;
+    items.push({ id: 'c3', title: 'Tasten-Zuordnung', status: okMap ? 'ok' : 'warn', detail: okMap ? 'Plus und Minus sind angelernt.' : 'Plus/Minus sind noch nicht angelernt.', actions: [{ id: 'learn', label: okMap ? 'Neu anlernen' : 'Jetzt anlernen' }] });
   }
   return items;
 }
@@ -1388,20 +1388,23 @@ function renderConnections(){
   $('ctl2-connect').classList.toggle('hidden', !!C2.dev);
   $('trainer-fix').classList.toggle('hidden', !(T.status === 'lost' || T.status === 'reconnecting'));
   $('ctl-fix').classList.toggle('hidden', !(C.status === 'lost' || C.status === 'reconnecting'));
-  $('learn-btn').classList.toggle('hidden', !(isUp(C) || isUp(C2)));
+  $('learn-btn').classList.toggle('hidden', S.two || !isUp(C));
   $('learn-btn').textContent = (S.upHex && S.downHex) ? 'Neu anlernen' : 'Tasten anlernen';
-  const kb = $('keys-badge'); kb.textContent = `Tasten: ${S.upHex ? '+✓' : '+–'} ${S.downHex ? '−✓' : '−–'}`; kb.className = 'keys' + (S.upHex && S.downHex ? ' ok' : '');
+  const kb = $('keys-badge');
+  if (S.two){ kb.textContent = `C1 = ${S.c1dir === 'up' ? '+' : '−'} · C2 = ${S.c1dir === 'up' ? '−' : '+'}`; kb.className = 'keys ok'; }
+  else { kb.textContent = `Tasten: ${S.upHex ? '+✓' : '+–'} ${S.downHex ? '−✓' : '−–'}`; kb.className = 'keys' + (S.upHex && S.downHex ? ' ok' : ''); }
 
-  const upT = isUp(T), upC = isUp(C);
+  const upT = isUp(T), upC = isUp(C), upC2 = !S.two || isUp(C2), allUp = upT && upC && upC2;
   const busy = connectBusy || T.status === 'connecting' || C.status === 'connecting' || C2.status === 'connecting';
-  const cta = $('cta'); cta.classList.toggle('busy', busy); cta.classList.toggle('done', !busy && upT && upC);
+  const cta = $('cta'); cta.classList.toggle('busy', busy); cta.classList.toggle('done', !busy && allUp);
   $('cta-spin').classList.toggle('hidden', !busy);
-  $('cta-label').textContent = busy ? 'Verbinde …' : (upT && upC) ? '✓ Alles verbunden' : (!upT && !upC) ? 'Alles verbinden' : !upT ? 'Trainer verbinden' : 'Controller verbinden';
+  const miss = [!upT && 'Trainer', !upC && 'Controller 1', S.two && !isUp(C2) && 'Controller 2'].filter(Boolean);
+  $('cta-label').textContent = busy ? 'Verbinde …' : allUp ? '✓ Alles verbunden' : miss.length === (S.two ? 3 : 2) ? 'Alles verbinden' : `${miss.join(' + ')} verbinden`;
   const known = savedDev(KEY_TDEV) || savedDev(KEY_CDEV);
-  $('cta-sub').textContent = (upT && upC) ? 'Alles bereit – viel Spaß! 🚴'
+  $('cta-sub').textContent = allUp ? 'Alles bereit – viel Spaß! 🚴'
     : known ? 'Gespeicherte Geräte werden direkt verbunden – ohne Auswahlfenster.'
     : 'Beim ersten Mal wählst du Trainer und Controller einmal aus. Danach reicht 1 Klick.';
-  $('disconnect-btn').classList.toggle('hidden', !(upT || upC));
+  $('disconnect-btn').classList.toggle('hidden', !(upT || upC || isUp(C2)));
   $('pick-hint').classList.toggle('hidden', !!known && !!(T.dev && C.dev));
   updateBanner();
 }
@@ -1614,10 +1617,13 @@ $('mult').addEventListener('change', e => { S.mult = parseFloat(e.target.value);
 $('ftp').addEventListener('change', e => { S.ftp = clamp(parseInt(e.target.value) || 200, 60, 600); e.target.value = S.ftp; saveSettings(); buildPowerGauge(); renderLive(); drawGraph(); });
 $('weight').addEventListener('change', e => { S.weight = clamp(parseInt(e.target.value) || 75, 30, 200); e.target.value = S.weight; saveSettings(); renderLive(); });
 $('auto-connect').addEventListener('change', e => { S.autoConnect = e.target.checked; saveSettings(); });
+$('two-clicks').addEventListener('change', e => { S.two = e.target.checked; saveSettings(); syncSettingsUI(); renderConnections(); });
+$('c1dir').addEventListener('change', e => { S.c1dir = e.target.value; saveSettings(); renderConnections(); });
 function syncSettingsUI(){
   document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   $('offset').value = S.offset; $('offset-val').textContent = S.offset.toFixed(1); $('mult').value = String(S.mult);
   $('ftp').value = S.ftp; $('weight').value = S.weight; $('auto-connect').checked = S.autoConnect;
+  $('two-clicks').checked = S.two; $('c1dir').value = S.c1dir; $('c1dir-wrap').classList.toggle('hidden', !S.two);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -2210,12 +2216,12 @@ syncSound();
   buildBars(); buildPowerGauge(); buildCadGauge(); syncSettingsUI();
   renderGear(false); renderLive(); renderStats(); renderConnections(); drawGraph();
   log('System', 'Bereit.');
-  if (S.cleaned){ log('System', `Gespeicherte Taste ${S.cleaned} war ein Handshake-Paket und wurde verworfen.`, 'warn'); setTimeout(() => toast(`Die gespeicherte Taste ${S.cleaned} war fehlerhaft und wurde gelöscht. Bitte nach dem Verbinden neu anlernen.`, 'warn', 'Tasten bereinigt'), 800); }
+  if (S.cleaned){ log('System', `Gespeicherte Taste ${S.cleaned} war ein Handshake-Paket und wurde verworfen.`, 'warn'); setTimeout(() => toast(`Die gespeicherte Taste ${S.cleaned} war fehlerhaft und wurde gelöscht.${S.two ? '' : ' Bitte nach dem Verbinden neu anlernen.'}`, 'warn', 'Tasten bereinigt'), 800); }
   await refreshAvail(); updateBanner();
   if (!hasBLE()){ openDiag(true); return; }
   if (S.autoConnect && navigator.bluetooth.getDevices){
     const k = await knownDevices();
-    if (k.trainer || k.controller){ log('System', 'Gespeicherte Geräte gefunden – verbinde automatisch …'); connectAll({ silent: true }); }
+    if (k.trainer || k.controller || k.controller2){ log('System', 'Gespeicherte Geräte gefunden – verbinde automatisch …'); connectAll({ silent: true }); }
   }
 })();
 })();
