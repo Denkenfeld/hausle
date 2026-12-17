@@ -369,6 +369,7 @@
         </div>
         <div class="dev-actions">
           <button class="btn small hidden" id="learn-btn" type="button">Tasten anlernen</button>
+          <button class="btn small hidden" id="ctl-test" type="button">Testen</button>
           <button class="btn small hidden" id="ctl-fix" type="button">Reparieren</button>
         </div>
       </div>
@@ -381,6 +382,7 @@
         </div>
         <div class="dev-actions">
           <button class="btn small" id="ctl2-connect" type="button">Controller 2 verbinden</button>
+          <button class="btn small hidden" id="ctl2-test" type="button">Testen</button>
           <button class="btn small hidden" id="ctl2-fix" type="button">Reparieren</button>
         </div>
       </div>
@@ -659,6 +661,10 @@ const S = {
   btAvailable: null,
   upHex: LS.get(KEY_UP), downHex: LS.get(KEY_DOWN), upSrc: LS.get('zs_up_src') || '', downSrc: LS.get('zs_down_src') || ''
 };
+/* Pakettypen, die nie eine Taste sind (Keepalive, Geräteinfo, Handshake-Antwort) */
+const NOISE = [0x15, 0x19, 0x2A, 0xFF, 0x37];
+for (const [k, key, src] of [['upHex', KEY_UP, 'zs_up_src'], ['downHex', KEY_DOWN, 'zs_down_src']])
+  if (S[k] && NOISE.includes(parseInt(String(S[k]).slice(0, 2), 16))){ S[k] = null; LS.del(key); LS.del(src); S[k.replace('Hex', 'Src')] = ''; }   // falsch gespeicherte Taste verwerfen
 function saveSettings(){
   LS.set(KEY_SET, JSON.stringify({ gear: S.gear, mode: S.mode, offset: S.offset, mult: S.mult, ftp: S.ftp, weight: S.weight, autoConnect: S.autoConnect }));
 }
@@ -666,7 +672,7 @@ function saveSettings(){
 /* Verbindungs-Objekte. status: idle | connecting | connected | reconnecting | lost */
 const mk = () => ({ dev: null, server: null, status: 'idle', want: false, busy: false, reconnecting: false, attempts: 0, connectedAt: 0, err: null });
 const T = Object.assign(mk(), { ctrl: null, data: null, granted: null, lastData: 0, stalls: 0, ctrlMsg: '', lastReReq: 0 });
-const mkC = n => Object.assign(mk(), { notify: null, write: null, lastPacket: 0, packets: 0, lastHex: '', relWait: 0, lastHeal: 0, pulseTimer: null,
+const mkC = n => Object.assign(mk(), { notify: null, write: null, lastPacket: 0, packets: 0, lastHex: '', relWait: 0, lastHeal: 0, keyPackets: 0, lastKey: 0, pulseTimer: null,
   m: { lastHex: '', lastTime: 0, otherSince: true }, n, label: `Controller ${n}`, key: n === 1 ? KEY_CDEV : KEY_CDEV2, pulse: n === 1 ? 'ctl-pulse' : 'ctl2-pulse' });
 const C = mkC(1), C2 = mkC(2), CS = [C, C2];
 let connectBusy = false;
@@ -1016,7 +1022,7 @@ function learnPacket(hex, v, X){
   L.recent.push({ hex, src: X.n, t: Date.now() }); if (L.recent.length > 40) L.recent.shift();
   const desc = describePkt(v), dec = decodeClick(v);
   if (!L.step){ log('Anlernen', `Paket (Pause) [${hex}]${desc}`); return; }
-  if (L.ignore.has(`${X.n}|${hex}`) || ['23 08 00', '23 08 03 10 03 18 03', '37 00'].includes(hex) || (dec && !dec.pressed.length)){
+  if (L.ignore.has(`${X.n}|${hex}`) || NOISE.includes(v.getUint8(0)) || ['23 08 00', '23 08 03 10 03 18 03', '37 00'].includes(hex) || (dec && !dec.pressed.length)){
     log('Anlernen', `ignoriert: Leerlauf/Loslassen [${hex}]${desc}`); return; }
   const name = L.step === 'up' ? '+' : '−';
   const other = L.step === 'up' ? S.downHex : S.upHex;
@@ -1054,7 +1060,7 @@ function onControllerPacket(ev){
   X.lastPacket = now; X.packets++;
   const pe = $(X.pulse); pe.classList.add('on'); clearTimeout(X.pulseTimer); X.pulseTimer = setTimeout(() => pe.classList.remove('on'), 120);
   if (v.getUint8(0) === 0x15) return;                    // Keepalive
-  if (v.getUint8(0) === 0x23 && hex !== S.upHex && hex !== S.downHex) X.relWait = 0;   // Loslassen-/Leerlauf-Signal kam an
+  if (v.getUint8(0) === 0x23){ X.keyPackets++; X.lastKey = now; if (hex !== S.upHex && hex !== S.downHex) X.relWait = 0; }   // Tasten-Paket; Loslassen/Leerlauf entwarnt
   X.lastHex = hex; $('last-hex').textContent = hex.length > 28 ? hex.slice(0, 28) + '…' : hex;
   if (L.active){ learnPacket(hex, v, X); return; }
   let isUpKey = !!S.upHex && hex === S.upHex, isDownKey = !!S.downHex && hex === S.downHex;
@@ -1170,6 +1176,7 @@ async function repairController(quiet, X = C){
     catch(e){ reportError(X.label, X, e); }
     return;
   }
+  if (!quiet){ toast(`${X.label}: verbinde komplett neu …`, 'info'); await reconnectHard(X); return; }
   try{ await subscribeController(X, true); await rideOn(X); if (!quiet) toast(`${X.label}: Tasten neu aktiviert. Drücke eine Taste zum Testen.`, 'success'); }
   catch(e){ reportError(X.label, X, e); }
 }
@@ -1194,15 +1201,39 @@ async function connectSecond(){
   }catch(e){ reportError(C2.label, C2, e); }
   finally{ connectBusy = false; renderConnections(); }
 }
+/* Komplett neu verbinden (Trennen + Verbinden + Handshake). Das weckt einen „stummen“ Click zuverlässiger auf als nur neu abonnieren. */
+async function reconnectHard(X){
+  if (!X.dev) return;
+  X.want = true; X.busy = true; setStatus(X, 'reconnecting');
+  try{ if (X.dev.gatt.connected) X.dev.gatt.disconnect(); }catch{}
+  X.server = null; X.notify = null; X.write = null;
+  await sleep(1200);
+  try{ await setupController(X.dev, X); toast(`${X.label} ist neu verbunden. Drücke eine Taste zum Testen.`, 'success'); }
+  catch(e){ reportError(X.label, X, e); }
+}
+/* Geführter Test: Taste drücken – kommt nichts an, wird der Controller automatisch komplett neu verbunden */
+async function testController(X){
+  if (!isUp(X)){ toast(`${X.label} ist nicht verbunden.`, 'warn'); return; }
+  toast(`Drücke jetzt eine Taste an ${X.label} …`, 'info');
+  let base = X.keyPackets;
+  if (await waitFor(() => X.keyPackets > base, 7000)){ toast(`${X.label} sendet ✓`, 'success'); return; }
+  log(X.label, 'Kein Tastensignal – verbinde komplett neu.', 'warn');
+  toast(`${X.label}: kein Signal – verbinde neu …`, 'warn');
+  await reconnectHard(X);
+  base = X.keyPackets;
+  if (await waitFor(() => X.keyPackets > base, 10000)) toast(`${X.label} sendet wieder ✓`, 'success');
+  else toast(`${X.label} schweigt weiter. Batterie (CR2032) prüfen, näher an den Rechner/Stick halten und eine Taste länger drücken.`, 'error');
+}
 /* Selbstheilung: Nach jedem Tastendruck sendet der Click kurz danach ein Loslassen-Signal. Bleibt es aus,
    hat er sich aufgehängt (Verbindung steht, Tasten kommen aber nicht mehr) – dann Tasten automatisch neu aktivieren. */
 function ctrlWatchdog(){
   const now = Date.now();
   for (const X of CS){
     if (!X.relWait || !isUp(X) || now - X.relWait < 3000) continue;
-    X.relWait = 0; if (now - X.lastHeal < 15000) continue; X.lastHeal = now;
-    log(X.label, 'Nach dem Tastendruck kam kein Loslassen-Signal – aktiviere die Tasten automatisch neu.', 'warn');
-    repairController(true, X);
+    X.relWait = 0; if (now - X.lastHeal < 15000) continue;
+    const hard = X.lastHeal && now - X.lastHeal < 90000; X.lastHeal = now;     // zweiter Aussetzer in kurzer Zeit: komplett neu verbinden
+    log(X.label, `Nach dem Tastendruck kam kein Loslassen-Signal – ${hard ? 'verbinde komplett neu' : 'aktiviere die Tasten automatisch neu'}.`, 'warn');
+    hard ? reconnectHard(X) : repairController(true, X);
   }
 }
 async function controllerTest(){
@@ -1340,6 +1371,7 @@ function renderConnections(){
   }
   $('ctl2-fix').classList.toggle('hidden', !(C2.status === 'lost' || C2.status === 'reconnecting'));
   $('ctl2-connect').classList.toggle('hidden', !!C2.dev);
+  $('ctl-test').classList.toggle('hidden', !isUp(C)); $('ctl2-test').classList.toggle('hidden', !isUp(C2));
   $('trainer-fix').classList.toggle('hidden', !(T.status === 'lost' || T.status === 'reconnecting'));
   $('ctl-fix').classList.toggle('hidden', !(C.status === 'lost' || C.status === 'reconnecting'));
   $('learn-btn').classList.toggle('hidden', !(isUp(C) || isUp(C2)));
@@ -1531,6 +1563,8 @@ $('trainer-fix').addEventListener('click', repairTrainer);
 $('ctl-fix').addEventListener('click', () => repairController(false));
 $('ctl2-fix').addEventListener('click', () => repairController(false, C2));
 $('ctl2-connect').addEventListener('click', connectSecond);
+$('ctl-test').addEventListener('click', () => testController(C));
+$('ctl2-test').addEventListener('click', () => testController(C2));
 $('learn-btn').addEventListener('click', () => startLearn('both'));
 $('learn-cancel').addEventListener('click', () => endLearn(false));
 $('chip-trainer').addEventListener('click', () => openDiag(true));
