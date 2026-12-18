@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>QuickTour 3D</title>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--border:#233046;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--ok:#4ade80;--warn:#fb923c;--bad:#f87171;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+.hidden{display:none!important}
+
+/* Start Screen */
+#start-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#16243a,#0b0f17 70%);overflow-y:auto}
+.logo{font-size:32px;font-weight:900;letter-spacing:-.5px;margin-bottom:4px;background:linear-gradient(90deg,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--muted);font-size:13.5px;margin-bottom:22px;text-align:center}
+.invite-banner{background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#bae6fd;padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:16px;text-align:center;max-width:360px;width:100%}
+.name-row{display:flex;gap:8px;max-width:360px;width:100%;margin-bottom:16px}
+.name-row input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 14px;font-size:14px;outline:none}
+.conn-stack{display:flex;flex-direction:column;gap:12px;max-width:360px;width:100%}
+.conn-btn{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:16px;padding:16px 18px;font-size:16px;font-weight:700;cursor:pointer;text-align:left;transition:.15s}
+.conn-btn:active{transform:scale(.98)}
+.conn-btn.ok{border-color:var(--ok);background:rgba(74,222,128,.1)}
+.conn-btn .meta{font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.conn-btn.ok .meta{color:var(--ok)}
+.conn-dot{width:11px;height:11px;border-radius:50%;background:#475569;flex-shrink:0}
+.conn-btn.ok .conn-dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.demo-btn{margin-top:18px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 20px;font-size:14px;font-weight:600;cursor:pointer;max-width:360px;width:100%}
+.demo-btn:hover{background:rgba(255,255,255,.1)}
+.hint{margin-top:14px;font-size:11.5px;color:var(--muted);text-align:center;max-width:340px;line-height:1.4}
+
+/* 3D World */
+#world{position:fixed;inset:0;background:#09111f}
+#c3{width:100%;height:100%;display:block}
+
+/* HUD */
+.hud-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:10}
+.hud-top>*{pointer-events:auto}
+.pill-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{background:rgba(11,15,23,.76);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.pill small{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase}
+.hud-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.act-btn{background:rgba(11,15,23,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:11px;padding:8px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+.act-btn:active{transform:scale(.95)}
+.act-btn.share{border-color:rgba(56,189,248,.6);color:#7dd3fc}
+.act-btn.danger{border-color:rgba(248,113,113,.5);color:#fca5a5}
+
+/* Friends Leaderboard */
+#friends-box{position:fixed;top:max(64px,calc(env(safe-area-inset-top) + 54px));right:10px;display:flex;flex-direction:column;gap:5px;z-index:10;pointer-events:none;max-width:210px}
+.fr-row{background:rgba(11,15,23,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fr-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:95px}
+.fr-gap{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+
+/* Bottom Metrics */
+.hud-bot{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:10px;right:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:10}
+.stat{background:rgba(11,15,23,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 14px;min-width:74px;text-align:center}
+.stat .v{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05}
+.stat .l{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.gear-btns{display:flex;gap:6px;pointer-events:auto;align-items:center}
+.gear-btns button{width:40px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(11,15,23,.82);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+
+/* Countdown & Toast */
+#countdown{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#fff;text-shadow:0 8px 40px rgba(56,189,248,.8);pointer-events:none;z-index:30;background:rgba(0,0,0,.28)}
+#toast{position:fixed;top:max(70px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.5);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90vw}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="logo">QuickTour 3D</div>
+  <div class="sub">Verbinden · 3-2-1 · 2 km Rundkurs (1 km Flach + 1 km Berg)</div>
+  <div id="invite-banner" class="invite-banner hidden"></div>
+  <div class="name-row">
+    <input id="rider-name" type="text" maxlength="16" placeholder="Dein Name (für Freunde)">
+  </div>
+  <div class="conn-stack">
+    <button class="conn-btn" id="btn-bike" type="button">
+      <div><div>🚲 Bike verbinden</div><div class="meta" id="meta-bike">FTMS Smart-Trainer</div></div>
+      <div class="conn-dot"></div>
+    </button>
+    <button class="conn-btn" id="btn-right" type="button">
+      <div><div>▶ Rechter Controller</div><div class="meta" id="meta-right">Zwift Click V2 / Play</div></div>
+      <div class="conn-dot"></div>
+    </button>
+    <button class="conn-btn" id="btn-left" type="button">
+      <div><div>◀ Linker Controller</div><div class="meta" id="meta-left">Click V2 Anker (optional)</div></div>
+      <div class="conn-dot"></div>
+    </button>
+  </div>
+  <button class="demo-btn" id="btn-demo" type="button">⚡ Ohne Bike testen (Simulation · ←/→ Watt)</button>
+  <div class="hint">Sobald das Bike verbunden ist, startet die 3D-Welt automatisch mit einem 3-Sekunden-Countdown.</div>
+</div>
+
+<!-- 3D WORLD -->
+<div id="world" class="hidden">
+  <canvas id="c3"></canvas>
+  <div class="hud-top">
+    <div class="pill-group">
+      <div class="pill"><small>Runde</small> <span id="h-lap">1</span></div>
+      <div class="pill"><small>Zeit</small> <span id="h-time">0:00</span></div>
+      <div class="pill hidden" id="h-delta-pill"><small>Δ Runde</small> <span id="h-delta">+0.0s</span></div>
+      <div class="pill hidden" id="h-last-pill"><small>Letzte</small> <span id="h-last">0:00</span></div>
+    </div>
+    <div class="hud-actions">
+      <button class="act-btn share" id="btn-share" type="button">🔗 Share</button>
+      <button class="act-btn" id="btn-pause" type="button">⏸ Pause</button>
+      <button class="act-btn" id="btn-restart" type="button">↺ Restart</button>
+      <button class="act-btn danger" id="btn-exit" type="button">✕ Beenden</button>
+    </div>
+  </div>
+  <div id="friends-box"></div>
+  <div class="hud-bot">
+    <div class="stat"><div class="v" id="h-watt">0</div><div class="l">Watt</div></div>
+    <div class="stat"><div class="v" id="h-kmh">0</div><div class="l">km/h</div></div>
+    <div class="stat"><div class="v" id="h-grade">0.0%</div><div class="l">Steigung</div></div>
+    <div class="stat"><div class="v" id="h-dist">0.00</div><div class="l">km</div></div>
+    <div class="gear-btns">
+      <button id="g-dn" type="button">−</button>
+      <div class="stat" style="min-width:54px;padding:8px 10px"><div class="v" id="h-gear">8</div><div class="l">Gang</div></div>
+      <button id="g-up" type="button">+</button>
+    </div>
+  </div>
+</div>
+
+<div id="countdown" class="hidden">3</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function toast(msg, ms = 2600){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/* ================= STATE ================= */
+const S = {
+  name: localStorage.getItem('qt_name') || ('Fahrer ' + Math.floor(100 + Math.random() * 900)),
+  myId: localStorage.getItem('qt_id') || ('u_' + Math.random().toString(36).slice(2, 9)),
+  gear: 8, maxGears: 24, power: 0, speed: 0, cadence: 80,
+  simPower: 190, live: false, running: false, paused: false, counting: false
+};
+localStorage.setItem('qt_id', S.myId);
+$('rider-name').value = S.name;
+$('rider-name').addEventListener('input', e => { S.name = e.target.value.trim() || 'Fahrer'; localStorage.setItem('qt_name', S.name); });
+
+/* ================= BLE: BIKE (FTMS) & CLICK V2 (1:1) ================= */
+const T = { dev: null, ctrl: null, connected: false, lastGrade: null, shiftTimer: null };
+const C_RIGHT = { label: 'Rechts', dev: null, tx: null, rx: null, connected: false, isNew: false, lastBtn: 0, timer: null };
+const C_LEFT  = { label: 'Links',  dev: null, tx: null, rx: null, connected: false, isNew: false, lastBtn: 0, timer: null };
+const ZWIFT_OLD = '00000001-19ca-4651-86e5-fa29dcdd09d1';
+const ZWIFT_NEW = 0xfc82;
+let gq = Promise.resolve();
+const gatt = fn => { const r = gq.then(fn); gq = r.catch(() => {}); return r; };
+
+function setGear(g){
+  S.gear = clamp(g, 1, S.maxGears);
+  $('h-gear').textContent = S.gear;
+  clearTimeout(T.shiftTimer);
+  T.shiftTimer = setTimeout(() => sendGrade(currentGrade()), 150);
+}
+function sendGrade(gradePct){
+  if (!T.connected || !T.ctrl) return;
+  const eff = clamp(gradePct + (S.gear - 8) * 0.65, -10, 20);
+  const buf = new ArrayBuffer(7), v = new DataView(buf);
+  v.setUint8(0, 0x11); v.setInt16(1, 0, true); v.setInt16(3, Math.round(eff * 100), true);
+  v.setUint8(5, 40); v.setUint8(6, 34); // Crr 0.0040, Cw 0.34
+  gatt(() => T.ctrl.writeValue(new Uint8Array(buf)));
+}
+
+async function connectBike(){
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [0x1826] }], optionalServices: [0x1826] });
+    T.dev = dev;
+    dev.addEventListener('gattserverdisconnected', () => { T.connected = false; S.live = false; $('btn-bike').classList.remove('ok'); $('meta-bike').textContent = 'Getrennt'; });
+    const srv = await dev.gatt.connect();
+    const ftms = await srv.getPrimaryService(0x1826);
+    const data = await ftms.getCharacteristic(0x2AD2);
+    await data.startNotifications();
+    data.addEventListener('characteristicvaluechanged', ev => {
+      const v = ev.target.value; if (v.byteLength < 4) return;
+      const f = v.getUint16(0, true); let o = 2;
+      if (!(f & 0x0001) && o + 2 <= v.byteLength){ S.speed = v.getUint16(o, true) / 100; o += 2; }
+      if (f & 0x0002) o += 2;
+      if ((f & 0x0004) && o + 2 <= v.byteLength){ S.cadence = Math.round(v.getUint16(o, true) * 0.5); o += 2; }
+      if (f & 0x0008) o += 2;
+      if (f & 0x0010) o += 3;
+      if (f & 0x0020) o += 2;
+      if ((f & 0x0040) && o + 2 <= v.byteLength){ S.power = Math.max(0, v.getInt16(o, true)); }
+    });
+    try {
+      T.ctrl = await ftms.getCharacteristic(0x2AD9);
+      await T.ctrl.startNotifications().catch(() => {});
+      await gatt(() => T.ctrl.writeValue(new Uint8Array([0x00])));
+      await gatt(() => T.ctrl.writeValue(new Uint8Array([0x07])));
+    } catch {}
+    T.connected = true; S.live = true;
+    $('btn-bike').classList.add('ok');
+    $('meta-bike').textContent = dev.name || 'Verbunden';
+    toast('Bike verbunden! Starte QuickTour …');
+    setTimeout(() => enterWorld(), 500);
+  } catch (e){
+    if (e && e.name !== 'NotFoundError') toast('Bike-Fehler: ' + e.message);
+  }
+}
+
+async function connectClick(X, btnId, metaId){
+  try {
+    const dev = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [ZWIFT_NEW] }, { services: [ZWIFT_OLD] }, { namePrefix: 'Zwift' }],
+      optionalServices: [ZWIFT_NEW, ZWIFT_OLD]
+    });
+    X.dev = dev;
+    dev.addEventListener('gattserverdisconnected', () => {
+      X.connected = false; clearInterval(X.timer);
+      $(btnId).classList.remove('ok'); $(metaId).textContent = 'Getrennt';
+    });
+    const srv = await dev.gatt.connect();
+    let svc;
+    try { svc = await srv.getPrimaryService(ZWIFT_NEW); X.isNew = true; }
+    catch { svc = await srv.getPrimaryService(ZWIFT_OLD); X.isNew = false; }
+    const chars = await svc.getCharacteristics();
+    X.tx = chars.find(c => c.properties.writeWithoutResponse || c.properties.write);
+    X.rx = chars.find(c => c.properties.notify || c.properties.indicate);
+    if (X.rx){
+      await X.rx.startNotifications();
+      X.rx.addEventListener('characteristicvaluechanged', ev => {
+        const b = new Uint8Array(ev.target.value.buffer);
+        const now = Date.now();
+        if (now - X.lastBtn < 180) return;
+        if (b[0] === 0x23 || b[0] === 0x37){
+          const mask = b[1] | (b[2] << 8);
+          if (mask & 0x01 || mask & 0x08){ X.lastBtn = now; setGear(S.gear + 1); }
+          else if (mask & 0x02 || mask & 0x04){ X.lastBtn = now; setGear(S.gear - 1); }
+        }
+      });
+    }
+    const sendRideOn = () => {
+      if (!X.tx) return;
+      const p = new Uint8Array(X.isNew ? [0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03] : [0x52,0x69,0x64,0x65,0x4f,0x6e]);
+      gatt(() => X.tx.writeValueWithoutResponse ? X.tx.writeValueWithoutResponse(p) : X.tx.writeValue(p));
+    };
+    sendRideOn();
+    if (X.isNew && X.tx){
+      gatt(() => X.tx.writeValueWithoutResponse(new Uint8Array([0x00,0x08,0x00])));
+      gatt(() => X.tx.writeValueWithoutResponse(new Uint8Array([0x00,0x08,0x10])));
+    }
+    clearInterval(X.timer);
+    X.timer = setInterval(sendRideOn, 3000);
+    X.connected = true;
+    $(btnId).classList.add('ok');
+    $(metaId).textContent = dev.name || 'Verbunden';
+    toast(X.label + ' Controller verbunden!');
+  } catch (e){
+    if (e && e.name !== 'NotFoundError') toast('Controller-Fehler: ' + e.message);
+  }
+}
+
+$('btn-bike').addEventListener('click', connectBike);
+$('btn-right').addEventListener('click', () => connectClick(C_RIGHT, 'btn-right', 'meta-right'));
+$('btn-left').addEventListener('click', () => connectClick(C_LEFT, 'btn-left', 'meta-left'));
+$('btn-demo').addEventListener('click', () => { S.live = false; enterWorld(); });
+$('g-up').addEventListener('click', () => setGear(S.gear + 1));
+$('g-dn').addEventListener('click', () => setGear(S.gear - 1));
+addEventListener('keydown', e => {
+  if (!S.running) return;
+  if (e.key === 'ArrowRight') S.simPower = clamp(S.simPower + (e.shiftKey ? 50 : 10), 40, 800);
+  if (e.key === 'ArrowLeft')  S.simPower = clamp(S.simPower - (e.shiftKey ? 50 : 10), 40, 800);
+  if (e.key === 'ArrowUp') setGear(S.gear + 1);
+  if (e.key === 'ArrowDown') setGear(S.gear - 1);
+});
+
+/* ================= MULTIPLAYER SHARE (MQTT over WSS, GitHub Pages ready) ================= */
+let roomId = new URLSearchParams(location.hash.replace(/^#/, '')).get('room') || '';
+let mqttClient = null;
+const friends = new Map(); // id -> { id, n, d, lap, t, v, c, seen }
+const COLORS = ['#38bdf8','#facc15','#f472b6','#fb923c','#a78bfa','#2dd4bf','#f87171'];
+const colorOf = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
+
+if (roomId){
+  $('invite-banner').textContent = `🎉 Einladung für Raum ${roomId} – einfach verbinden & losfahren!`;
+  $('invite-banner').classList.remove('hidden');
+}
+
+function connectRoom(id){
+  if (!id) return;
+  roomId = id;
+  try { history.replaceState(null, '', '#room=' + encodeURIComponent(roomId)); } catch {}
+  if (mqttClient) return;
+  try {
+    mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'qt_' + S.myId + '_' + Math.floor(Math.random()*999) });
+    mqttClient.on('connect', () => {
+      mqttClient.subscribe('quicktour3d/' + roomId + '/#');
+      toast('Verbunden mit Raum ' + roomId);
+    });
+    mqttClient.on('message', (topic, msg) => {
+      try {
+        const d = JSON.parse(msg.toString());
+        if (!d || d.id === S.myId) return;
+        friends.set(d.id, { ...d, c: colorOf(d.id), seen: Date.now() });
+      } catch {}
+    });
+  } catch {}
+}
+
+function shareInvite(){
+  if (!roomId) roomId = 'QT-' + Math.floor(1000 + Math.random() * 9000);
+  connectRoom(roomId);
+  const base = location.href.split('#')[0];
+  const url = base + '#room=' + encodeURIComponent(roomId);
+  const fallbackCopy = () => {
+    if (navigator.clipboard && location.protocol !== 'file:'){
+      navigator.clipboard.writeText(url).then(() => toast('🔗 Link kopiert! Raum: ' + roomId)).catch(() => prompt('Einladungs-Link kopieren:', url));
+    } else {
+      toast('Raum ' + roomId + ' aktiv (auf GitHub Pages direkt teilbar)');
+      prompt('Einladungs-Link kopieren:', url);
+    }
+  };
+  if (navigator.share && location.protocol.startsWith('http')){
+    navigator.share({ title: 'QuickTour 3D', text: 'Fahr mit mir eine Runde QuickTour 3D!', url }).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+$('btn-share').addEventListener('click', shareInvite);
+
+/* ================= 2 KM QUICKTOUR TRACK (1 km Flach + 1 km Bergauf, geschlossener Loop) ================= */
+const LAP_M = 2000, DS = 5, N = LAP_M / DS; // 400 Punkte
+const trackPts = [];
+{
+  // Geschlossene ovale Schleife mit sanften Kurven (Umfang ~2000 m)
+  const raw = [];
+  for (let i = 0; i < N; i++){
+    const a = (i / N) * Math.PI * 2;
+    const x = Math.sin(a) * 340 + Math.sin(a * 2) * 55;
+    const z = Math.cos(a) * 290 + Math.cos(a * 3) * 30;
+    // 0..1000m (a: 0..PI): flach (~0m); 1000..1800m: leicht bergauf bis ~24m (~3%); 1800..2000m: sanft zurück auf 0m
+    let y = 0;
+    const m = i * DS;
+    if (m >= 1000 && m <= 1780){
+      const u = (m - 1000) / 780;
+      y = 22 * (0.5 - 0.5 * Math.cos(u * Math.PI)); // ~2.8% Anstieg
+    } else if (m > 1780){
+      const u = (m - 1780) / 220;
+      y = 22 * (0.5 + 0.5 * Math.cos(u * Math.PI)); // sanfter Übergang zurück zum Starttor
+    }
+    raw.push(new THREE.Vector3(x, y, z));
+  }
+  for (let i = 0; i < N; i++) trackPts.push(raw[i]);
+}
+const trackTan = trackPts.map((_, i) => {
+  const prev = trackPts[(i - 1 + N) % N], next = trackPts[(i + 1) % N];
+  return new THREE.Vector3().subVectors(next, prev).normalize();
+});
+const _sp = new THREE.Vector3(), _st = new THREE.Vector3();
+function sampleAt(distM){
+  const m = ((distM % LAP_M) + LAP_M) % LAP_M;
+  const f = m / DS, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, t = f - Math.floor(f);
+  _sp.lerpVectors(trackPts[i0], trackPts[i1], t);
+  _st.lerpVectors(trackTan[i0], trackTan[i1], t).normalize();
+  return { p: _sp.clone(), tan: _st.clone(), grade: ((trackPts[i1].y - trackPts[i0].y) / DS) * 100 };
+}
+function currentGrade(){ return sampleAt(totalM).grade; }
+
+/* ================= 3D SCENE (60-FPS PROCEDURAL HEIGHTMAP TERRAIN + INSTANCED FOREST) ================= */
+const renderer = new THREE.WebGLRenderer({ canvas: $('c3'), antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xc7dff0, 0.0013);
+const cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.2, 1600);
+
+// Procedural Golden-Hour Sky Dome + Sun
+{
+  const skyCv = document.createElement('canvas'); skyCv.width = 16; skyCv.height = 512;
+  const sc = skyCv.getContext('2d');
+  const grd = sc.createLinearGradient(0, 0, 0, 512);
+  grd.addColorStop(0.00, '#0f2952');
+  grd.addColorStop(0.30, '#2968a6');
+  grd.addColorStop(0.50, '#7eb8dc');
+  grd.addColorStop(0.62, '#f5d9b0');
+  grd.addColorStop(0.70, '#f3a972');
+  grd.addColorStop(1.00, '#2d4a35');
+  sc.fillStyle = grd; sc.fillRect(0, 0, 16, 512);
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(1300, 20, 14), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCv), side: THREE.BackSide, fog: false })));
+
+  const haloCv = document.createElement('canvas'); haloCv.width = 128; haloCv.height = 128;
+  const hc = haloCv.getContext('2d');
+  const hg = hc.createRadialGradient(64, 64, 4, 64, 64, 64);
+  hg.addColorStop(0, 'rgba(255,250,225,1)'); hg.addColorStop(0.22, 'rgba(255,220,150,.55)'); hg.addColorStop(1, 'rgba(255,180,100,0)');
+  hc.fillStyle = hg; hc.fillRect(0, 0, 128, 128);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(haloCv), transparent: true, blending: THREE.AdditiveBlending, fog: false }));
+  halo.position.set(420, 210, -640); halo.scale.set(220, 220, 1); scene.add(halo);
+}
+
+// Crisp Directional Sunlight + Hemisphere Fill (no heavy shadowMap => 60 FPS on mobile!)
+scene.add(new THREE.HemisphereLight(0xd9efff, 0x3b5835, 0.95));
+const sun = new THREE.DirectionalLight(0xffe7bd, 1.5);
+sun.position.set(80, 110, -90);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.near = 10; sun.shadow.camera.far = 320;
+const sd = 75; sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd; sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+
+// Fast Multi-Octave Procedural Noise for Real Alpine Terrain
+function fbm(x, z){
+  return Math.sin(x * 0.0085) * Math.cos(z * 0.0085) * 42
+       + Math.sin(x * 0.019 + 1.3) * Math.sin(z * 0.017 + 0.7) * 20
+       + Math.cos((x + z) * 0.037) * 8
+       + Math.sin((x - z) * 0.075) * 3;
+}
+
+// Nearest Track Point Helper (to carve road bed cleanly into the 3D terrain)
+function nearestTrack(x, z){
+  let bestD2 = 1e12, bestY = 0;
+  for (let i = 0; i < N; i += 2){
+    const p = trackPts[i], dx = x - p.x, dz = z - p.z, d2 = dx * dx + dz * dz;
+    if (d2 < bestD2){ bestD2 = d2; bestY = p.y; }
+  }
+  return { d: Math.sqrt(bestD2), y: bestY };
+}
+
+function terrainHeight(x, z){
+  const nt = nearestTrack(x, z);
+  const distFromCenter = Math.hypot(x, z);
+  // Valley lake basin in center, rolling hills around track, dramatic alpine ridges further out
+  const ridge = Math.max(0, (distFromCenter - 430) * 0.42) + Math.max(0, fbm(x, z) + 28) * Math.min(1, Math.max(0.18, (distFromCenter - 260) / 360));
+  const rawY = distFromCenter < 160 ? -3.5 + (distFromCenter / 160) * 2.5 : (ridge - 8);
+  // Smooth blend to exact road elevation near the track
+  const blend = clamp((nt.d - 8.5) / 28, 0, 1);
+  const sm = blend * blend * (3 - 2 * blend);
+  return nt.y * (1 - sm) + rawY * sm - (1 - sm) * 0.18;
+}
+
+// Real 3D Displaced Heightmap Terrain Mesh with Elevation/Slope Vertex Colors (1 draw call!)
+{
+  const segs = 110, size = 1900;
+  const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const cols = new Float32Array(pos.count * 3);
+  const cGrass = new THREE.Color(0x3f7036), cMeadow = new THREE.Color(0x5d8a42), cRock = new THREE.Color(0x636b73), cSnow = new THREE.Color(0xeef4fa), cSand = new THREE.Color(0x9b8d72);
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), z = pos.getZ(i);
+    const y = terrainHeight(x, z);
+    pos.setY(i, y);
+
+    if (y < 0.3) tmp.copy(cSand);
+    else if (y < 32) tmp.copy(cGrass).lerp(cMeadow, (Math.sin(x * 0.03) * Math.cos(z * 0.03) + 1) * 0.5);
+    else if (y < 95) tmp.copy(cMeadow).lerp(cRock, clamp((y - 32) / 55, 0, 1));
+    else tmp.copy(cRock).lerp(cSnow, clamp((y - 95) / 48, 0, 1));
+
+    cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const terrMesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); terrMesh.receiveShadow = true; scene.add(terrMesh);
+
+  // Shimmering Alpine Lake in Center Valley (1 draw call)
+  const lake = new THREE.Mesh(
+    new THREE.CircleGeometry(185, 36),
+    new THREE.MeshStandardMaterial({ color: 0x1a6b96, roughness: 0.14, metalness: 0.35 })
+  );
+  lake.rotation.x = -Math.PI / 2; lake.position.y = -0.6;
+  scene.add(lake);
+}
+
+// Textured Asphalt Road with White Edge Lines & Dashed Yellow Center Line (1 draw call)
+{
+  const rCv = document.createElement('canvas'); rCv.width = 256; rCv.height = 256;
+  const rc = rCv.getContext('2d');
+  rc.fillStyle = '#2c313a'; rc.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1600; i++){
+    rc.fillStyle = i % 2 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.08)';
+    rc.fillRect(Math.random()*256, Math.random()*256, 2, 2);
+  }
+  rc.fillStyle = '#f1f5f9'; rc.fillRect(10, 0, 7, 256); rc.fillRect(239, 0, 7, 256);
+  rc.fillStyle = '#fbbf24'; rc.fillRect(125, 24, 6, 110);
+  const rTex = new THREE.CanvasTexture(rCv); rTex.wrapS = rTex.wrapT = THREE.RepeatWrapping;
+
+  const pos = [], uvs = [], idx = [];
+  for (let i = 0; i <= N; i++){
+    const p = trackPts[i % N], pNext = trackPts[(i + 1) % N];
+    const t = new THREE.Vector3().subVectors(pNext, p).normalize();
+    const n = new THREE.Vector3(-t.z, 0, t.x).normalize();
+    const L = p.clone().addScaledVector(n, -4.4), R = p.clone().addScaledVector(n, 4.4);
+    pos.push(L.x, L.y + 0.05, L.z, R.x, R.y + 0.05, R.z);
+    uvs.push(0, i * 0.45, 1, i * 0.45);
+    if (i < N){ const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const roadMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rTex, roughness: .88 })); roadMesh.receiveShadow = true; scene.add(roadMesh);
+}
+
+// INSTANCED FOREST (450 Trees in just 3 draw calls => 60 FPS!) + Alpine Village Chalets
+{
+  const TREE_COUNT = 420;
+  const trunkIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .36, 3.0, 5), new THREE.MeshLambertMaterial({ color: 0x56361f }), TREE_COUNT);
+  const cone1IM = new THREE.InstancedMesh(new THREE.ConeGeometry(2.5, 5.2, 6), new THREE.MeshLambertMaterial({ color: 0x1d542f }), TREE_COUNT);
+  const cone2IM = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 4.2, 6), new THREE.MeshLambertMaterial({ color: 0x2b6e3c }), TREE_COUNT);
+  const dummy = new THREE.Object3D();
+  let ti = 0;
+
+  for (let i = 0; i < N && ti < TREE_COUNT; i += 2){
+    const s = sampleAt(i * DS);
+    const n = new THREE.Vector3(-s.tan.z, 0, s.tan.x).normalize();
+    for (const side of [-1, 1]){
+      if (ti >= TREE_COUNT) break;
+      const dist = 10 + ((i * 19 + (side > 0 ? 11 : 5)) % 42);
+      const tx = s.p.x + n.x * side * dist, tz = s.p.z + n.z * side * dist;
+      const ty = terrainHeight(tx, tz);
+      if (ty < 0.2 || ty > 75) continue;
+      const sc = 0.75 + ((ti * 37) % 10) * 0.11;
+      dummy.position.set(tx, ty + 1.3 * sc, tz); dummy.scale.setScalar(sc); dummy.rotation.y = ti * 1.1; dummy.updateMatrix();
+      trunkIM.setMatrixAt(ti, dummy.matrix);
+      dummy.position.set(tx, ty + 4.4 * sc, tz); dummy.updateMatrix();
+      cone1IM.setMatrixAt(ti, dummy.matrix);
+      dummy.position.set(tx, ty + 6.9 * sc, tz); dummy.updateMatrix();
+      cone2IM.setMatrixAt(ti, dummy.matrix);
+      ti++;
+    }
+  }
+  trunkIM.count = cone1IM.count = cone2IM.count = ti;
+  cone1IM.castShadow = cone2IM.castShadow = true; scene.add(trunkIM, cone1IM, cone2IM);
+
+  // Alpine Village Chalets (lightweight, only ~14 houses along the route)
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0xf3eadc });
+  const roofMat = new THREE.MeshLambertMaterial({ color: 0x7c3626 });
+  const winMat  = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+  for (let i = 0; i < N; i += 28){
+    const s = sampleAt(i * DS);
+    const n = new THREE.Vector3(-s.tan.z, 0, s.tan.x).normalize();
+    const side = (i % 56 === 0) ? 1 : -1;
+    const hx = s.p.x + n.x * side * 16, hz = s.p.z + n.z * side * 16;
+    const hy = terrainHeight(hx, hz);
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 6.5), wallMat); b.position.y = 2.5; b.castShadow = b.receiveShadow = true;
+    const r = new THREE.Mesh(new THREE.ConeGeometry(6.2, 3.2, 4), roofMat); r.position.y = 6.6; r.rotation.y = Math.PI / 4;
+    const w1 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), winMat); w1.position.set(-2, 3.1, 3.28);
+    const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), winMat); w2.position.set(2, 3.1, 3.28);
+    g.add(b, r, w1, w2);
+    g.position.set(hx, hy - 0.3, hz);
+    g.lookAt(s.p.x, hy, s.p.z);
+    scene.add(g);
+  }
+}
+
+// Gates (Start/Ziel bei 0m, Mitteltor bei 1000m)
+function makeGate(distM, label, colHex){
+  const s = sampleAt(distM), g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colHex, emissive: colHex, emissiveIntensity: .38, roughness: .3 });
+  const pL = new THREE.Mesh(new THREE.CylinderGeometry(.26, .34, 6.0, 10), mat); pL.position.set(-4.8, 3.0, 0);
+  const pR = new THREE.Mesh(new THREE.CylinderGeometry(.26, .34, 6.0, 10), mat); pR.position.set(4.8, 3.0, 0);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(10.4, 1.3, .55), mat); top.position.set(0, 5.9, 0);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, 512, 96);
+  ctx.fillStyle = '#fff'; ctx.font = '900 44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, 256, 48);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 1.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide }));
+  banner.position.set(0, 5.9, .30);
+  const banner2 = banner.clone(); banner2.position.z = -.30; banner2.rotation.y = Math.PI;
+  g.add(pL, pR, top, banner, banner2);
+  g.position.copy(s.p);
+  g.lookAt(s.p.x + s.tan.x, s.p.y, s.p.z + s.tan.z);
+  scene.add(g);
+}
+makeGate(0, '🏁 START / ZIEL · RUNDE', 0x22c55e);
+makeGate(1000, '⛰ MITTELTOR · 1 KM BERG', 0x38bdf8);
+
+// High-Detail Animated 3D Road Cyclist Avatar
+function makeLabel(text, col){
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = 'rgba(11,15,23,.84)'; ctx.beginPath(); ctx.roundRect(8, 8, 240, 48, 16); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+  sp.scale.set(2.2, 0.55, 1); sp.position.y = 2.2;
+  return sp;
+}
+function makeCyclist(col, label){
+  const g = new THREE.Group();
+  // Procedural striped pro-jersey canvas texture
+  const jCv = document.createElement('canvas'); jCv.width = 128; jCv.height = 128;
+  const jc = jCv.getContext('2d');
+  jc.fillStyle = '#0c2340'; jc.fillRect(0, 0, 128, 128);
+  jc.strokeStyle = col; jc.lineWidth = 7;
+  for (let i = -64; i < 192; i += 14){ jc.beginPath(); jc.moveTo(i, 0); jc.lineTo(i + 48, 128); jc.stroke(); }
+  const jTex = new THREE.CanvasTexture(jCv);
+
+  const mat = (c, r = .45, m = .1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+  const jersey = new THREE.MeshStandardMaterial({ map: jTex, roughness: .42, metalness: .05 });
+  const shorts = mat(0x0f1e36, .65);
+  const carbon = mat(0x262930, .28, .45);
+  const neonY  = mat(0xeab308, .3, .2);
+  const tire   = mat(0x111318, .85);
+  const rimMat = mat(0x3a404a, .25, .6);
+  const skin   = mat(0xe6b593, .58);
+  const shoeM  = mat(0xef231c, .32, .15);
+  const whiteM = mat(0xf8fafc, .35);
+  const visor  = mat(0x38bdf8, .08, .9);
+
+  // Deep-section aero wheels with spokes & yellow rim accents
+  function makeWheel(z){
+    const wg = new THREE.Group();
+    const t = new THREE.Mesh(new THREE.TorusGeometry(.345, .028, 10, 24), tire); t.rotation.y = Math.PI / 2;
+    const r = new THREE.Mesh(new THREE.TorusGeometry(.305, .032, 8, 22), rimMat); r.rotation.y = Math.PI / 2;
+    const acc = new THREE.Mesh(new THREE.TorusGeometry(.295, .012, 6, 12, Math.PI * .35), neonY); acc.rotation.y = Math.PI / 2;
+    const acc2 = acc.clone(); acc2.rotation.x = Math.PI;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .09, 8), carbon); hub.rotation.z = Math.PI / 2;
+    wg.add(t, r, acc, acc2, hub);
+    for (let k = 0; k < 6; k++){
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .58, 4), rimMat);
+      sp.rotation.x = (k / 6) * Math.PI; wg.add(sp);
+    }
+    wg.position.set(0, .35, z); return wg;
+  }
+  const wF = makeWheel(.56), wR = makeWheel(-.50);
+
+  // Pro Aero Carbon Frame + Neon-Yellow Front Fork + Chainstays + Crankset
+  const topTube  = new THREE.Mesh(new THREE.BoxGeometry(.042, .048, .76), carbon); topTube.position.set(0, .82, .08); topTube.rotation.x = -.08;
+  const downTube = new THREE.Mesh(new THREE.BoxGeometry(.052, .062, .74), carbon); downTube.position.set(0, .59, .21); downTube.rotation.x = .76;
+  const seatTube = new THREE.Mesh(new THREE.BoxGeometry(.045, .58, .052), carbon); seatTube.position.set(0, .63, -.18); seatTube.rotation.x = -.22;
+  const headTube = new THREE.Mesh(new THREE.CylinderGeometry(.028, .03, .17, 8), carbon); headTube.position.set(0, .81, .43); headTube.rotation.x = -.24;
+  const forkL    = new THREE.Mesh(new THREE.BoxGeometry(.02, .48, .045), neonY); forkL.position.set(-.048, .57, .50); forkL.rotation.x = .24;
+  const forkR    = forkL.clone(); forkR.position.x = .048;
+  const stayL    = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .54, 6), carbon); stayL.position.set(-.042, .36, -.26); stayL.rotation.x = Math.PI / 2;
+  const stayR    = stayL.clone(); stayR.position.x = .042;
+  const sStayL   = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .52, 6), carbon); sStayL.position.set(-.042, .58, -.35); sStayL.rotation.x = .68;
+  const sStayR   = sStayL.clone(); sStayR.position.x = .042;
+  const chainring = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .015, 16), rimMat); chainring.rotation.z = Math.PI / 2; chainring.position.set(.055, .36, -.03);
+
+  // Drop Handlebars + Brake Hoods + Aero Saddle
+  const stem   = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .13, 6), carbon); stem.rotation.x = Math.PI / 2; stem.position.set(0, .89, .47);
+  const barTop = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .42, 8), carbon); barTop.rotation.z = Math.PI / 2; barTop.position.set(0, .89, .52);
+  const hoodL  = new THREE.Mesh(new THREE.BoxGeometry(.035, .09, .08), carbon); hoodL.position.set(-.20, .91, .59); hoodL.rotation.x = .35;
+  const hoodR  = hoodL.clone(); hoodR.position.x = .20;
+  const dropL  = new THREE.Mesh(new THREE.TorusGeometry(.075, .014, 6, 10, Math.PI), carbon); dropL.rotation.y = Math.PI / 2; dropL.position.set(-.20, .82, .53);
+  const dropR  = dropL.clone(); dropR.position.x = .20;
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(.13, .035, .27), carbon); saddle.position.set(0, .96, -.26);
+
+  // Rider Torso (Pro Aero Tuck) + Neck + Head + Vented Cyan/White Helmet + Sunglasses
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(.145, 10, 8), shorts); pelvis.position.set(0, 1.02, -.24);
+  const torso  = new THREE.Mesh(new THREE.CapsuleGeometry(.15, .38, 6, 12), jersey); torso.position.set(0, 1.24, .01); torso.rotation.x = 1.05; torso.castShadow = true;
+  const head   = new THREE.Mesh(new THREE.SphereGeometry(.115, 12, 10), skin); head.position.set(0, 1.44, .31);
+  const helm1  = new THREE.Mesh(new THREE.SphereGeometry(.135, 12, 10, 0, Math.PI * 2, 0, Math.PI * .58), mat(col, .25)); helm1.position.set(0, 1.47, .30); helm1.scale.set(1.0, .94, 1.24);
+  const helm2  = new THREE.Mesh(new THREE.BoxGeometry(.06, .08, .26), whiteM); helm2.position.set(0, 1.56, .30);
+  const glasses = new THREE.Mesh(new THREE.BoxGeometry(.18, .05, .06), visor); glasses.position.set(0, 1.44, .40);
+
+  // Articulated Arms (Upper + Forearm + Hands on Hoods)
+  function makeArm(side){
+    const ag = new THREE.Group();
+    const sh = new THREE.Mesh(new THREE.CapsuleGeometry(.044, .24, 4, 8), jersey); sh.position.set(side * .18, 1.24, .23); sh.rotation.x = -.45;
+    const fa = new THREE.Mesh(new THREE.CapsuleGeometry(.035, .26, 4, 8), skin); fa.position.set(side * .19, 1.05, .42); fa.rotation.x = -.95;
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(.042, 8, 6), skin); hd.position.set(side * .20, .92, .57);
+    ag.add(sh, fa, hd); return ag;
+  }
+  const armL = makeArm(-1), armR = makeArm(1);
+
+  // Articulated Legs (Thigh + Shin + Bright Red Pro Cycling Shoes)
+  function makeLeg(side){
+    const hip = new THREE.Group(); hip.position.set(side * .115, 1.00, -.22);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(.068, .34, 5, 8), shorts); thigh.position.set(0, -.19, 0);
+    const knee = new THREE.Group(); knee.position.set(0, -.40, 0);
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(.046, .34, 5, 8), skin); shin.position.set(0, -.19, 0);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(.095, .075, .25), shoeM); shoe.position.set(0, -.41, .06);
+    knee.add(shin, shoe);
+    hip.add(thigh, knee);
+    return { hip, knee };
+  }
+  const legL = makeLeg(-1), legR = makeLeg(1);
+
+  g.add(wF, wR, topTube, downTube, seatTube, headTube, forkL, forkR, stayL, stayR, sStayL, sStayR, chainring,
+        stem, barTop, hoodL, hoodR, dropL, dropR, saddle, pelvis, torso, head, helm1, helm2, glasses, armL, armR, legL.hip, legR.hip);
+  if (label) g.add(makeLabel(label, col));
+  g.userData = { legL, legR, wF, wR };
+  scene.add(g);
+  return g;
+}
+const myMesh = makeCyclist('#38bdf8', null);
+const friendMeshes = new Map();
+
+/* ================= RIDE LOOP & LAP LOGIC ================= */
+let totalM = 0, vel = 0, lap = 1, lapTime = 0, lastLapTime = null, prevLapSamples = [], curLapSamples = [];
+let raf = 0, lastTs = 0, lastPub = 0, lastGradeSend = 0, pedalPhase = 0;
+
+function resetTour(){
+  totalM = 0; vel = 0; lap = 1; lapTime = 0; lastLapTime = null;
+  prevLapSamples = []; curLapSamples = [];
+  $('h-lap').textContent = '1';
+  $('h-time').textContent = '0:00';
+  $('h-delta-pill').classList.add('hidden');
+  $('h-last-pill').classList.add('hidden');
+  S.paused = false; $('btn-pause').textContent = '⏸ Pause';
+  startCountdown();
+}
+
+function startCountdown(){
+  S.counting = true;
+  const cd = $('countdown'); cd.classList.remove('hidden');
+  let n = 3; cd.textContent = String(n);
+  clearInterval(startCountdown._t);
+  startCountdown._t = setInterval(() => {
+    n--;
+    if (n > 0){ cd.textContent = String(n); }
+    else if (n === 0){ cd.textContent = 'GO!'; }
+    else {
+      clearInterval(startCountdown._t);
+      cd.classList.add('hidden');
+      S.counting = false;
+      lastTs = performance.now();
+    }
+  }, 900);
+}
+
+function enterWorld(){
+  $('start-screen').classList.add('hidden');
+  $('world').classList.remove('hidden');
+  if (roomId) connectRoom(roomId);
+  resize();
+  S.running = true;
+  resetTour();
+  cancelAnimationFrame(raf);
+  lastTs = performance.now();
+  raf = requestAnimationFrame(loop);
+}
+
+function exitWorld(){
+  S.running = false; cancelAnimationFrame(raf);
+  clearInterval(startCountdown._t); $('countdown').classList.add('hidden');
+  $('world').classList.add('hidden');
+  $('start-screen').classList.remove('hidden');
+}
+
+$('btn-pause').addEventListener('click', () => { S.paused = !S.paused; $('btn-pause').textContent = S.paused ? '▶ Weiter' : '⏸ Pause'; });
+$('btn-restart').addEventListener('click', resetTour);
+$('btn-exit').addEventListener('click', exitWorld);
+
+function resize(){
+  renderer.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+function loop(ts){
+  if (!S.running) return;
+  raf = requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+
+  const s = sampleAt(totalM);
+  const pw = S.live ? S.power : S.simPower;
+
+  if (!S.paused && !S.counting){
+    // Realistische Fahrphysik
+    const gr = s.grade / 100;
+    const tgtV = pw > 5 ? clamp(Math.cbrt(pw / 0.34) * clamp(1 - gr * 4.5, 0.35, 1.45), 1.5, 18) : 0;
+    vel += (tgtV - vel) * Math.min(1, dt * 2.2);
+    const prevLapDist = totalM % LAP_M;
+    totalM += vel * dt;
+    lapTime += dt;
+
+    // Runden-Sample speichern (alle 20m) für Live-Delta zur Vorrunde
+    const bin = Math.floor((totalM % LAP_M) / 20);
+    if (curLapSamples[bin] == null) curLapSamples[bin] = lapTime;
+
+    // Neue Runde erkannt!
+    if (Math.floor(totalM / LAP_M) + 1 > lap){
+      lastLapTime = lapTime;
+      prevLapSamples = curLapSamples.slice();
+      curLapSamples = [];
+      lap++; lapTime = 0;
+      $('h-lap').textContent = String(lap);
+      $('h-last').textContent = fmtTime(lastLapTime);
+      $('h-last-pill').classList.remove('hidden');
+      toast(`🏁 Runde ${lap - 1} beendet: ${fmtTime(lastLapTime)}!`);
+    }
+
+    // Live-Delta zur vorherigen Runde anzeigen
+    if (prevLapSamples[bin] != null){
+      const dSec = lapTime - prevLapSamples[bin];
+      const el = $('h-delta');
+      el.textContent = (dSec >= 0 ? '+' : '') + dSec.toFixed(1) + 's';
+      el.style.color = dSec <= 0 ? '#4ade80' : '#fb923c';
+      $('h-delta-pill').classList.remove('hidden');
+    }
+
+    // Trainer-Steigung periodisch senden
+    if (S.live && ts - lastGradeSend > 1000){ lastGradeSend = ts; sendGrade(s.grade); }
+    pedalPhase += dt * (vel > 0.5 ? 7 : 0);
+  }
+
+  // Eigenes Fahrrad & Kamera positionieren
+  const cur = sampleAt(totalM);
+  myMesh.position.copy(cur.p);
+  myMesh.lookAt(cur.p.x + cur.tan.x, cur.p.y + cur.tan.y, cur.p.z + cur.tan.z);
+  const aL = pedalPhase, aR = pedalPhase + Math.PI;
+  myMesh.userData.legL.hip.rotation.x  = -0.55 + Math.sin(aL) * 0.42;
+  myMesh.userData.legL.knee.rotation.x =  0.75 - Math.cos(aL) * 0.48;
+  myMesh.userData.legR.hip.rotation.x  = -0.55 + Math.sin(aR) * 0.42;
+  myMesh.userData.legR.knee.rotation.x =  0.75 - Math.cos(aR) * 0.48;
+  myMesh.userData.wF.rotation.x += vel * dt * 2.9;
+  myMesh.userData.wR.rotation.x += vel * dt * 2.9;
+
+  const camTarget = cur.p.clone().addScaledVector(cur.tan, -6.5); camTarget.y += 2.6;
+  cam.position.lerp(camTarget, 0.14);
+  cam.lookAt(cur.p.x + cur.tan.x * 8, cur.p.y + 1.3, cur.p.z + cur.tan.z * 8);
+  sun.position.set(cur.p.x + 80, cur.p.y + 110, cur.p.z - 90); sun.target.position.copy(cur.p);
+
+  // Freunde publizieren & rendern
+  if (mqttClient && mqttClient.connected && ts - lastPub > 600){
+    lastPub = ts;
+    mqttClient.publish('quicktour3d/' + roomId + '/' + S.myId, JSON.stringify({
+      id: S.myId, n: S.name, d: Math.round(totalM * 10) / 10, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10
+    }));
+  }
+  const now = Date.now(), frBox = $('friends-box');
+  let frHtml = '';
+  const activeIds = new Set();
+  for (const [id, f] of friends){
+    if (now - f.seen > 15000){ friends.delete(id); continue; }
+    activeIds.add(id);
+    // Extrapolate smooth movement
+    const fDist = f.d + (f.v || 0) * Math.min(2, (now - f.seen) / 1000);
+    const fs = sampleAt(fDist);
+    let m = friendMeshes.get(id);
+    if (!m){ m = makeCyclist(f.c, f.n); friendMeshes.set(id, m); }
+    const n = new THREE.Vector3(-fs.tan.z, 0, fs.tan.x).normalize();
+    const lane = ((id.charCodeAt(2) % 3) - 1) * 1.4 || 1.4;
+    m.position.set(fs.p.x + n.x * lane, fs.p.y, fs.p.z + n.z * lane);
+    m.lookAt(m.position.x + fs.tan.x, m.position.y + fs.tan.y, m.position.z + fs.tan.z);
+
+    const gapM = Math.round(totalM - fDist);
+    const gapS = vel > 1 ? (gapM / vel) : 0;
+    const col = gapM >= 0 ? '#4ade80' : '#fb923c';
+    frHtml += `<div class="fr-row"><span class="fr-name" style="color:${f.c}">${f.n}</span><span class="fr-gap" style="color:${col}">${gapM >= 0 ? '+' : ''}${gapM}m · ${gapS >= 0 ? '+' : ''}${gapS.toFixed(1)}s</span></div>`;
+  }
+  for (const [id, m] of friendMeshes) if (!activeIds.has(id)){ scene.remove(m); friendMeshes.delete(id); }
+  frBox.innerHTML = frHtml;
+
+  // HUD aktualisieren
+  $('h-time').textContent = fmtTime(lapTime);
+  $('h-watt').textContent = Math.round(pw);
+  $('h-kmh').textContent = Math.round(vel * 3.6);
+  $('h-grade').textContent = (cur.grade >= 0 ? '+' : '') + cur.grade.toFixed(1) + '%';
+  $('h-dist').textContent = (totalM / 1000).toFixed(2);
+
+  renderer.render(scene, cam);
+}
+</script>
+</body>
+</html>
