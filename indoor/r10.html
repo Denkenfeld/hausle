@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>raumbike</title>
+<title>bikeraum</title>
 <script type="importmap">
 {
   "imports": {
@@ -464,7 +464,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #hud-menu .act-btn:is(:hover,:focus-visible){background:#e8f4ff1c;border-color:#e8f4ff2e}
 #hud-menu .act-btn:focus-visible{outline:2px solid #abdcd9;outline-offset:-2px}
 
-/* raumbike home: warm glass, restrained accents */
+/* bikeraum home: warm glass, restrained accents */
 #start-screen{--card:#fffdf58c;--border:#695e4c30;--text:#282923;--muted:#615e53}
 #qt-bt-reset{background:#ffffff55;color:var(--text);border-color:var(--border);font-weight:650}
 #start-screen :is(.qt-panel,.lb-card){background:var(--card);border:1px solid #ffffffb0;box-shadow:0 6px 24px #5242310b,inset 0 0 0 1px #695e4c12;border-radius:20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -481,7 +481,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen #btn-start:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff35,0 2px 6px #83380f35}
 #start-screen :is(button,input,select):focus-visible{outline-color:#566e58}
 
-/* Clear control hierarchy on the raumbike home screen */
+/* Clear control hierarchy on the bikeraum home screen */
 #start-screen :is(.qt-panel,.lb-card){background:#fbf6edeb;border-color:#cdbfa9}
 #start-screen .qt-panel h2{color:#362e24}
 #start-screen input:not([type=file]),#start-screen #backup-scope{background:#fff;color:#29251f;border:1px solid #9a8b76;box-shadow:inset 0 1px 3px #301a1217}
@@ -624,7 +624,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 
 <!-- START SCREEN -->
 <div id="start-screen">
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="raumbike-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg width="163" height="128" viewBox="3 14 94 74" aria-hidden="true"><g transform="translate(0,-7)" fill="none" stroke="#8A3D20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="68" r="15"></circle><circle cx="74" cy="68" r="15"></circle><path d="M26 68L45 33L56 52L64 42L74 68"></path></g></svg><svg width="542" height="93" viewBox="-34 12 571 98" role="img" aria-label="raumbike" fill="none" stroke-width="17" stroke-linecap="square" stroke-linejoin="round"><g transform="skewX(-12)"><g stroke="#4A1F10"><path transform="translate(0 0)" d="M0 100V66Q0 50 16 50H28"></path><path transform="translate(55 0)" d="M2 50H32Q48 50 48 66V100M48 74H16Q0 74 0 87Q0 100 16 100H48"></path><path transform="translate(130 0)" d="M0 50V84Q0 100 16 100H48V50"></path><path transform="translate(205 0)" d="M0 100V50H60Q76 50 76 66V100M38 50V100"></path></g><g stroke="#B44E1B"><path transform="translate(308 0)" d="M0 22V100H32Q48 100 48 84V66Q48 50 32 50H0"></path><path transform="translate(383 0)" d="M0 50V100"></path><rect x="374.5" y="14" width="17" height="17" rx="3" fill="#B44E1B" stroke="none"></rect><path transform="translate(410 0)" d="M0 22V100M40 50L14 75L42 100M0 75H14"></path><path transform="translate(479 0)" d="M0 75H48V66Q48 50 32 50H16Q0 50 0 66V84Q0 100 16 100H48"></path></g></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="bikeraum-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg width="163" height="128" viewBox="3 14 94 74" aria-hidden="true"><g transform="translate(0,-7)" fill="none" stroke="#8A3D20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="68" r="15"></circle><circle cx="74" cy="68" r="15"></circle><path d="M26 68L45 33L56 52L64 42L74 68"></path></g></svg><svg width="542" height="93" viewBox="-34 12 571 98" role="img" aria-label="bikeraum" fill="none" stroke-width="17" stroke-linecap="square" stroke-linejoin="round"><g transform="skewX(-12)"><g stroke="#B44E1B"><path transform="translate(0 0)" d="M0 22V100H32Q48 100 48 84V66Q48 50 32 50H0"></path><path transform="translate(75 0)" d="M0 50V100"></path><rect x="66.5" y="14" width="17" height="17" rx="3" fill="#B44E1B" stroke="none"></rect><path transform="translate(102 0)" d="M0 22V100M40 50L14 75L42 100M0 75H14"></path><path transform="translate(171 0)" d="M0 75H48V66Q48 50 32 50H16Q0 50 0 66V84Q0 100 16 100H48"></path></g><g stroke="#4A1F10"><path transform="translate(246 0)" d="M0 100V66Q0 50 16 50H28"></path><path transform="translate(301 0)" d="M2 50H32Q48 50 48 66V100M48 74H16Q0 74 0 87Q0 100 16 100H48"></path><path transform="translate(376 0)" d="M0 50V84Q0 100 16 100H48V50"></path><path transform="translate(451 0)" d="M0 100V50H60Q76 50 76 66V100M38 50V100"></path></g></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
   <div id="invite-banner" class="invite-banner hidden"></div>
 <div class="qt-home-grid">
 <div class="qt-launch"><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span></button></div><section class="qt-panel qt-ride"><h2>Fahrt vorbereiten</h2>  <div class="name-row name-row-after-lb">
@@ -801,7 +801,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <div class="ed-top-bar">
         <div class="ed-field">
           <label for="ed-route-name">Route:</label>
-          <input id="ed-route-name" type="text" maxlength="28" value="Standard raumbike" style="width:165px">
+          <input id="ed-route-name" type="text" maxlength="28" value="Standard bikeraum" style="width:165px">
         </div>
         <div class="ed-field">
           <label for="ed-laps">Runden:</label>
@@ -1831,7 +1831,7 @@ function shareInvite(){
     }
   };
   if (navigator.share && location.protocol.startsWith('http')){
-    navigator.share({ title: 'raumbike · ' + routeCfg.name, text: 'Fahr mit mir „' + routeCfg.name + '“ in raumbike!', url }).catch(fallbackCopy);
+    navigator.share({ title: 'bikeraum · ' + routeCfg.name, text: 'Fahr mit mir „' + routeCfg.name + '“ in bikeraum!', url }).catch(fallbackCopy);
   } else {
     fallbackCopy();
   }
@@ -3737,7 +3737,7 @@ function exportLB(){
   const rows = loadLB();
   if (!rows.length){ toast('Noch keine Fahrten zum Exportieren.'); return; }
   const head = 'Datum;Uhrzeit;Route;Runden;Kalorien_kcal;Bestzeit;Gesamtzeit;Avg_Watt';
-  const body = rows.map(r => [r.date, r.time, r.route || 'raumbike', r.laps, r.kcal, r.best, r.total, r.avgW || 0].join(';')).join('\n');
+  const body = rows.map(r => [r.date, r.time, r.route || 'bikeraum', r.laps, r.kcal, r.best, r.total, r.avgW || 0].join(';')).join('\n');
   const blob = new Blob(['\ufeff' + head + '\n' + body], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = 'quicktour-leaderboard.csv';
@@ -3779,7 +3779,7 @@ function openStatsModal(){
     const avgAllW = wCnt ? Math.round(wSum / wCnt) : 0;
     body.innerHTML = `
       <div class="st-sec">Letzte Fahrt</div>
-      <div class="st-sub">${esc(last.route || 'raumbike')} · ${esc(last.date)} um ${esc(last.time)}</div>
+      <div class="st-sub">${esc(last.route || 'bikeraum')} · ${esc(last.date)} um ${esc(last.time)}</div>
       <div class="st-grid">
         <div class="st-box"><div class="v">${lastKm.toFixed(2)} km</div><div class="l">Distanz</div></div>
         <div class="st-box"><div class="v">${last.avgW || 0} W</div><div class="l">Ø Watt</div></div>
@@ -4341,7 +4341,7 @@ async function voiceMessage(topic,raw){
         const q=c.early.get(m.from); if(q && q.length<64)q.push(m);
       }
     }
-  } catch(e){ console.warn('raumbike Audio:',e); }
+  } catch(e){ console.warn('bikeraum Audio:',e); }
 }
 $('voice-accept').onclick=async()=>{
   const c=vc; if(!c || c.state!=='ring')return;
