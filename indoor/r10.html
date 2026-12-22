@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>bikeraum</title>
+<title>roomrider</title>
 <script type="importmap">
 {
   "imports": {
@@ -614,17 +614,16 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 </style>
 <style>
 #start-screen #qt-home{min-width:0;max-width:100%}
-.qt-logo-lockup{display:flex;align-items:center;gap:clamp(5px,1.3vw,10px);position:relative;box-sizing:border-box;width:clamp(150px,43vw,274px);max-width:100%;padding:5px clamp(8px,2vw,17px);border-radius:12px;border:1px solid rgba(255,255,255,.85);background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.25));box-shadow:0 6px 16px rgba(107,46,23,.18),inset 0 1px 0 #fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.qt-logo-lockup{display:flex;align-items:center;box-sizing:border-box;width:clamp(150px,43vw,274px);max-width:100%;padding:5px 0}
 .qt-logo-lockup svg{display:block;height:auto;min-width:0}
-.qt-logo-lockup svg:first-child{width:24%}
-.qt-logo-lockup svg:last-child{flex:1;width:0}
+.qt-logo-lockup svg{width:100%}
 </style>
 </head>
 <body>
 
 <!-- START SCREEN -->
 <div id="start-screen">
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="bikeraum-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg width="163" height="128" viewBox="3 14 94 74" aria-hidden="true"><g transform="translate(0,-7)" fill="none" stroke="#8A3D20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="68" r="15"></circle><circle cx="74" cy="68" r="15"></circle><path d="M26 68L45 33L56 52L64 42L74 68"></path></g></svg><svg width="542" height="93" viewBox="-34 12 571 98" role="img" aria-label="bikeraum" fill="none" stroke-width="17" stroke-linecap="square" stroke-linejoin="round"><g transform="skewX(-12)"><g stroke="#B44E1B"><path transform="translate(0 0)" d="M0 22V100H32Q48 100 48 84V66Q48 50 32 50H0"></path><path transform="translate(75 0)" d="M0 50V100"></path><rect x="66.5" y="14" width="17" height="17" rx="3" fill="#B44E1B" stroke="none"></rect><path transform="translate(102 0)" d="M0 22V100M40 50L14 75L42 100M0 75H14"></path><path transform="translate(171 0)" d="M0 75H48V66Q48 50 32 50H16Q0 50 0 66V84Q0 100 16 100H48"></path></g><g stroke="#4A1F10"><path transform="translate(246 0)" d="M0 100V66Q0 50 16 50H28"></path><path transform="translate(301 0)" d="M2 50H32Q48 50 48 66V100M48 74H16Q0 74 0 87Q0 100 16 100H48"></path><path transform="translate(376 0)" d="M0 50V84Q0 100 16 100H48V50"></path><path transform="translate(451 0)" d="M0 100V50H60Q76 50 76 66V100M38 50V100"></path></g></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="24 20 2504 414" width="2504" height="414" aria-hidden="true"><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
   <div id="invite-banner" class="invite-banner hidden"></div>
 <div class="qt-home-grid">
 <div class="qt-launch"><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span></button></div><section class="qt-panel qt-ride"><h2>Fahrt vorbereiten</h2>  <div class="name-row name-row-after-lb">
