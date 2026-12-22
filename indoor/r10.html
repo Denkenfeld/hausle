@@ -286,7 +286,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 .hud-top{flex-wrap:wrap;row-gap:6px;align-items:flex-start}
 .hud-top .pill-group{flex:1 1 155px;min-width:0;flex-wrap:wrap;overflow:visible}
 .hud-top .hud-actions{margin-left:auto;justify-content:flex-end}
-.hud-top .hud-actions>.act-btn{white-space:nowrap;min-height:36px}
+.hud-top .hud-actions>.act-btn{box-sizing:border-box;white-space:nowrap;min-width:36px;min-height:36px}
 #room-chat{background:rgba(15,27,43,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 @media(max-width:420px){
  .hud-top{column-gap:5px}
@@ -593,6 +593,20 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 @keyframes rb-wave{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
 @keyframes rb-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.rb-wave i,#room-chat-activity[data-phase="processing"] .rb-spin{animation:none}.rb-wave i:nth-child(even){transform:scaleY(.5)}}
+
+.hud-top .hud-lap-clock{display:inline-flex;align-items:center;gap:7px;min-height:36px;box-sizing:border-box;padding:3px 9px 3px 4px;border:1px solid rgba(190,225,255,.25);border-radius:999px;background:rgba(48,76,108,.65);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud-lap-clock #h-lap{border-radius:999px;background:rgba(8,18,33,.52);padding:3px 7px;line-height:1}
+.hud-bot{gap:4px}
+.hud-bot .hud-row{gap:4px}
+.hud-bot .hud-row .stat{padding:3px 3px;border-radius:10px;box-sizing:border-box;min-width:0}
+.hud-bot .hud-row .stat .v{font-size:clamp(12px,4vw,16px)}
+.hud-bot .hud-row .stat .l{font-size:clamp(7px,2.1vw,9px);letter-spacing:0;margin-top:1px;line-height:1.1}
+.hud-power-row #watt-box{flex:2;min-height:39px}
+.hud-power-row #watt-box .v{font-size:20px}
+.hud-power-row .gear-btns{flex:3;min-width:0;gap:4px;align-items:center;box-sizing:border-box;padding:2px 3px;border:1px solid rgba(190,225,255,.2);border-radius:10px;background:rgba(14,22,36,.78)}
+.hud-power-row .gear-btns button{box-sizing:border-box;width:36px;min-width:36px;height:33px;padding:0;line-height:1;border-radius:8px;font-size:21px}
+.hud-power-row .gear-btns .stat{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud-metrics-row .stat{flex:1 1 0;min-height:35px}
 </style>
 </head>
 <body>
@@ -659,8 +673,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
   <canvas id="c3"></canvas>
   <div class="hud-top">
     <div class="pill-group">
-      <div class="pill"><span id="h-lap" aria-label="Runde">1</span></div>
-      <div class="pill"><span id="h-time" aria-label="Zeit">0:00</span></div>
+      <div class="hud-lap-clock" role="group" aria-label="Runde und Zeit"><span id="h-lap" aria-label="Runde">1</span><span id="h-time" aria-label="Zeit">0:00</span></div>
     </div>
     <div class="hud-actions">
   <button id="voice-quick" hidden class="act-btn" type="button" title="Mitfahrer anrufen" aria-label="Mitfahrer anrufen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>
@@ -739,19 +752,19 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
     <button class="act-btn" id="voice-end" type="button" aria-label="Auflegen" title="Auflegen"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v-2a2 2 0 0 1 .8-1.6 14 14 0 0 1 16.4 0A2 2 0 0 1 21 13v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1.5a11 11 0 0 0-8 0V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/></svg></button>
     <div id="voice-audio"></div>
   </div>
-    <div class="hud-row">
+    <div class="hud-row hud-power-row">
       <div class="stat" id="watt-box"><div class="v" id="h-watt">0</div><div class="l" id="h-zone">Watt</div></div>
-      <div class="stat"><div class="v" id="h-kmh">0</div><div class="l">km/h</div></div>
-      <div class="stat"><div class="v" id="h-grade">0.0%</div><div class="l">Steigung</div></div>
-    </div>
-    <div class="hud-row">
-      <div class="stat stat-mini"><div class="v" id="h-dist">0.00</div><div class="l">km</div></div>
-      <div class="stat stat-mini"><div class="v" id="h-kcal">0</div><div class="l">kcal</div></div>
       <div class="gear-btns">
         <button id="g-dn" type="button">−</button>
         <div class="stat"><div class="v" id="h-gear">8</div><div class="l" id="h-gear-lbl">Gang</div></div>
         <button id="g-up" type="button">+</button>
       </div>
+    </div>
+    <div class="hud-row hud-metrics-row">
+      <div class="stat stat-mini"><div class="v" id="h-dist">0.00</div><div class="l">km</div></div>
+      <div class="stat stat-mini"><div class="v" id="h-kcal">0</div><div class="l">kcal</div></div>
+      <div class="stat"><div class="v" id="h-kmh">0</div><div class="l">km/h</div></div>
+      <div class="stat"><div class="v" id="h-grade">0.0%</div><div class="l">Steigung</div></div>
       <div class="stat stat-mini"><div class="v" id="h-rpm">0</div><div class="l">U/min</div></div>
     </div>
   </div>
@@ -1892,6 +1905,15 @@ function sampleAt(distM){
   _sp.lerpVectors(trackPts[i0], trackPts[i1], t);
   _st.lerpVectors(trackTan[i0], trackTan[i1], t).normalize();
   return { p: _sp.clone(), tan: _st.clone(), grade: ((trackPts[i1].y - trackPts[i0].y) / DS) * 100 };
+}
+function visualTrackGrade(distM){
+  const f = (((distM % LAP_M) + LAP_M) % LAP_M) / DS;
+  const i = Math.floor(f) % N, t = f - Math.floor(f);
+  const left = trackPts[(i - 1 + N) % N].y;
+  const here = trackPts[i].y;
+  const next = trackPts[(i + 1) % N].y;
+  const right = trackPts[(i + 2) % N].y;
+  return ((next - left) * (1 - t) + (right - here) * t) * 50 / DS;
 }
 function currentGrade(){ return activeGrade; }
 
@@ -4671,8 +4693,9 @@ function loop(ts){
 
   const pw = S.live ? S.power : (effTargetWatt != null ? effTargetWatt : S.simPower);
 
+  const virtualGrade = activeTargetWatt != null ? visualTrackGrade(totalM) : activeGrade;
   if (!S.paused && !S.counting){
-    const gr = activeGrade / 100;
+    const gr = virtualGrade / 100;
     // Kräftebilanz: Antrieb - Hangabtrieb - Rollwiderstand - Luftwiderstand (83 kg inkl. Rad)
     // In %-Modus direktere Beschleunigung, damit Sprints & Gangwechsel sofort bei km/h spürbar sind
     const effMass = seg.targetType === 'grade' ? 52 : 83;
@@ -4975,7 +4998,8 @@ function loop(ts){
   const zone = ZONES.find(z => wattShow / ftp < z[0]) || ZONES[0];
   $('h-zone').textContent = zone[1];
   $('h-kmh').textContent = Math.round(vel * 3.6);
-  $('h-grade').textContent = (activeGrade >= 0 ? '+' : '') + activeGrade.toFixed(1) + '%';
+  const shownGrade = Math.abs(virtualGrade) < .05 ? 0 : virtualGrade;
+  $('h-grade').textContent = (shownGrade >= 0 ? '+' : '') + shownGrade.toFixed(1) + '%';
   $('h-dist').textContent = (totalM / 1000).toFixed(2);
   if (!S.paused && !S.counting){
     S.totalTime += dt;
