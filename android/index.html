@@ -5286,7 +5286,7 @@ function loop(ts){
 
   const pw = S.live ? S.power : (effTargetWatt != null ? effTargetWatt : S.simPower);
 
-  const virtualGrade = activeTargetWatt != null ? visualTrackGrade(totalM) : activeGrade;
+  const virtualGrade = activeTargetWatt != null ? clamp(visualTrackGrade(totalM) * 0.18, -2, 3.5) : activeGrade;
   if (!S.paused && !S.counting){
     const gr = virtualGrade / 100;
     // Kräftebilanz: Antrieb - Hangabtrieb - Rollwiderstand - Luftwiderstand (83 kg inkl. Rad)
