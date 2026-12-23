@@ -1068,10 +1068,7 @@ function updateAudio(ts, v, pw){
   const norm = clamp(v / 14, 0, 1);
   SND.windGain.gain.setTargetAtTime(v > 0.3 ? (0.015 + norm * 0.11) : 0, SND.ctx.currentTime, 0.15);
   SND.windFilter.frequency.setTargetAtTime(160 + norm * 620, SND.ctx.currentTime, 0.15);
-  // Subtle freehub clicking when coasting
-  if (pw <= 5 && v > 1.8 && ts - SND.lastTick > Math.max(45, 130 - v * 6)){
-    SND.lastTick = ts; playClick(1550, 0.016, 0.035);
-  }
+  // Freehub clicking disabled
 
 }
 
@@ -5295,7 +5292,7 @@ function loop(ts){
     // Kräftebilanz: Antrieb - Hangabtrieb - Rollwiderstand - Luftwiderstand (83 kg inkl. Rad)
     // In %-Modus direktere Beschleunigung, damit Sprints & Gangwechsel sofort bei km/h spürbar sind
     const effMass = seg.targetType === 'grade' ? 52 : 83;
-    const drive = pw > 5 ? pw / Math.max(vel, 2.2) : 0;
+    const drive = pw > 5 ? pw / Math.max(vel, 0.6) : 0;
     const drag = 83 * 9.81 * (gr + 0.004) + 0.5 * 1.2 * 0.32 * vel * vel;
     vel = clamp(vel + (drive - drag) / effMass * dt, 0, 24);
     if (qtBoost){
