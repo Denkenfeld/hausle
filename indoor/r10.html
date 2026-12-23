@@ -3460,7 +3460,7 @@ function qtSwitchRideRoom(id, snapshot){
     updateStartBadge();
   }
   qtDirectory.close();
-  toast(snapshot ? 'Am aktuellen Trainingsabschnitt des Erstellers eingestiegen.' : 'Raumwechsel: Deine eigene Fahrt läuft weiter.');
+  toast(snapshot ? 'Am aktuellen Trainingsabschnitt eingestiegen.' : 'Raumwechsel: Deine eigene Fahrt läuft weiter.');
 }
 function qtDirectoryRows(){
   const rooms = new Map();
@@ -3471,7 +3471,7 @@ function qtDirectoryRows(){
     if (!room) rooms.set(entry.room, room = {count:0, host:null, snapshot:null});
     room.count++;
     const snapshot = qtHostSnapshot(entry);
-    if (snapshot && (!room.host || entry.seen > room.host.seen)) { room.host = entry; room.snapshot = snapshot; }
+    if (snapshot && (!room.host || (entry.host && !room.host.host) || (entry.host === room.host.host && entry.topic < room.host.topic))) { room.host = entry; room.snapshot = snapshot; }
   }
   return rooms;
 }
@@ -3499,12 +3499,12 @@ function qtRenderDirectory(){
   for (const [id,r] of rooms){
     const card = document.createElement('article'), title = document.createElement('strong'), detail = document.createElement('p');
     title.textContent = id + (id === roomId ? ' · Dein Raum' : '') + ` · ${r.count} ${r.count === 1 ? 'anderer Fahrer' : 'andere Fahrer'}`;
-    detail.textContent = r.snapshot ? `${r.snapshot.cfg.name} · erstellt von ${r.host.n}` : 'Ersteller gerade nicht zum Synchronisieren verfügbar.';
+    detail.textContent = r.snapshot ? `${r.snapshot.cfg.name} · Training von ${r.host.n}` : 'Gerade kein Training zum Übernehmen verfügbar.';
     card.classList.add('qt-room-found');
     const online = document.createElement('span');
     online.className = 'qt-room-online-dot'; online.setAttribute('role','img'); online.setAttribute('aria-label','Raum online');
     card.append(title,detail,online);
-    for (const [symbol,label,take] of [['➜','Mitfahren · eigenes Training',false],['➜','Mitfahren · Training des Erstellers übernehmen',true]]){
+    for (const [symbol,label,take] of [['➜','Mitfahren · eigenes Training',false],['➜','Mitfahren · Training übernehmen',true]]){
       const button = document.createElement('button'), icon = document.createElement('span');
       button.type = 'button'; icon.textContent = symbol; icon.setAttribute('aria-hidden','true'); button.append(icon,label);
       button.disabled = take ? !r.snapshot : id === roomId;
@@ -3543,7 +3543,7 @@ function qtStartDirectory(){
         const d = JSON.parse(body.toString());
         if (d?.hidden === true){ qtPresence.delete(topic); qtRenderDirectory(); return; }
         if (typeof d?.n !== 'string') return;
-        qtPresence.set(topic, {room:match[1], n:d.n.slice(0,32), cfg:typeof d.cfg === 'string' ? d.cfg : null, ready:d.ready === true, d:d.d, lap:d.lap, t:d.t, si:d.si, sp:d.sp, seen:Date.now()});
+        qtPresence.set(topic, {room:match[1], n:d.n.slice(0,32), cfg:typeof d.cfg === 'string' ? d.cfg : null, ready:d.ready === true, host:d.host === true, topic, d:d.d, lap:d.lap, t:d.t, si:d.si, sp:d.sp, seen:Date.now()});
       } catch {}
     });
   } catch { qtDirectoryState = 'Online-Suche derzeit nicht erreichbar.'; qtRenderDirectory(); }
@@ -4915,7 +4915,7 @@ function loop(ts){
       qtLastPresence = ts;
       const host = qtHostRoom === roomId && !!qtHostRoute;
       mqttClient.publish('quicktour3d-online-v1/' + roomId + '/' + S.myId, JSON.stringify({
-        n: S.name, cfg: host ? qtHostRoute : null, ready: host && !S.counting,
+        n: S.name, cfg: host ? qtHostRoute : encodeCfg(routeCfg), host, ready: !S.counting,
         d: totalM, lap, t: lapTime, si: segIdx, sp: segProg
       }));
     }
