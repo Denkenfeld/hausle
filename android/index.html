@@ -1318,7 +1318,7 @@ async function connectBike(other = false){
   }
 }
 
-const DEFAULT_MAP = { c12: 'up', c6: 'up', c4: 'up', c7: 'down', c5: 'down' };
+const DEFAULT_MAP = { c12: 'up', c6: 'up', c7: 'down', c5: 'down' };
 function decodeClick(v){
   if (v.byteLength < 3 || v.getUint8(0) !== 0x23) return null;
   let i = 1, mask = null;
