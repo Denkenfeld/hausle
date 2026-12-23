@@ -800,7 +800,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <div class="ed-top-bar">
         <div class="ed-field">
           <label for="ed-route-name">Route:</label>
-          <input id="ed-route-name" type="text" maxlength="28" value="Standard bikeraum" style="width:165px">
+          <input id="ed-route-name" type="text" maxlength="28" value="Standard roomrider" style="width:165px">
         </div>
         <div class="ed-field">
           <label for="ed-laps">Runden:</label>
@@ -1835,7 +1835,7 @@ function shareInvite(){
     }
   };
   if (navigator.share && location.protocol.startsWith('http')){
-    navigator.share({ title: 'bikeraum · ' + routeCfg.name, text: 'Fahr mit mir „' + routeCfg.name + '“ in bikeraum!', url }).catch(fallbackCopy);
+    navigator.share({ title: 'roomrider · ' + routeCfg.name, text: 'Fahr mit mir „' + routeCfg.name + '“ in roomrider!', url }).catch(fallbackCopy);
   } else {
     fallbackCopy();
   }
@@ -3741,7 +3741,7 @@ function exportLB(){
   const rows = loadLB();
   if (!rows.length){ toast('Noch keine Fahrten zum Exportieren.'); return; }
   const head = 'Datum;Uhrzeit;Route;Runden;Kalorien_kcal;Bestzeit;Gesamtzeit;Avg_Watt';
-  const body = rows.map(r => [r.date, r.time, r.route || 'bikeraum', r.laps, r.kcal, r.best, r.total, r.avgW || 0].join(';')).join('\n');
+  const body = rows.map(r => [r.date, r.time, r.route || 'roomrider', r.laps, r.kcal, r.best, r.total, r.avgW || 0].join(';')).join('\n');
   const blob = new Blob(['\ufeff' + head + '\n' + body], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = 'quicktour-leaderboard.csv';
@@ -3783,7 +3783,7 @@ function openStatsModal(){
     const avgAllW = wCnt ? Math.round(wSum / wCnt) : 0;
     body.innerHTML = `
       <div class="st-sec">Letzte Fahrt</div>
-      <div class="st-sub">${esc(last.route || 'bikeraum')} · ${esc(last.date)} um ${esc(last.time)}</div>
+      <div class="st-sub">${esc(last.route || 'roomrider')} · ${esc(last.date)} um ${esc(last.time)}</div>
       <div class="st-grid">
         <div class="st-box"><div class="v">${lastKm.toFixed(2)} km</div><div class="l">Distanz</div></div>
         <div class="st-box"><div class="v">${last.avgW || 0} W</div><div class="l">Ø Watt</div></div>
