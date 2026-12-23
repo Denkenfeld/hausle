@@ -120,6 +120,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .hud-menu .act-btn{width:100%;text-align:left;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px}
 .hud-zoom-row{display:flex;align-items:center;gap:5px;width:100%}
 .hud-zoom-row .act-btn{flex:1;justify-content:center;padding:8px 6px}
+#magnet-lbl{display:flex;align-items:center;justify-content:center;gap:4px;min-width:64px;font-size:12px;color:#abdcd9;font-variant-numeric:tabular-nums}
+#magnet-lbl svg{width:15px;height:15px;flex:none}
 #zoom-lbl{font-size:11.5px;font-weight:800;color:#7dd3fc;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
 .act-btn{background:rgba(11,15,23,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:11px;padding:8px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .act-btn:active{transform:scale(.95)}
@@ -274,11 +276,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .iv-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .iv-title{font-size:13px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iv-rem{font-size:20px;font-weight:900;color:#38bdf8;font-variant-numeric:tabular-nums;white-space:nowrap}
-.iv-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#cbd5e1;margin-top:2px}
-.iv-target{font-weight:800;color:#4ade80}
-.iv-next{color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
-.iv-bar{height:5px;border-radius:99px;background:rgba(148,163,184,.22);margin-top:6px;overflow:hidden}
-.iv-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#4ade80);border-radius:99px;transition:width .15s linear}
+.iv-title{flex:0 1 auto;min-width:0}
+#iv-val{flex:none;font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.iv-next{flex:1;min-width:0;font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#iv-profile{display:block;width:100%;height:28px;margin-top:4px;overflow:visible}
+#iv-profile .iv-now{filter:drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 6px var(--c));animation:iv-glow 1.8s ease-in-out infinite}
+@keyframes iv-glow{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){#iv-profile .iv-now{animation:none}}
 
 
 .ed-menu-row{display:flex;gap:8px;max-width:360px;width:100%;margin-top:12px}
@@ -661,7 +665,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 @media(prefers-reduced-motion:reduce){.rb-wave i,#room-chat-activity[data-phase="processing"] .rb-spin{animation:none}.rb-wave i:nth-child(even){transform:scaleY(.5)}}
 
 .hud-top .hud-lap-clock{display:inline-flex;align-items:center;gap:7px;min-height:36px;box-sizing:border-box;padding:3px 9px 3px 4px;border:1px solid rgba(190,225,255,.25);border-radius:999px;background:rgba(48,76,108,.65);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hud-lap-clock #h-lap{border-radius:999px;background:rgba(8,18,33,.52);padding:3px 7px;line-height:1}
+.hud-lap-clock #h-lap{border-radius:999px;background:rgba(8,18,33,.52);padding:7px 12px;line-height:1;min-width:44px;box-sizing:border-box;text-align:center}
 .hud-bot{gap:4px}
 .hud-bot .hud-row{gap:4px}
 .hud-bot .hud-row .stat{padding:3px 3px;border-radius:10px;box-sizing:border-box;min-width:0}
@@ -680,7 +684,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 </style>
 <style>
 #start-screen #qt-home{min-width:0;max-width:100%}
-.qt-logo-lockup{display:flex;align-items:center;box-sizing:border-box;width:clamp(150px,43vw,274px);max-width:100%;padding:5px 0}
+.qt-logo-lockup{display:flex;align-items:center;box-sizing:border-box;width:clamp(168px,48vw,307px);max-width:100%;padding:5px 0}
 .qt-logo-lockup svg{display:block;height:auto;min-width:0}
 .qt-logo-lockup svg{width:100%}
 #start-screen button:is(.ed-open-btn,.ed-share-menu){background:#f5e8dc;color:var(--text);border:1px solid #deccbd;border-radius:12px;box-shadow:none}
@@ -695,7 +699,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 
 <!-- START SCREEN -->
 <div id="start-screen">
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="24 20 2504 414" width="2504" height="414" aria-hidden="true"><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
   <div id="invite-banner" class="invite-banner hidden"></div>
 <div class="qt-home-grid">
 <div class="qt-launch"><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-duration"></span></button></div><section class="qt-panel qt-ride"><h2>Fahrt vorbereiten</h2>  <div class="name-row name-row-after-lb">
@@ -747,6 +751,23 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <input id="backup-file" type="file" accept=".json,application/json" hidden>
     </div>
   </div>
+  <div class="lb-card" id="apk-card" style="grid-area:auto;grid-column:1/-1">
+    <div class="lb-head"><h3>Download für Android</h3></div>
+    <a class="lb-exp" id="apk-link" href="roomrider.apk" download style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none">⬇ roomrider.apk</a>
+    <div class="lb-empty" id="apk-date" style="padding:8px 0 0;text-align:left"></div>
+  </div>
+<script>
+(() => {
+  const card = document.getElementById('apk-card');
+  if (window.AndroidBle){ card.remove(); return; } // in der App selbst ausblenden
+  const info = document.getElementById('apk-date');
+  fetch(document.getElementById('apk-link').href, {method:'HEAD', cache:'no-store'}).then(r => {
+    if (!r.ok) throw 0;
+    const d = new Date(r.headers.get('last-modified') || NaN);
+    if (!isNaN(d)) info.textContent = 'Stand: ' + d.toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) + ' Uhr';
+  }).catch(() => { info.textContent = 'APK zurzeit nicht verfügbar'; });
+})();
+</script>
 </div>
 </div>
 
@@ -769,7 +790,11 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
           <span id="zoom-lbl">100%</span>
           <button class="act-btn" id="btn-zoom-in" type="button" title="Näher ran bis Ich-Perspektive"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg><span class="hud-menu-label">Zoom</span></button>
         </div>
-        <button class="act-btn" id="btn-sticky" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><span class="hud-menu-label"></span></button>
+        <div class="hud-zoom-row" role="group" aria-label="Magnetisch fahren">
+          <button class="act-btn" id="btn-magnet-down" type="button" aria-label="Magnet schwächer">−</button>
+          <span id="magnet-lbl" title="Magnetisch fahren"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><b></b></span>
+          <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker">+</button>
+        </div>
         <button class="act-btn" id="btn-tempo" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 14l4-4"/></svg><span class="hud-menu-label"></span></button>
         <button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button>
         <button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button>
@@ -801,14 +826,12 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
   <div id="avatar-rail"></div>
   <div id="interval-hud">
     <div class="iv-row">
-      <div class="iv-title" id="iv-title">Abschnitt 1/2 · Flach</div>
+      <div class="iv-title" id="iv-title">Flach</div>
+      <span id="iv-val"></span>
+      <span class="iv-next" id="iv-next">→ Berg +3%</span>
       <div class="iv-rem" id="iv-rem">1000 m</div>
     </div>
-    <div class="iv-sub">
-      <span class="iv-target" id="iv-target">0.0% · Linear</span>
-      <span class="iv-next" id="iv-next">Danach: Berg (+3.0%)</span>
-    </div>
-    <div class="iv-bar"><div class="iv-bar-fill" id="iv-bar-fill"></div></div>
+    <svg id="iv-profile" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
   <div id="ride-notices">
     <div class="ride-lap-data">
@@ -1868,7 +1891,7 @@ $('qt-home').addEventListener('click', () => {
 });
 let mqttClient = null, qtHostRoom = '', qtHostRoute = '', qtLastPresence = 0, qtLiveRoom = false;
 const rideOptions = {};
-for (const [key, title] of [['sticky', 'Magnetisch fahren'], ['tempo', 'Tempo Teilen']]){
+for (const [key, title] of [['tempo', 'Tempo Teilen']]){
   const button = $('btn-' + key);
   try { rideOptions[key] = localStorage.getItem('qt_opt_' + key) !== 'off'; }
   catch { rideOptions[key] = true; }
@@ -1882,6 +1905,27 @@ for (const [key, title] of [['sticky', 'Magnetisch fahren'], ['tempo', 'Tempo Te
     try { localStorage.setItem('qt_opt_' + key, rideOptions[key] ? 'on' : 'off'); } catch {}
   });
 }
+// Magnetisch fahren: 0 = aus, 50 = Standard, 100 = immer zusammen
+const MAGNET_WATT = {25: 2.5, 50: 5, 75: 10}; // erlaubter Watt-Unterschied je Stufe
+function setMagnet(level){
+  rideOptions.magnet = Math.min(100, Math.max(0, level));
+  rideOptions.sticky = rideOptions.magnet > 0;
+  $('magnet-lbl').querySelector('b').textContent = rideOptions.magnet + '%';
+  $('btn-magnet-down').disabled = rideOptions.magnet === 0;
+  $('btn-magnet-up').disabled = rideOptions.magnet === 100;
+  try { localStorage.setItem('qt_magnet', String(rideOptions.magnet)); } catch {}
+}
+{
+  let saved = 50;
+  try {
+    const v = localStorage.getItem('qt_magnet');
+    if (['0', '25', '50', '75', '100'].includes(v)) saved = Number(v);
+    else if (localStorage.getItem('qt_opt_sticky') === 'off') saved = 0;
+  } catch {}
+  setMagnet(saved);
+}
+$('btn-magnet-down').addEventListener('click', e => { e.stopPropagation(); setMagnet(rideOptions.magnet - 25); });
+$('btn-magnet-up').addEventListener('click', e => { e.stopPropagation(); setMagnet(rideOptions.magnet + 25); });
 const friends = new Map(); // id -> { id, n, d, lap, t, v, c, seen }
 const COLORS = ['#38bdf8','#facc15','#f472b6','#fb923c','#a78bfa','#2dd4bf','#f87171'];
 const colorOf = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
@@ -3048,7 +3092,8 @@ function updateDynamicGate(gate, distM, label, colHex, subLabel = ''){
   }
 }
 const segGate = makeDynamicGate();
-let segGateDist = 500;
+let segGateDist = 500, segGateVel = 0;
+segGate.visible = false;
 
 // Alle 500m abwechselnd links/rechts: Motivations- & Cycling-Joke-Schilder
 const ROAD_QUOTES = [
@@ -3742,29 +3787,62 @@ function evalSegmentTarget(seg, frac){
   return seg.profile === 'ramp' ? (seg.startVal + (seg.endVal - seg.startVal) * f) : seg.startVal;
 }
 
+let ivKey = '', ivBounds = [];
+function drawRideProfile(){
+  // ganze Runde: blass = offen, kräftig = gefahren, leuchtend = aktueller Abschnitt
+  const segs = routeCfg.segments, W = 300, H = 28, cur = segIdx % segs.length;
+  const key = cur + JSON.stringify(segs);
+  if (key === ivKey) return;
+  ivKey = key;
+  const weights = segs.map(s => s.mode === 'time' ? s.amount : Math.max(15, s.amount / 8.5));
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
+  let x = 0, base = '', done = '', now = '';
+  ivBounds = [];
+  segs.forEach((s, i) => {
+    const w = weights[i] / total * W, isW = s.targetType === 'watt', ramp = s.profile === 'ramp';
+    const norm = v => Math.min(0.95, Math.max(0.12, isW ? (v - 50) / 380 : (v + 5) / 18));
+    const y = v => (H - norm(v) * (H - 3) - 1).toFixed(1);
+    const col = isW ? '#ffb066' : (s.startVal > 0.5 || (ramp && s.endVal > 0.5) ? '#7dc4ff' : '#6ee7a8');
+    const x1 = x.toFixed(1), x2 = (x + Math.max(0.5, w - (segs.length > 40 ? 0 : 1.5))).toFixed(1);
+    const top = `${x1},${y(s.startVal)} ${x2},${y(ramp ? s.endVal : s.startVal)}`;
+    const area = o => `<polygon points="${x1},${H} ${top} ${x2},${H}" fill="${col}" fill-opacity="${o}"/>`;
+    const line = (o, sw) => `<polyline points="${top}" fill="none" stroke="${col}" stroke-opacity="${o}" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`;
+    base += area(i === cur ? .32 : .14) + line(i < cur ? .9 : .4, 2);
+    if (i <= cur) done += area(.6);
+    if (i === cur) now = `<g class="iv-now" style="--c:${col}">${line(1, 3)}</g>`;
+    ivBounds.push([x, w]);
+    x += w;
+  });
+  $('iv-profile').innerHTML = `${base}<clipPath id="iv-clip"><rect id="iv-clip-rect" x="0" y="0" width="0" height="${H}"/></clipPath><g clip-path="url(#iv-clip)">${done}</g>${now}<line id="iv-pos" y1="-2" y2="${H}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+
+// Klammerzusätze wie "(Tempo/Sweetspot)" sparen im Fahr-Display Platz
+const ivName = n => String(n || '').replace(/\s*\([^)]*\)?/g, '').trim() || n;
+
 function updateIntervalHUD(seg, frac, curVal){
   const segs = routeCfg.segments;
-  const lapLbl = routeCfg.laps > 0 ? `Runde ${lap}/${routeCfg.laps}` : `Runde ${lap}`;
-  $('iv-title').textContent = `${seg.name} · ${segIdx + 1}/${segs.length} (${lapLbl})`;
+  $('iv-title').textContent = ivName(seg.name);
+  // Zielwert des Abschnitts, bei Rampen von–bis (Watt inklusive deiner ERG-Korrektur)
+  const isW = seg.targetType === 'watt';
+  const fmt = v => isW ? String(Math.max(50, Math.round(v + ergOffset))) : `${v > 0 ? '+' : ''}${v}`;
+  const ramp = seg.profile === 'ramp' && seg.startVal !== seg.endVal;
+  $('iv-val').textContent = (ramp ? `${fmt(seg.startVal)}–${fmt(seg.endVal)}` : fmt(seg.startVal)) + (isW ? ' W' : ' %');
+  $('iv-val').style.color = isW ? '#ffb066' : '#6ee7a8';
   const rem = Math.max(0, seg.amount - segProg);
   $('iv-rem').textContent = seg.mode === 'time' ? fmtTime(Math.ceil(rem)) : `${Math.round(rem)} m`;
-  const profTxt = seg.profile === 'ramp' ? '↗ Rampe' : '— Linear';
-  if (seg.targetType === 'watt'){
-    $('iv-target').textContent = `Ziel: ${Math.round(curVal)} W · ${profTxt}`;
-    $('iv-target').style.color = '#fb923c';
-  } else {
-    $('iv-target').textContent = `Steigung: ${curVal >= 0 ? '+' : ''}${curVal.toFixed(1)}% · ${profTxt}`;
-    $('iv-target').style.color = '#4ade80';
-  }
   const nextSeg = segs[(segIdx + 1) % segs.length];
   const isLastOfAll = routeCfg.laps > 0 && lap >= routeCfg.laps && segIdx === segs.length - 1;
   if (isLastOfAll){
-    $('iv-next').textContent = 'Danach: 🏁 Ziel & Analyse';
+    $('iv-next').textContent = '→ 🏁 Ziel';
   } else if (nextSeg){
     const nVal = nextSeg.targetType === 'watt' ? `${nextSeg.startVal} W` : `${nextSeg.startVal >= 0 ? '+' : ''}${nextSeg.startVal}%`;
-    $('iv-next').textContent = `Danach: ${nextSeg.name} (${nVal})`;
+    $('iv-next').textContent = `→ ${nVal} · ${ivName(nextSeg.name)}`;
   }
-  $('iv-bar-fill').style.width = (clamp(frac, 0, 1) * 100).toFixed(1) + '%';
+  drawRideProfile();
+  const [x, w] = ivBounds[segIdx % segs.length];
+  const px = (x + clamp(frac, 0, 1) * w).toFixed(2);
+  $('iv-clip-rect').setAttribute('width', px);
+  $('iv-pos').setAttribute('x1', px); $('iv-pos').setAttribute('x2', px);
 }
 
 function resetTour(){
@@ -4898,16 +4976,18 @@ function loop(ts){
     const drag = 83 * 9.81 * (gr + 0.004) + 0.5 * 1.2 * 0.32 * vel * vel;
     vel = clamp(vel + (drive - drag) / effMass * dt, 0, 24);
     if (rideOptions.sticky && pw > 5){
-      const now = Date.now();
+      const now = Date.now(), always = rideOptions.magnet === 100, maxWatt = MAGNET_WATT[rideOptions.magnet];
       const candidates = [];
       for (const f of friends.values()){
         const age = (now - f.seen) / 1000;
         if (age > 1.8 || f.mag !== true || !Number.isFinite(f.mw) || f.mw <= 5 || !Number.isFinite(f.v) || !Number.isFinite(f.d)) continue;
         const gap = f.d + f.v * Math.min(age, .8) - totalM;
-        if (Math.abs(gap) <= 3 && Math.abs(f.mw - pw) <= 5 && Math.abs(f.v - vel) <= 1.5) candidates.push({gap, v: f.v});
+        if (always || (Math.abs(gap) <= 3 && Math.abs(f.mw - pw) <= maxWatt && Math.abs(f.v - vel) <= 1.5)) candidates.push({gap, v: f.v});
       }
       if (candidates.length){
-        const pace = candidates.reduce((sum, f) => sum + f.v + f.gap * .12, vel) / (candidates.length + 1);
+        // bei 100 % auch große Lücken schließen, aber mit begrenztem Zusatztempo
+        const pull = gap => always ? clamp(gap * .5, -3, 6) : gap * .12;
+        const pace = candidates.reduce((sum, f) => sum + f.v + pull(f.gap), vel) / (candidates.length + 1);
         vel = clamp(vel + (pace - vel) * Math.min(1, dt * 10), 0, 24);
       }
     }
@@ -5151,11 +5231,11 @@ function loop(ts){
     $('h-gear-lbl').textContent = 'Gang';
   }
 
-  // Dynamisches Tor am Ende des aktuellen Abschnitts
+  // Tor am Ende des aktuellen Abschnitts: erst kurz davor zeigen.
+  // Weiter entfernt würde es auf dem 2-km-Rundkurs an falscher Stelle auftauchen.
   const remUnit = Math.max(0, curSeg.amount - segProg);
-  const estRemM = curSeg.mode === 'dist' ? remUnit : remUnit * Math.max(vel, 7.5);
-  const desiredGateM = totalM + estRemM;
-  segGateDist = curSeg.mode === 'dist' ? desiredGateM : (segGateDist + (desiredGateM - segGateDist) * Math.min(1, dt * 3));
+  segGateVel += (vel - segGateVel) * Math.min(1, dt * 1.5); // geglättet, damit das Tor nicht zappelt
+  const gateNear = curSeg.mode === 'dist' ? remUnit <= 150 : (remUnit <= 10 && segGateVel > 1);
   const isFinalSeg = routeCfg.laps > 0 && lap >= routeCfg.laps && segIdx === routeCfg.segments.length - 1;
   const nextSegObj = routeCfg.segments[(segIdx + 1) % routeCfg.segments.length];
   let gateTitle = '🏁 ZIEL · GESCHAFFT!', gateSub = 'Alle Runden absolviert', gateCol = '#22c55e';
@@ -5176,7 +5256,14 @@ function loop(ts){
       gateSub = `${valTxt} · ${durTxt}`;
     }
   }
-  updateDynamicGate(segGate, segGateDist, gateTitle, gateCol, gateSub);
+  if (gateNear){
+    segGateDist = totalM + (curSeg.mode === 'dist' ? remUnit : remUnit * segGateVel);
+    updateDynamicGate(segGate, segGateDist, gateTitle, gateCol, gateSub);
+    segGate.visible = true;
+  } else {
+    // gerade erreichtes Tor stehen lassen, bis man durchgefahren ist
+    segGate.visible = segGate.visible && totalM >= segGateDist - 3 && totalM < segGateDist + 15;
+  }
 
   // Linke Teilnehmer-Avatar-Leiste aktualisieren
   const avRail = $('avatar-rail');
