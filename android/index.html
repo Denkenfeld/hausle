@@ -7,7 +7,12 @@
 <script>
 if (window.AndroidBle) (() => {
   const waiting = new Map(), devices = new Map(); let seq = 0;
-  const call = (fn, ...a) => new Promise((ok, no) => { waiting.set(++seq, {ok, no}); AndroidBle[fn](seq, ...a); });
+  const call = (fn, ...a) => new Promise((ok, no) => {
+    const id = ++seq, ms = fn === 'scan' ? 0 : fn === 'connect' ? 12000 : 4000;
+    const t = ms ? setTimeout(() => { if (waiting.delete(id)) no(new Error('BLE timeout: ' + fn)); }, ms) : 0;
+    waiting.set(id, { ok: v => { clearTimeout(t); ok(v); }, no: e => { clearTimeout(t); no(e); } });
+    AndroidBle[fn](id, ...a);
+  });
   const full = u => typeof u === 'number' ? u.toString(16).padStart(8,'0') + '-0000-1000-8000-00805f9b34fb' : u.toLowerCase();
   const b64 = d => btoa(String.fromCharCode(...new Uint8Array(d.buffer || d)));
   function device(id, name){
@@ -1219,8 +1224,13 @@ const T = { dev: null, ctrl: null, connected: false, shiftTimer: null };
 const C_RIGHT = { label: 'Rechts', dev: null, notify: null, sync: null, write: null, connected: false, isNew: false, lastKey: 0, timer: null };
 const C_LEFT  = { label: 'Links',  dev: null, notify: null, sync: null, write: null, connected: false, isNew: false, lastKey: 0, timer: null };
 const qtBluetoothDevices = new Set();
-let gq = Promise.resolve();
-const gatt = fn => { const r = gq.then(fn); gq = r.catch(() => {}); return r; };
+const gqs = new Map();
+const gatt = (fn, key = 'global') => {
+  const prev = gqs.get(key) || Promise.resolve();
+  const r = prev.then(fn);
+  gqs.set(key, r.catch(() => {}));
+  return r;
+};
 
 function setGear(g){
   if (S.running && typeof activeTargetWatt === 'number' && activeTargetWatt !== null){
@@ -1248,7 +1258,7 @@ function sendPower(watts){
   const buf = new ArrayBuffer(3), v = new DataView(buf);
   v.setUint8(0, 0x05); v.setInt16(1, w, true);
   const u8 = new Uint8Array(buf);
-  gatt(() => T.ctrl.writeValueWithResponse ? T.ctrl.writeValueWithResponse(u8) : T.ctrl.writeValue(u8));
+  gatt(() => T.ctrl.writeValueWithResponse ? T.ctrl.writeValueWithResponse(u8) : T.ctrl.writeValue(u8), 'trainer');
 }
 function sendGrade(gradePct){
   if (!T.connected || !T.ctrl) return;
@@ -1257,7 +1267,7 @@ function sendGrade(gradePct){
   v.setUint8(0, 0x11); v.setInt16(1, 0, true); v.setInt16(3, Math.round(eff * 100), true);
   v.setUint8(5, 40); v.setUint8(6, 34); // Crr 0.0040, Cw 0.34
   const u8 = new Uint8Array(buf);
-  gatt(() => T.ctrl.writeValueWithResponse ? T.ctrl.writeValueWithResponse(u8) : T.ctrl.writeValue(u8));
+  gatt(() => T.ctrl.writeValueWithResponse ? T.ctrl.writeValueWithResponse(u8) : T.ctrl.writeValue(u8), 'trainer');
 }
 
 async function connectBike(other = false){
@@ -1278,7 +1288,7 @@ async function connectBike(other = false){
     const srv = await dev.gatt.connect();
     const ftms = await srv.getPrimaryService(FTMS);
     const data = await ftms.getCharacteristic(BIKE_DATA);
-    await gatt(() => data.startNotifications());
+    await gatt(() => data.startNotifications(), 'trainer');
     data.addEventListener('characteristicvaluechanged', ev => {
       const v = ev.target.value; if (v.byteLength < 4) return;
       const f = v.getUint16(0, true); let o = 2;
@@ -1292,8 +1302,8 @@ async function connectBike(other = false){
     });
     try {
       T.ctrl = await ftms.getCharacteristic(CTRL_POINT);
-      await gatt(() => T.ctrl.startNotifications()).catch(() => {});
-      const w = a => gatt(() => T.ctrl.writeValueWithResponse ? T.ctrl.writeValueWithResponse(new Uint8Array(a)) : T.ctrl.writeValue(new Uint8Array(a)));
+      await gatt(() => T.ctrl.startNotifications(), 'trainer').catch(() => {});
+      const w = a => gatt(() => T.ctrl.writeValueWithResponse ? T.ctrl.writeValueWithResponse(new Uint8Array(a)) : T.ctrl.writeValue(new Uint8Array(a)), 'trainer');
       await w([0x00]); await sleep(80); await w([0x07]);
     } catch {}
     T.connected = true; S.live = true;
@@ -1326,7 +1336,7 @@ function decodeClick(v){
 async function writeCtrl(X, arr){
   if (!X.write) return;
   const b = new Uint8Array(arr);
-  await gatt(() => X.write.properties.writeWithoutResponse ? X.write.writeValueWithoutResponse(b) : X.write.writeValueWithResponse(b));
+  await gatt(() => X.write.properties.writeWithoutResponse ? X.write.writeValueWithoutResponse(b) : X.write.writeValueWithResponse(b), X.label);
 }
 
 async function connectClick(X, btnId, metaId){
@@ -1339,7 +1349,7 @@ async function connectClick(X, btnId, metaId){
     qtBluetoothDevices.add(dev);
     X.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
-      X.connected = false; clearInterval(X.timer);
+      X.connected = false; X.kaBusy = false; clearInterval(X.timer);
       $(btnId).classList.remove('ok');
     });
     let srv, svc;
@@ -1362,7 +1372,7 @@ async function connectClick(X, btnId, metaId){
     X.write  = chars.find(c => (c.properties.writeWithoutResponse || c.properties.write) && /^00000003/i.test(c.uuid)) || chars.find(c => c.properties.writeWithoutResponse || c.properties.write) || null;
     if (!X.notify) throw new Error('Keine Zwift-Tasten-Charakteristik gefunden');
 
-    await gatt(() => X.notify.startNotifications());
+    await gatt(() => X.notify.startNotifications(), X.label);
     X.prevKeys = [];
     X.notify.addEventListener('characteristicvaluechanged', ev => {
       const v = ev.target.value, now = Date.now();
@@ -1380,7 +1390,7 @@ async function connectClick(X, btnId, metaId){
       }
     });
     if (X.sync){
-      try { await gatt(() => X.sync.startNotifications()); } catch {}
+      try { await gatt(() => X.sync.startNotifications(), X.label); } catch {}
     }
     if (X.isNew){
       for (const c of [[0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03], [0x00,0x08,0x00], [0x00,0x08,0x10]]){
@@ -1390,8 +1400,13 @@ async function connectClick(X, btnId, metaId){
       await writeCtrl(X, [0x52,0x69,0x64,0x65,0x4f,0x6e]);
     }
     clearInterval(X.timer);
+    X.kaBusy = false;
     X.timer = setInterval(() => {
-      writeCtrl(X, X.isNew ? [0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03] : [0x52,0x69,0x64,0x65,0x4f,0x6e]).catch(() => {});
+      if (!X.connected || X.kaBusy) return;
+      X.kaBusy = true;
+      writeCtrl(X, X.isNew ? [0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03] : [0x52,0x69,0x64,0x65,0x4f,0x6e])
+        .catch(() => {})
+        .finally(() => { X.kaBusy = false; });
     }, 3000);
     X.connected = true;
     keepAwake();
