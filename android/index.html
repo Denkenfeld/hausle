@@ -954,6 +954,10 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen .qt-dev-head #btn-other-trainer:disabled{opacity:.55;cursor:wait}
 #start-screen .qt-dev-head #btn-other-trainer.ok{background:#d2edda!important;border-color:#398351!important;color:#213a2e}
 .user-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+/* Startbutton pulsiert sanft */
+#start-screen #qt-current-card .qt-recent-acts button.is-start{animation:qt-start-pulse 2s ease-in-out infinite}
+@keyframes qt-start-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ffffff00}50%{transform:scale(1.03);box-shadow:0 0 0 4px #ffffff59}}
+@media(prefers-reduced-motion:reduce){#start-screen #qt-current-card .qt-recent-acts button.is-start{animation:none}}
 </style>
 </head>
 <body>
