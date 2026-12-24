@@ -2168,6 +2168,8 @@ function setEditorTab(tab){
   $('ed-pane-lib').hidden = !isLib;
   $('ed-pane-edit').hidden = isLib;
   if (isLib) renderLibrary();
+  // nach jedem Wechsel oben anfangen (erst wenn das Fenster sichtbar ist)
+  requestAnimationFrame(() => [$('editor-modal'), ...$('editor-modal').querySelectorAll('*')].forEach(el => { if (el.scrollTop) el.scrollTop = 0; }));
 }
 function sortLibraryItems(items, mode){
   if (mode === 'manual') return items;
