@@ -718,16 +718,106 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 .conn-btn.qt-connecting .conn-dot::before,.conn-btn.qt-connecting .conn-dot::after{display:none!important}
 @keyframes qt-spin{to{transform:rotate(360deg)}}
 #avatar-rail{max-height:50vh;overflow-y:auto}
+
+/* Kopf, Geräte-Status, Routen-Vorschau */
+#start-screen #qt-page-reload{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #deccbd;border-radius:12px;background:#fffaf4;color:#743d2b;font:650 14px var(--font);cursor:pointer}
+.qt-dev-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#start-screen .qt-dev-head h2{margin:0}
+#start-screen .qt-dev-head #qt-bt-reset{display:inline-flex;align-items:center;justify-content:center;gap:3px;margin:0;min-width:56px;min-height:44px;padding:0 9px}
+#qt-route-mini{display:block;width:100%;height:36px;margin-top:4px}
+/* Statistik und Fahrt-Ende im hellen Stil */
+#summary-modal,#stats-modal{background:#38241980;color:#34261d;color-scheme:light}
+#summary-modal .sum-card,#stats-modal .st-card{background:#fffaf4;border:1px solid #dac6b3;box-shadow:0 20px 50px #4c2b1640}
+:is(#summary-modal,#stats-modal) :is(.sum-title,.st-head h2,.sum-box .v,.st-box .v){color:#34261d}
+:is(#summary-modal,#stats-modal) :is(.sum-note,.sum-box .l,.st-box .l,.st-sub,.lb-empty){color:#735d4d}
+:is(#summary-modal,#stats-modal) :is(.sum-box,.st-box){background:#f5e8dc;border-color:#deccbd}
+:is(#summary-modal,#stats-modal) :is(.sum-box .l,.st-box .l){text-transform:none;font-size:11px}
+#stats-modal .st-sec{color:#883420;text-transform:none;letter-spacing:0;font-size:14px}
+#summary-modal .sum-stars{color:#d98a12;text-shadow:none}
+:is(#summary-modal,#stats-modal) .sum-close{background:#883420;color:#fff;min-height:48px}
+#stats-modal #st-close-x{background:#f5e8dc;border-color:#deccbd;color:#34261d;min-width:44px;min-height:44px}
+:is(#summary-modal,#stats-modal) button:focus-visible{outline:3px solid #ad4b19;outline-offset:2px}
+
+/* Baukasten: eine Kartenform, zwei Radien, drei Button-Arten */
+:root{--r-card:18px;--r-ctl:12px;--ui-bg:#fffaf4;--ui-soft:#f5e8dc;--ui-line:#deccbd;--ui-text:#34261d;--ui-main:#883420}
+:is(#start-screen .qt-panel,#start-screen .lb-card,#summary-modal .sum-card,#stats-modal .st-card,#editor-modal .ed-card,#qt-share,#qt-online){border-radius:var(--r-card)!important;border:1px solid var(--ui-line)!important;background:var(--ui-bg)!important}
+:is(#start-screen,#summary-modal,#stats-modal,#editor-modal,#qt-share,#qt-online) :is(input:not([type=file]),select,.sum-box,.st-box,.ed-top-bar,.ed-preview,.seg-row){border-radius:var(--r-ctl)!important}
+/* normal */
+:is(#start-screen,#editor-modal,#stats-modal,#qt-share,#qt-online) button:is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,.ed-btn:not(.pri),.act-btn,#qt-page-reload,#qt-bt-reset){border-radius:var(--r-ctl)!important;border:1px solid var(--ui-line)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important;box-shadow:none!important}
+:is(#start-screen,#editor-modal,#stats-modal,#qt-share,#qt-online) button:is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,.ed-btn:not(.pri),.act-btn,#qt-page-reload,#qt-bt-reset):is(:hover,:focus-visible){background:#eeddcd!important;border-color:#a66b54!important}
+#qt-share .act-btn[aria-pressed=true]{background:var(--ui-main)!important;color:#fff!important}
+/* Hauptaktion */
+:is(#summary-modal,#stats-modal) .sum-close,#editor-modal #ed-save{border-radius:var(--r-ctl)!important;background:var(--ui-main)!important;color:#fff!important}
+/* Symbol */
+:is(#qt-bt-reset,#st-close-x,#ed-close,#qt-share-close,#qt-online-close){min-width:44px;min-height:44px;border-radius:var(--r-ctl)!important}
+/* Startkarte */
+#start-screen #btn-start{display:flex;flex-direction:column;justify-content:center;min-height:250px;padding:18px 14px;border-radius:var(--r-card)!important}
+#start-screen #qt-start-label{font-size:22px;width:100%;padding-bottom:12px}
+#start-screen #qt-start-profile{height:110px;margin:14px 0 8px;flex:none}
+#start-screen #qt-start-duration{font-size:14px}
+@media(min-width:781px){.qt-home-grid{grid-template-columns:minmax(0,1fr) minmax(0,300px) minmax(0,1fr)}.qt-home-grid .qt-panel.qt-launch{align-self:stretch}}
+
+/* Startkarte nach Entwurf */
+#start-screen #btn-start{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-content:start;column-gap:10px;min-height:0;padding:14px;text-shadow:none;background:linear-gradient(150deg,#c8602f,#a4461f 55%,#7e3018)!important;border-color:#8c3a1c!important}
+#start-screen #btn-start>*{grid-column:1/-1;min-width:0}
+#start-screen #qt-start-label{font-size:21px;padding:14px 8px;border:1px solid #ffffff38;border-radius:var(--r-ctl);background:#ffffff26;box-shadow:0 3px 10px #4a180830}
+#start-screen #btn-start>:is(#qt-start-route,#qt-start-duration){grid-column:auto;margin-top:12px;font-size:13px;font-weight:600}
+#start-screen #btn-start>#qt-start-route{text-align:left}
+#start-screen #btn-start>#qt-start-duration{text-align:right}
+#start-screen #qt-start-profile{height:120px;margin:12px 0 0;overflow:visible;border-bottom:1px solid #ffffff50;background:repeating-linear-gradient(#ffffff24 0 1px,transparent 1px 40px);filter:drop-shadow(0 0 4px #ffb27a99)}
+#start-screen #qt-start-profile polygon{fill:#ffa566;fill-opacity:.42;stroke:#ffd9b0;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#start-screen #qt-start-profile polyline{stroke:#ffe3c4}
+#qt-start-axis{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
+.qt-launch .qt-visibility{flex-wrap:nowrap;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
+.qt-launch .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
+#start-screen #qt-home-visible[aria-checked=true] i{background:#c8602f}
+#start-screen #btn-start>:is(#qt-start-route,#qt-start-duration){grid-column:1/-1;text-align:center}
+#start-screen #btn-start>#qt-start-duration{margin-top:2px}
+.qt-launch .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
+.qt-launch .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
+/* Plus in einer Flucht mit den Leuchtpunkten */
+#start-screen .qt-devices :is(.conn-btn,#btn-other-trainer){padding-right:18px}
+#start-screen #btn-other-trainer .qt-ftms-plus{flex:0 0 24px;width:24px;margin:0;text-align:center}
+/* Die drei Spaltenüberschriften auf einer Linie */
+#start-screen .qt-home-grid>.qt-panel:is(.qt-devices,.qt-launch,.qt-ride){padding:clamp(14px,3vw,24px)}
+#start-screen .qt-home-grid>.qt-panel h2{height:44px;line-height:44px;margin:0;white-space:nowrap}
+#start-screen .qt-devices .qt-dev-head{margin-bottom:12px}
+#start-screen .qt-home-grid>.qt-panel.qt-ride>h2{margin-bottom:12px}
+#start-screen .qt-home-grid>.qt-panel.qt-launch>h2{margin-bottom:2px}
+.qt-launch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+#start-screen #btn-free{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);background:var(--ui-soft);color:var(--ui-text);font:650 14px var(--font);cursor:pointer;white-space:nowrap}
+#start-screen #btn-free:is(:hover,:focus-visible){background:#eeddcd;border-color:#a66b54}
+</style>
+<style>
+#start-screen #btn-resume{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:12px;padding:14px;text-align:left;color:#fff;background:#3b1d12;border:2px solid #ff9a5c;border-radius:14px;cursor:pointer;font:600 13px/1.35 inherit;font-family:inherit;animation:rs-pulse 1.8s ease-in-out infinite}
+#start-screen #btn-resume[hidden]{display:none}
+#btn-resume .rs-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+#rs-left{color:#ffc48f;font-variant-numeric:tabular-nums}
+#rs-profile{width:100%;height:56px}
+#rs-when{opacity:.75;font-weight:400}
+@keyframes rs-pulse{0%,100%{box-shadow:0 0 0 0 #ff7a3399}50%{box-shadow:0 0 0 7px #ff7a3300}}
+@media(prefers-reduced-motion:reduce){#start-screen #btn-resume{animation:none}}
+</style>
+<style>
+#avatar-rail .av-btn.remote .av-dot{box-sizing:border-box;border:2.5px solid;opacity:.65}
+#rider-fly{position:fixed;z-index:40;display:flex;flex-direction:column;gap:6px;width:230px;padding:10px;border-radius:14px;background:#0b0f17ee;color:#fff;border:1px solid #ffffff33;font-size:13px}
+#rider-fly[hidden]{display:none}
+#rider-fly button{min-height:40px;border-radius:9px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:inherit;cursor:pointer}
+#rider-fly button:disabled{opacity:.4}
 </style>
 </head>
 <body>
 
 <!-- START SCREEN -->
 <div id="start-screen">
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><button type="button" id="qt-bt-reset" title="Trainer und Controller trennen">↻ Bluetooth</button></div>
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><button type="button" id="qt-page-reload"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><span>Neu laden</span></button></div>
   <div id="invite-banner" class="invite-banner hidden"></div>
 <div class="qt-home-grid">
-<section class="qt-panel qt-launch"><h2>Training starten</h2><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-duration"></span></button>
+<section class="qt-panel qt-launch"><div class="qt-launch-head"><h2>Training starten</h2><button type="button" id="btn-free" title="Ohne Route losfahren, Startwert ist dein FTP">Frei fahren</button></div><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button><button type="button" id="btn-resume" hidden>
+<span class="rs-head"><b>⏸ Abgebrochene Route fortsetzen</b><span id="rs-left"></span></span>
+<span id="rs-name"></span>
+<svg id="rs-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+<span id="rs-progress"></span><span id="rs-when"></span></button>
 <div id="qt-home-riders" aria-label="Fahrer, die gerade online sind"></div>
 <div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div></section><section class="qt-panel qt-ride"><h2>Fahrt vorbereiten</h2>  <div class="name-row name-row-after-lb">
     <label for="rider-name">Fahrername</label>
@@ -738,12 +828,13 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
     <button class="ed-open-btn" id="btn-open-editor" type="button">
       <div class="ed-route-title qt-icon-label"><svg class="qt-line-icon " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.3-.9L20 7.4a2 2 0 0 0-3.4-3.4L5 15.7 4 20zM12 20h8"/></svg><span id="menu-route-name">Standard 2 km</span></div>
       <span class="ed-badge" id="ed-summary-badge">2 Abschnitte · 2 Runden</span>
+      <svg id="qt-route-mini" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
     </button>
     <button class="ed-share-menu" id="btn-share-menu" type="button" title="Route teilen">↗ Teilen</button>
   </div>
 
 </section>
-<section class="qt-panel qt-devices"><h2>Geräte verbinden</h2>  <div class="conn-stack">
+<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2>Geräte verbinden</h2><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
     <button class="conn-btn" id="btn-bike" type="button">
       <div><div class="qt-icon-label"><svg class="qt-connect-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10.1a5 5 0 1 0 8.3 4.2M7.5 13.7l4.8-9.2h3.1a1.8 1.8 0 0 1 0 3.6h-.6M3.3 5.2h3.9" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bike verbinden</span></div><div class="meta" id="meta-bike">KICKR CORE</div></div>
       <div class="conn-dot"></div>
@@ -869,7 +960,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
   </div>
   <div class="hud-bot">
   <aside id="voice-picker" hidden aria-label="Anruf starten">
-    <div class="voice-kicker">QUICKTOUR · SPRACHCHAT</div>
+    <div class="voice-kicker">ROOMRIDER · SPRACHCHAT</div>
     <div id="voice-picker-title"></div>
     <div id="voice-picker-options"></div>
     <div class="voice-picker-actions">
@@ -1021,6 +1112,18 @@ function fmtTime(sec){
 
 /* ================= DEZENTE WEB-AUDIO RAD- & ALPEN-ATMOSPHÄRE ================= */
 const SND = { ctx: null, on: true, windGain: null, windFilter: null, master: null, lastTick: 0, lastBird: 0 };
+// iPhone: nach dem Diktat die Audio-Kontrolle abgeben, damit Musik und Siri wieder dürfen
+let micTimer = 0;
+function setAudioSession(type){ try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
+function micClaim(){ clearTimeout(micTimer); setAudioSession('play-and-record'); }
+function micRelease(){
+  if (!navigator.audioSession) return;
+  clearTimeout(micTimer);
+  if (vc) return; // im Sprachanruf bleibt das Mikrofon offen
+  setAudioSession('auto');
+  SND.ctx?.suspend().catch(() => {});
+  micTimer = setTimeout(() => { if (S.running) SND.ctx?.resume().catch(() => {}); }, 1500);
+}
 function initAudio(){
   if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -1479,6 +1582,21 @@ function launchWithFeedback(btn, isLive){
   }, 35));
 }
 $('btn-start').addEventListener('click', () => launchWithFeedback($('btn-start'), T.connected));
+// Frei fahren: vorübergehende ERG-Route auf FTP, deine gewählte Route kommt nach der Fahrt zurück
+$('btn-free').addEventListener('click', () => {
+  if ($('btn-start').disabled || $('btn-free').disabled) return;
+  // Einem geteilten Link gefolgt: Einladung verlassen und ganz normal für sich fahren
+  if (roomId || openedInvitation){
+    leaveRoomForRouteChange();
+    qtHostRoom = ''; qtHostRoute = ''; qtLiveRoom = false; qtPublicRide = false; qtJoin = null;
+    syncChatRoom(); updateStartBadge();
+  }
+  qtOwnRoute = qtOwnRoute || routeCfg;
+  routeCfg = { name: 'Frei fahren', laps: 0, free: true, segments: [
+    { name: 'Frei fahren', mode: 'time', amount: 3600, targetType: 'watt', profile: 'linear', startVal: ftp, endVal: ftp }
+  ] };
+  launchWithFeedback($('btn-free'), T.connected);
+});
 let _lastShiftMs = 0;
 function safeShift(delta){
   const now = Date.now();
@@ -1556,6 +1674,12 @@ function sanitizeCfg(c){
   };
 }
 
+// Lesbarer Routenname am Ende des Links, wird beim Öffnen ignoriert
+function routeTag(cfg){
+  const t = String(cfg.name || '').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').slice(0,40).replace(/^-+|-+$/g,'');
+  return t ? '-route-' + t : '';
+}
 function encodeCfg(cfg){
   const compact = {
     n: cfg.name,
@@ -1567,6 +1691,7 @@ function encodeCfg(cfg){
 }
 function decodeCfg(str){
   try {
+    str = str.replace(/-route-[A-Za-z0-9-]*$/, '');
     const packed = str.startsWith('z.');
     const b64 = str.slice(packed ? 2 : 0).replace(/-/g, '+').replace(/_/g, '/');
     const pad = b64 + '='.repeat((4 - b64.length % 4) % 4);
@@ -1859,7 +1984,7 @@ $('ed-download').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url;
-  a.download = (clean.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'quicktour-route') + '.json';
+  a.download = (clean.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'roomrider-route') + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Route als JSON heruntergeladen!');
@@ -1931,7 +2056,11 @@ function profileSvg(cfg){
   }).join('');
 }
 
-function drawStartProfile(){ $('qt-start-profile').innerHTML = profileSvg(routeCfg); }
+function drawStartProfile(){
+  const svg = profileSvg(routeCfg);
+  $('qt-start-profile').innerHTML = svg;
+  $('qt-route-mini').innerHTML = svg.replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
+}
 
 function updateSharedStart(){
   drawStartProfile();
@@ -1941,14 +2070,25 @@ function updateSharedStart(){
   const perLapSec = routeCfg.segments.reduce((sum, segment) => sum + (segment.mode === 'time' ? segment.amount : segment.amount / 8.5), 0);
   const laps = routeCfg.laps;
   const seconds = Math.round(perLapSec * (laps > 0 ? laps : 1));
-  const minutes = Math.floor(seconds / 60);
-  const duration = minutes >= 60
-    ? `${Math.floor(minutes / 60)} Std. ${minutes % 60} Min. ${seconds % 60} Sek.`
-    : `${minutes} Min. ${seconds % 60} Sek.`;
+  const clock = t => {
+    const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = String(t % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+  };
   const estimated = routeCfg.segments.some(segment => segment.mode !== 'time');
-  $('qt-start-duration').textContent = (laps > 0 ? 'Dauer: ' : 'Pro Runde: ') + (estimated ? 'ca. ' : '') + duration;
+  $('qt-start-duration').textContent = (laps > 0 ? 'Dauer: ' : 'Pro Runde: ') + (estimated ? 'ca. ' : '') + clock(seconds) + (seconds >= 3600 ? ' Std.' : ' Min.') + (laps > 1 ? `, ${laps} Runden` : '');
+  // Zeitachse passt zum Profil, also zu einer Runde
+  $('qt-start-axis').innerHTML = [0, 1, 2, 3, 4].map(i => {
+    const t = Math.round(perLapSec * i / 4);
+    return `<span>${i && perLapSec >= 480 ? Math.round(t / 60) : clock(t)}</span>`;
+  }).join('');
   room.classList.toggle('hidden', !roomId);
 }
+$('qt-page-reload').addEventListener('click', () => {
+  const home = new URL(location.href);
+  home.hash = '';
+  history.replaceState(history.state, '', home.href);
+  location.reload();
+});
 $('qt-home').addEventListener('click', () => {
   if (roomId || openedInvitation || location.hash){
     const home = new URL(location.href);
@@ -2032,7 +2172,7 @@ function connectRoom(id, publishCfg = false, writeLink = true){
   if (!id) return;
   roomId = id;
   updateSharedStart();
-  if (writeLink) try { history.replaceState(null, '', '#i/' + encodeURIComponent(roomId) + '/' + encodeCfg(routeCfg)); } catch {}
+  if (writeLink) try { history.replaceState(null, '', '#i/' + encodeURIComponent(roomId) + '/' + encodeCfg(routeCfg) + routeTag(routeCfg)); } catch {}
   if (mqttClient){
     if (publishCfg && mqttClient.connected){
       mqttClient.publish('quicktour3d/' + roomId + '/_config', JSON.stringify(routeCfg), { retain: true });
@@ -2042,6 +2182,7 @@ function connectRoom(id, publishCfg = false, writeLink = true){
   try {
     const client = mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'qt_' + S.myId + '_' + Math.floor(Math.random()*999) });
     client.on('connect', () => {
+      client.subscribe('quicktour3d-dm-v1/' + S.myId + '/#');
       if (client !== mqttClient || id !== roomId) return;
       client.subscribe('quicktour3d/' + id + '/#');
       if (publishCfg){
@@ -2052,6 +2193,8 @@ function connectRoom(id, publishCfg = false, writeLink = true){
     client.on('message', (topic, msg) => {
       if (client !== mqttClient || id !== roomId) return;
       try {
+        if (topic === voiceTopic(S.myId)){ void voiceMessage(topic, msg); return; }
+        if (topic === dmChatTopic(S.myId)){ receiveRoomChat(msg); return; }
         if (topic === chatTopic()){ receiveRoomChat(msg); return; }
         if (topic.startsWith('quicktour3d/' + roomId + '/_voice/')){ void voiceMessage(topic, msg); return; }
         if (topic.endsWith('/_config')){
@@ -2077,7 +2220,7 @@ function shareInvite(){
   connectRoom(roomId, true);
   if (S.running){ qtPublicRide = true; qtLastPresence = 0; qtDrawShare(); }
   const base = location.href.split('#')[0];
-  const url = base + '#i/' + encodeURIComponent(roomId) + '/' + encodeCfg(routeCfg);
+  const url = base + '#i/' + encodeURIComponent(roomId) + '/' + encodeCfg(routeCfg) + routeTag(routeCfg);
   const fallbackCopy = () => {
     if (navigator.clipboard && location.protocol !== 'file:'){
       navigator.clipboard.writeText(url).then(() => toast('🔗 Link zur Route kopiert: ' + rideName(roomId))).catch(() => prompt('Einladungs-Link kopieren:', url));
@@ -2087,7 +2230,7 @@ function shareInvite(){
     }
   };
   if (navigator.share && location.protocol.startsWith('http')){
-    navigator.share({ title: 'roomrider · ' + routeCfg.name, text: 'Fahr mit mir „' + routeCfg.name + '“ in roomrider!', url }).catch(fallbackCopy);
+    navigator.share({ url }).catch(fallbackCopy);
   } else {
     fallbackCopy();
   }
@@ -3422,18 +3565,33 @@ const windMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true
 const windLines = new THREE.LineSegments(windGeo, windMat);
 scene.add(windLines);
 
+// Wortmarke mit dem Unendlich-oo aus dem Seitenkopf, hell eingefärbt und ohne Fahrtwind-Spuren
+function qtDrawLogo(ctx, tex, x, y, w){
+  const logo = document.querySelector('.qt-logo-lockup svg').cloneNode(true);
+  logo.setAttribute('viewBox', '30 20 2500 414');
+  logo.setAttribute('width', '1000'); logo.setAttribute('height', '166');
+  logo.querySelectorAll('[opacity]').forEach(el => el.parentNode.remove());
+  logo.querySelectorAll('[fill="#48190C"]').forEach(el => el.setAttribute('fill', '#ffffff'));
+  logo.querySelectorAll('[fill="#AA4A1B"]').forEach(el => el.setAttribute('fill', '#ff9a5c'));
+  const img = new Image();
+  img.onload = () => { ctx.drawImage(img, x, y, w, w * 166 / 1000); tex.needsUpdate = true; };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(logo));
+}
+
 // 9. ROUVY-STYLE RACE EVENT DRESSING (Start/Finish Barriers + Teardrop Beachflags)
 {
-  // Procedural Sponsor Barrier Texture ("QUICKTOUR · KEEP GOING")
-  const bCv = document.createElement('canvas'); bCv.width = 512; bCv.height = 128;
-  const bc = bCv.getContext('2d');
+  // Procedural Sponsor Barrier Texture ("ROOMRIDER · KEEP GOING")
+  const bCv = document.createElement('canvas'); bCv.width = 1024; bCv.height = 256;
+  const bc = bCv.getContext('2d'); bc.scale(2, 2);
   bc.fillStyle = '#181826'; bc.fillRect(0, 0, 512, 128);
   bc.fillStyle = '#7c3aed'; bc.fillRect(0, 0, 512, 12); bc.fillRect(0, 116, 512, 12);
   bc.fillStyle = '#f8fafc'; bc.font = '900 44px sans-serif'; bc.textAlign = 'center'; bc.textBaseline = 'middle';
-  bc.font = '900 34px sans-serif'; bc.fillText('QUICKTOUR  ·  KEEP GOING', 256, 66);
+  bc.font = '900 34px sans-serif'; bc.fillText('KEEP GOING', 390, 66);
   const barrierTex = new THREE.CanvasTexture(bCv);
   barrierTex.wrapS = THREE.RepeatWrapping; barrierTex.wrapT = THREE.ClampToEdgeWrapping;
   barrierTex.colorSpace = THREE.SRGBColorSpace;
+  barrierTex.anisotropy = 8;
+  qtDrawLogo(bc, barrierTex, 24, 42, 240);
   const barrierMat = new THREE.MeshStandardMaterial({ map: barrierTex, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide });
   const barrierTopMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.45, metalness: 0.15 });
 
@@ -3457,7 +3615,8 @@ scene.add(windLines);
       const y0 = p.y, y1 = p.y + bH;
       // Innenseite (0,1) & Außenseite (2,3)
       pos.push(ix, y0, iz,  ix, y1, iz,  ox, y0, oz,  ox, y1, oz);
-      uvs.push(u, 0,  u, 1,  u, 0,  u, 1);
+      const ui = side > 0 ? -u : u; // innen und außen von links nach rechts lesbar
+      uvs.push(ui, 0,  ui, 1,  -ui, 0,  -ui, 1);
       topPos.push(ix, y1, iz,  ox, y1, oz);
       if (i < N - 1){
         const a = i * 4, b = (i + 1) * 4;
@@ -3489,15 +3648,17 @@ scene.add(windLines);
   }
 
   // Teardrop Event Beachflags ("KEEP GOING") at Start/Finish & Key Checkpoints
-  const fCv = document.createElement('canvas'); fCv.width = 128; fCv.height = 256;
-  const fc = fCv.getContext('2d');
+  const fCv = document.createElement('canvas'); fCv.width = 512; fCv.height = 1024;
+  const fc = fCv.getContext('2d'); fc.scale(4, 4);
   fc.fillStyle = '#1e1b4b'; fc.fillRect(0, 0, 128, 256);
   fc.fillStyle = '#a855f7'; fc.fillRect(0, 0, 18, 256);
   fc.fillStyle = '#ffffff'; fc.font = '900 26px sans-serif'; fc.textAlign = 'center';
   fc.fillText('KEEP', 68, 95); fc.fillText('GOING', 68, 130);
-  fc.fillStyle = '#38bdf8'; fc.fillText('3D', 68, 175);
+
   const flagTex = new THREE.CanvasTexture(fCv); flagTex.colorSpace = THREE.SRGBColorSpace;
-  const flagMat = new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.65 });
+  flagTex.anisotropy = 8;
+  qtDrawLogo(fc, flagTex, 22, 160, 102);
+  const flagMat = new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.65 });
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.5 });
 
   for (const fm of [15, 55, 480, 980, 1480, 1940]){
@@ -3509,7 +3670,9 @@ scene.add(windLines);
       pole.position.y = 2.2;
       const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.7), flagMat);
       sail.position.set(side * -0.58, 2.85, 0);
-      fg.add(pole, sail);
+      const back = sail.clone();
+      back.rotation.y = Math.PI;
+      fg.add(pole, sail, back);
       fg.position.set(s.p.x + n.x * side * 5.2, s.p.y, s.p.z + n.z * side * 5.2);
       fg.rotation.y = Math.atan2(s.tan.x, s.tan.z);
       scene.add(fg);
@@ -3775,7 +3938,7 @@ function qtRenderDirectory(){
   }
 }
 function qtStartDirectory(){
-  if ((!qtDirectory.open && S.running) || qtDirectoryClient) return;
+  if ((!qtDirectory.open && S.running && !qtPublicRide) || qtDirectoryClient) return;
   qtPresence.clear(); qtDirectoryKey = ''; qtDirectoryState = 'Suche läuft …';
   qtRenderDirectory();
   clearInterval(qtDirectoryTimer);
@@ -3811,7 +3974,7 @@ function qtStopDirectory(){
   try { old?.end(true); } catch {}
   qtPresence.clear(); qtHomeKey = ''; $('qt-home-riders').replaceChildren();
 }
-qtDirectory.addEventListener('close', () => { if (S.running) qtStopDirectory(); });
+qtDirectory.addEventListener('close', () => { if (S.running && !qtPublicRide) qtStopDirectory(); });
 
 let qtHomeKey = '';
 function qtRenderHome(){
@@ -3941,7 +4104,35 @@ function wakeAvatarRail(){
   _avTimer = setTimeout(() => rail.classList.add('compact'), 4000);
 }
 $('avatar-rail').addEventListener('mouseenter', wakeAvatarRail);
+let flyId = '';
+const fly = document.body.appendChild(document.createElement('div'));
+fly.id = 'rider-fly'; fly.hidden = true;
+function closeFly(){ fly.hidden = true; flyId = ''; }
+function openFly(id, anchor){
+  const o = onlineRiders().get(id);
+  if (!o) return;
+  if (flyId === id) return closeFly();
+  flyId = id;
+  const title = document.createElement('strong'); title.textContent = o.n;
+  const add = (label, run, off) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!off;
+    b.onclick = () => { const now = onlineRiders().get(id); closeFly(); if (now) run(now); };
+    return b;
+  };
+  fly.replaceChildren(title,
+    add('Mitfahren · Training übernehmen', now => { const snap = qtHostSnapshot(now.entry); if (snap) qtSwitchRideRoom(now.room, snap); else toast('Training gerade nicht verfügbar.'); }, !qtHostSnapshot(o.entry)),
+    add('Als Gast · eigenes Training', now => qtSwitchRideRoom(now.room, null), o.room === roomId),
+    add('💬 Nachricht', () => setRoomChatOpen(true)),
+    add('📞 Anrufen', () => void voiceStart([id])));
+  fly.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  fly.style.left = r.right + 8 + 'px';
+  fly.style.top = Math.max(8, Math.min(r.top, innerHeight - fly.offsetHeight - 8)) + 'px';
+}
+document.addEventListener('pointerdown', e => { if (!fly.hidden && !e.target.closest('#rider-fly,[data-remote]')) closeFly(); });
 $('avatar-rail').addEventListener('click', e => {
+  const remote = e.target.closest('button[data-remote]');
+  if (remote){ wakeAvatarRail(); openFly(remote.dataset.remote, remote); return; }
   const rail = $('avatar-rail');
   const wasCompact = rail.classList.contains('compact');
   wakeAvatarRail();
@@ -4140,6 +4331,8 @@ function enterWorld(){
     if (fresh) qtTempRoom = true;
   }
   if (qtJoin) qtPlaceAtSnapshot();
+  rideId = pendingResume?.id || Date.now();
+  if (pendingResume){ applyResume(pendingResume); pendingResume = null; }
   cancelAnimationFrame(raf);
   lastTs = performance.now();
   raf = requestAnimationFrame(loop);
@@ -4152,7 +4345,7 @@ $('backup-export').addEventListener('click', () => {
   for (const field of backupFields()) file[field] = field === 'leaderboard' ? loadLB() : loadCustomPresets();
   const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], {type:'application/json'}));
   const a = document.createElement('a'); a.href = url;
-  a.download = 'quicktour-' + $('backup-scope').value + '-' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'roomrider-' + $('backup-scope').value + '-' + new Date().toISOString().slice(0,10) + '.json';
   a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 $('backup-restore').addEventListener('click', () => $('backup-file').click());
@@ -4207,7 +4400,7 @@ function exportLB(){
   const body = rows.map(r => [r.date, r.time, r.route || 'roomrider', r.laps, r.kcal, r.best, r.total, r.avgW || 0].join(';')).join('\n');
   const blob = new Blob(['\ufeff' + head + '\n' + body], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = 'quicktour-leaderboard.csv';
+  const a = document.createElement('a'); a.href = url; a.download = 'roomrider-leaderboard.csv';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Leaderboard als CSV exportiert!');
@@ -4274,7 +4467,82 @@ $('stats-modal').addEventListener('click', e => { if (e.target === $('stats-moda
 $('sum-close').addEventListener('click', () => $('summary-modal').classList.add('hidden'));
 renderLB();
 
+/* ===== Abgebrochene Route: 2 Stunden lang fortsetzbar ===== */
+const RS_KEY = 'qt_resume_v1', RS_TTL = 2 * 3600e3;
+let rideId = 0, pendingResume = null, rsSaved = 0;
+function loadResume(){
+  try {
+    const r = JSON.parse(localStorage.getItem(RS_KEY));
+    if (!r || !(Date.now() - r.ts < RS_TTL)) return null;
+    const cfg = decodeCfg(r.cfg);
+    return cfg && cfg.segments[r.segIdx] ? { ...r, route: cfg } : null;
+  } catch { return null; }
+}
+function saveResume(){
+  if (!S.running || S.counting || routeCfg.free || qtJoinedMidTraining || S.totalTime < 30) return;
+  rsSaved = Date.now();
+  try {
+    localStorage.setItem(RS_KEY, JSON.stringify({ id: rideId, ts: rsSaved, cfg: encodeCfg(routeCfg),
+      lap, lapTime, segIdx, segProg, segsDone, ergOffset, lastLapTime, bestLap: S.bestLap,
+      dist: totalM - qtDistOffset, totalTime: S.totalTime, kcal: S.kcal, wattSum: S.wattSum, wattCnt: S.wattCnt }));
+  } catch {}
+}
+function applyResume(r){
+  ({ lap, lapTime, segIdx, segProg, segsDone, ergOffset, lastLapTime } = r);
+  totalM = r.dist;
+  Object.assign(S, { lap, bestLap: r.bestLap, totalTime: r.totalTime, kcal: r.kcal, wattSum: r.wattSum, wattCnt: r.wattCnt });
+  lapRec = newLapRec(totalM); lapRec.ok = false; // angefangene Runde ergibt keinen Geist
+  $('h-lap').textContent = routeCfg.laps > 0 ? `${lap}/${routeCfg.laps}` : String(lap);
+  $('h-time').textContent = fmtTime(S.totalTime);
+  const seg = getActiveSegment(), frac = clamp(segProg / Math.max(1, seg.amount), 0, 1), val = evalSegmentTarget(seg, frac);
+  activeGrade = seg.targetType === 'grade' ? val : 0;
+  activeTargetWatt = seg.targetType === 'watt' ? val : null;
+  prepareRideRelief();
+  updateIntervalHUD(seg, frac, val);
+}
+function renderResume(){
+  const r = loadResume(), btn = $('btn-resume');
+  btn.hidden = !r;
+  if (!r) return;
+  const cfg = r.route, segs = cfg.segments;
+  const secs = segs.map(x => x.mode === 'time' ? x.amount : x.amount / 8.5);
+  const wide = segs.map(x => x.mode === 'time' ? x.amount : Math.max(15, x.amount / 8.5));
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const part = clamp(r.segProg / Math.max(1, segs[r.segIdx].amount), 0, 1);
+  const at = w => (sum(w.slice(0, r.segIdx)) + w[r.segIdx] * part) / Math.max(1, sum(w));
+  const laps = cfg.laps, inLap = at(secs), x = (at(wide) * 300).toFixed(1);
+  const pct = Math.floor(100 * (laps > 0 ? (r.lap - 1 + inLap) / laps : inLap));
+  const min = Math.max(1, Math.ceil(sum(secs) * (1 - inLap + Math.max(0, laps - r.lap)) / 60));
+  $('rs-name').textContent = cfg.name;
+  $('rs-profile').innerHTML = profileSvg(cfg) + `<rect width="${x}" height="46" fill="#4ade80" fill-opacity=".3"/><rect y="43" width="${x}" height="3" fill="#4ade80"/><line x1="${x}" x2="${x}" y1="0" y2="46" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $('rs-progress').textContent = (laps === 1 ? '' : `Runde ${r.lap}${laps > 0 ? '/' + laps : ''} · `) + `${pct} % ${laps > 0 ? 'geschafft' : 'der Runde'} · noch ca. ${min} Min.${laps > 0 ? '' : ' in dieser Runde'}`;
+  const at0 = new Date(r.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  $('rs-when').textContent = `Abgebrochen um ${at0} Uhr · bereits ${fmtTime(r.totalTime)} gefahren`;
+  $('rs-left').textContent = `noch ${Math.ceil((r.ts + RS_TTL - Date.now()) / 60000)} Min. verfügbar`;
+}
+$('btn-resume').addEventListener('click', () => {
+  if ($('btn-start').disabled || $('btn-free').disabled) return;
+  const r = loadResume();
+  if (!r){ renderResume(); toast('Die Route ist nicht mehr verfügbar.'); return; }
+  if (roomId || openedInvitation){
+    leaveRoomForRouteChange();
+    qtHostRoom = ''; qtHostRoute = ''; qtLiveRoom = false; qtPublicRide = false; qtJoin = null;
+    syncChatRoom();
+  }
+  qtOwnRoute = qtOwnRoute || routeCfg; // ausgewählte Route kommt nach der Fahrt zurück
+  routeCfg = r.route; updateStartBadge();
+  pendingResume = r;
+  launchWithFeedback($('btn-start'), T.connected);
+});
+addEventListener('pagehide', saveResume);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveResume(); else renderResume(); });
+addEventListener('pageshow', renderResume);
+setInterval(() => { if (!S.running) renderResume(); }, 10000);
+setTimeout(renderResume);
+
 function exitWorld(completedAll = false){
+  try { if (JSON.parse(localStorage.getItem(RS_KEY))?.id === rideId) localStorage.removeItem(RS_KEY); } catch {}
+  setTimeout(renderResume, 50);
   clearGhosts();
   qtHidePresence();
   setTimeout(qtAfterRide, 0); // erst nach dem Speichern der Fahrt aufräumen
@@ -4292,6 +4560,7 @@ function exitWorld(completedAll = false){
   clearInterval(startCountdown._t); $('countdown').classList.add('hidden');
   $('world').classList.add('hidden');
   $('start-screen').classList.remove('hidden');
+  closeFly();
 
   if (qtJoinedMidTraining){
     toast('Training beendet. Einstieg mitten im Training zählt nicht fürs Leaderboard.');
@@ -4589,7 +4858,7 @@ function updateDecor(t, center){
   ffGeo.attributes.position.needsUpdate = true;
 }
 
-let waveStart = -Infinity, waveSeq = 0;
+let waveStart = -Infinity, waveSeq = 0, waveSay = null;
 
 /* ===== Namensschilder (10 s) & Sprechblase ===== */
 const TAG_MS = 10000, BUBBLE_MS = 5000;
@@ -4635,6 +4904,7 @@ function greet(){
   // alle Sprüche einmal durch, bevor sich einer wiederholt
   if (!sprueche.length) sprueche = SPRUECHE.slice();
   const text = sprueche.splice(Math.floor(Math.random() * sprueche.length), 1)[0];
+  waveSay = SPRUECHE.indexOf(text); // Nummer für die Mitfahrer
   removeBubble();
   bubble = makeBubble(text); bubbleUntil = waveStart + BUBBLE_MS;
   scene.add(bubble);
@@ -4644,6 +4914,19 @@ function placeBubble(ts){
   if (ts > bubbleUntil) return removeBubble();
   if (myMesh.visible) bubble.position.copy(myMesh.position).y += 2.55;
   else { cam.getWorldDirection(bubble.position).multiplyScalar(6).add(cam.position); bubble.position.y += 1; } // Ich-Perspektive
+}
+// Sprechblase eines Mitfahrers: hängt an seinem Radler und fährt mit
+function removeFriendBubble(m){
+  const b = m.userData.bubble;
+  if (!b) return;
+  m.remove(b); b.material.map.dispose(); b.material.dispose(); m.userData.bubble = null;
+}
+function showFriendBubble(m, say, ts){
+  const text = SPRUECHE[say];
+  if (!text) return;
+  removeFriendBubble(m);
+  const b = makeBubble(text); b.position.y = 3.05; // über dem Namensschild
+  m.add(b); m.userData.bubble = b; m.userData.bubbleUntil = ts + BUBBLE_MS;
 }
 const tagProbe = new THREE.Vector3();
 function updateNameTag(m, gear, watt, ts){
@@ -4723,8 +5006,21 @@ function poseWave(mesh, seconds){
   arm.rotation.z = blend * (.65 + .22 * Math.sin(seconds * 22));
 }
 let vc = null;
-const voiceTopic = id => `quicktour3d/${roomId}/_voice/${id}`;
-const voiceName = id => friends.get(id)?.n || 'Mitfahrer';
+const voiceTopic = id => `quicktour3d-dm-v1/${id}/_voice`;
+const dmChatTopic = id => `quicktour3d-dm-v1/${id}/_chat`;
+// Öffentliche Fahrer, die gerade nicht mit mir fahren
+function onlineRiders(){
+  const out = new Map();
+  if (!S.running || !qtPublicRide) return out;
+  for (const e of qtPresence.values()){
+    const id = e.topic.split('/').pop();
+    if (Date.now() - e.seen <= qtPresenceTTL && !friends.has(id)) out.set(id, { n: e.n, c: colorOf(id), room: e.room, entry: e });
+  }
+  return out;
+}
+const allPeers = () => new Map([...onlineRiders(), ...friends]);
+const peerOf = id => friends.get(id) || onlineRiders().get(id);
+const voiceName = id => peerOf(id)?.n || 'Mitfahrer';
 function voiceSend(c, to, type, extra = {}){
   if (mqttClient?.connected && c.room === roomId)
     mqttClient.publish(voiceTopic(to), JSON.stringify({ ...extra, type, id:c.id, from:S.myId }));
@@ -4777,7 +5073,7 @@ async function voiceMic(c){
 }
 async function voiceStart(ids){
   if (vc || !S.running || !roomId || !mqttClient?.connected) { toast('Sprachchat: erst eine Fahrt teilen oder mitfahren, oder aktuellen Anruf beenden.'); return; }
-  ids = [...new Set(ids)].filter(id => id !== S.myId && friends.has(id)).slice(0,3);
+  ids = [...new Set(ids)].filter(id => id !== S.myId && peerOf(id)).slice(0,3);
   if (!ids.length){ toast('Keine Mitfahrer ausgewählt.'); return; }
   const c = vc = voiceNew(crypto.randomUUID(),S.myId,'live');
   c.pending = new Set(ids); c.since = performance.now(); voiceDraw();
@@ -4860,7 +5156,7 @@ async function voiceMessage(topic,raw){
     const m=JSON.parse(raw.toString());
     if(!m || typeof m.id!=='string' || typeof m.from!=='string' || m.from===S.myId)return;
     if(m.type==='invite'){
-      if(!S.running || !friends.has(m.from))return;
+      if(!S.running || !peerOf(m.from))return;
       if(vc){ if(vc.id!==m.id) voiceSend({id:m.id,room:roomId},m.from,'leave'); return; }
       closeVoicePicker();
       const c=vc=voiceNew(m.id,m.from,'ring'); voiceDraw();
@@ -4881,7 +5177,7 @@ async function voiceMessage(topic,raw){
       await voiceRoster(c,m.ids);
     } else if(c.stream && ['ice','offer','answer'].includes(m.type)){
       if(c.peers.has(m.from)) await voiceSignal(c,m);
-      else if(friends.has(m.from) || c.members.has(m.from)){
+      else if(peerOf(m.from) || c.members.has(m.from)){
         if(!c.early.has(m.from) && c.early.size<4)c.early.set(m.from,[]);
         const q=c.early.get(m.from); if(q && q.length<64)q.push(m);
       }
@@ -4925,9 +5221,9 @@ function receiveRoomChat(raw){
   if(!roomId || !S.running) return;
   try {
     const m = JSON.parse(raw.toString());
-    if(!m || typeof m.from !== 'string' || m.from === S.myId || !friends.has(m.from) || typeof m.text !== 'string') return;
+    if(!m || typeof m.from !== 'string' || m.from === S.myId || !peerOf(m.from) || typeof m.text !== 'string') return;
     const text = m.text.trim().slice(0,280); if(!text) return;
-    syncChatRoom(); appendRoomChat(friends.get(m.from)?.n || '?',text,friends.get(m.from)?.c);
+    syncChatRoom(); appendRoomChat(peerOf(m.from)?.n || '?',text,peerOf(m.from)?.c);
     if(chatBox.hidden) setRoomChatOpen(true);
   } catch {}
 }
@@ -4960,7 +5256,9 @@ $('room-chat-form').onsubmit = e => {
   if(chatDictation || chatChecking){ chatStatus.textContent = 'Bitte zuerst das Diktat beenden.'; return; }
   const text = chatInput.value.trim(); if(!text) return;
   chatB = null; drawChatDraft(false);
-  mqttClient.publish(chatTopic(), JSON.stringify({from:S.myId,text}));
+  const msg = JSON.stringify({from:S.myId,text});
+  mqttClient.publish(chatTopic(), msg);
+  for (const id of onlineRiders().keys()) mqttClient.publish(dmChatTopic(id), msg);
   appendRoomChat('DU',text,'#4ade80'); chatInput.value = ''; showChatBHint('drücken: Diktat starten');
 };
 function prepareChatDraft(state){
@@ -4987,6 +5285,7 @@ function resetFailedChatDictation(state){
   }
   chatInput.value = state.base;
   try { r?.abort(); } catch {}
+  micRelease();
   state.fallback();
 }
 function drawChatDraft(ready){
@@ -5026,6 +5325,7 @@ function cancelChatAudioTest(){
   t.request?.abort();
   if(t.rec?.state === 'recording') t.rec.stop();
   t.stream?.getTracks().forEach(track => track.stop());
+  micRelease();
 }
 const rbCloudToggle = $('chat-audio-test');
 rbCloudToggle.checked = /\bBluefy\b/i.test(navigator.userAgent);
@@ -5055,6 +5355,7 @@ async function runChatAudioTest(){
       cancelChatAudioTest();
       chatStatus.textContent = 'Keine Antwort vom Mikrofon. Prüfe, ob Bluefy Mikrofonzugriff hat, und versuche es erneut.';
     }, 12000);
+    micClaim();
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
     clearTimeout(t.timer);
     if(chatAudioTest !== t){ stream.getTracks().forEach(track => track.stop()); return; }
@@ -5064,6 +5365,7 @@ async function runChatAudioTest(){
     rec.onerror = () => { if(chatAudioTest === t){ cancelChatAudioTest(); chatStatus.textContent = 'Aufnahme fehlgeschlagen.'; } };
     rec.onstop = async () => {
       clearTimeout(t.timer); stream.getTracks().forEach(track => track.stop());
+      micRelease();
       if(chatAudioTest !== t) return;
       if(!chunks.length){ cancelChatAudioTest(); chatStatus.textContent = 'Keine Audiodaten aufgenommen.'; return; }
       rbChatActivity('processing', 'Wird in Text umgewandelt …');
@@ -5118,7 +5420,7 @@ async function rbAuthorizeDictation(stillOpen){
   return true;
 }
 function roomChatControllerB(fromScreen = false){
-  if(!S.running || !roomId || (!friends.size && !chatB && !$('chat-audio-test').checked)) return;
+  if(!S.running || !roomId || (!allPeers().size && !chatB && !$('chat-audio-test').checked)) return;
   if(chatBox.hidden) setRoomChatOpen(true);
   if(!chatB && $('chat-audio-test').checked){
     if(vc){ chatStatus.textContent = 'Bitte zuerst den Anruf beenden.'; return; }
@@ -5158,6 +5460,7 @@ function roomChatControllerB(fromScreen = false){
     r.onstart = () => clearTimeout(state.startTimer);
     r.onerror = () => resetFailedChatDictation(state);
     r.onend = () => {
+      micRelease();
       if(chatB !== state) return;
       clearTimeout(state.startTimer); clearTimeout(state.stopTimer);
       rbChatActivity();
@@ -5171,6 +5474,7 @@ function roomChatControllerB(fromScreen = false){
     };
     chatB = state; chatDictation = r;
     state.startTimer = setTimeout(() => resetFailedChatDictation(state), 7000);
+    micClaim();
     r.start();
     chatMic.textContent = '■'; chatMic.setAttribute('aria-pressed','true');
     chatMic.title = chatMic.ariaLabel = 'Diktat beenden';
@@ -5180,7 +5484,7 @@ function roomChatControllerB(fromScreen = false){
 }
 function finishRoomChatB(state){
   chatB = null; drawChatDraft(false);
-  if(state.room !== roomId || chatBox.hidden || !S.running || (!friends.size && !$('chat-audio-test').checked) || !state.final || state.failed) return;
+  if(state.room !== roomId || chatBox.hidden || !S.running || (!allPeers().size && !$('chat-audio-test').checked) || !state.final || state.failed) return;
   $('room-chat-form').requestSubmit();
 }
 chatMic.onclick = () => roomChatControllerB(true);
@@ -5208,7 +5512,7 @@ let voicePickerIds = [];
 function closeVoicePicker(){ $('voice-picker').hidden = true; $('voice-picker').classList.remove('voice-quick-picker','voice-group-picker'); voicePickerIds = []; }
 function voicePicker(one = null){
   if(vc){ toast('Du hast bereits einen Anruf offen.'); return; }
-  const ids = one || [...friends.keys()];
+  const ids = one || [...allPeers().keys()];
   if(!ids.length){ toast('Noch keine Mitfahrer da.'); return; }
   const opts = $('voice-picker-options'); opts.replaceChildren();
   $('voice-picker-title').textContent = one ? voiceName(ids[0]) + ' anrufen?' : 'Mitfahrer auswählen (max. 3)';
@@ -5250,7 +5554,7 @@ $('voice-quick').onclick = () => {
   $('voice-picker-title').textContent = 'Anrufen';
   const options = $('voice-picker-options');
   options.replaceChildren();
-  for(const [id, rider] of friends){
+  for(const [id, rider] of allPeers()){
     const row = document.createElement('div'), name = document.createElement('span'), button = document.createElement('button');
     row.className = 'voice-direct-row'; name.textContent = rider.n || 'Mitfahrer';
     button.className = 'act-btn voice-direct-call'; button.type = 'button'; button.textContent = '☎';
@@ -5258,11 +5562,11 @@ $('voice-quick').onclick = () => {
     button.onclick = () => { closeVoicePicker(); void voiceStart([id]); };
     row.append(name,button); options.append(row);
   }
-  if(friends.size >= 2){
+  if(allPeers().size >= 2){
     const group = document.createElement('button');
     group.className = 'act-btn'; group.type = 'button'; group.textContent = 'Gruppenanruf';
     group.onclick = () => {
-      if(friends.size < 2){ closeVoicePicker(); toast('Für einen Gruppenanruf brauchst du mindestens zwei Mitfahrer.'); return; }
+      if(allPeers().size < 2){ closeVoicePicker(); toast('Für einen Gruppenanruf brauchst du mindestens zwei Mitfahrer.'); return; }
       closeVoicePicker(); voicePicker();
       if(panel.hidden) return;
       panel.classList.add('voice-quick-picker','voice-group-picker');
@@ -5276,6 +5580,7 @@ function loop(ts){
   if (!S.running) return;
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  if (Date.now() - rsSaved > 3000) saveResume();
 
   const seg = getActiveSegment();
   const segFrac = clamp(segProg / Math.max(1, seg.amount), 0, 1);
@@ -5336,7 +5641,7 @@ function loop(ts){
     // Abschnitt abgeschlossen?
     if (segProg >= seg.amount){
       segProg = 0;
-      ergOffset = 0;
+      if (!routeCfg.free) ergOffset = 0; // beim freien Fahren bleibt deine Wattwahl
       segsDone++;
       segIdx++;
       if (segIdx >= routeCfg.segments.length){
@@ -5466,6 +5771,7 @@ function loop(ts){
     mqttClient.publish('quicktour3d/' + roomId + '/' + S.myId, JSON.stringify({
       id: S.myId, h: qtHostRoom === roomId, n: S.name, d: Math.round(totalM * 10) / 10, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
       wave: ts - waveStart < 1650 ? waveSeq : null,
+      say: ts - waveStart < 1650 ? waveSay : null,
       mag: rideOptions.sticky && !S.paused && !S.counting,
       mw: rideOptions.sticky && !S.paused && !S.counting ? pw : null,
       pace: rideOptions.tempo && !S.paused && !S.counting ? (effTargetWatt != null ? {w: effTargetWatt} : {g: S.gear}) : null
@@ -5499,9 +5805,10 @@ function loop(ts){
     const fs = sampleAt(fDist);
     let m = friendMeshes.get(id);
     if (!m){ m = makeCyclist(f.c, f.n); friendMeshes.set(id, m); }
-    if (Number.isFinite(f.wave) && m.userData.waveSeq !== f.wave){ m.userData.waveSeq = f.wave; m.userData.waveStart = ts; }
+    if (Number.isFinite(f.wave) && m.userData.waveSeq !== f.wave){ m.userData.waveSeq = f.wave; m.userData.waveStart = ts; showFriendBubble(m, f.say, ts); }
     if (f.wave == null) m.userData.waveSeq = null;
     poseWave(m, (ts - (m.userData.waveStart ?? -Infinity)) / 1000);
+    if (ts > m.userData.bubbleUntil) removeFriendBubble(m);
     const pace = now - f.seen < 1800 ? f.pace : null;
     const sub = Number.isFinite(pace?.w) ? `${Math.round(pace.w)} W Ziel`
       : Number.isFinite(pace?.g) ? `Gang ${Math.round(pace.g)} · ${Math.round(fVel * 3.6)} km/h` : '';
@@ -5546,12 +5853,12 @@ function loop(ts){
 
 
   }
-  const socialAvailable = !!roomId && !!mqttClient?.connected && activeIds.size > 0;
+  const socialAvailable = !!roomId && !!mqttClient?.connected && (activeIds.size > 0 || onlineRiders().size > 0);
   if ($('voice-quick').hidden === socialAvailable){
     $('voice-quick').hidden = $('room-chat-toggle').hidden = !socialAvailable;
     if (!socialAvailable){ closeVoicePicker(); setRoomChatOpen(false); }
   }
-  for (const [id, m] of friendMeshes) if (!activeIds.has(id)){ scene.remove(m); friendMeshes.delete(id); }
+  for (const [id, m] of friendMeshes) if (!activeIds.has(id)){ removeFriendBubble(m); scene.remove(m); friendMeshes.delete(id); }
 
   // HUD & Intervall-Banner aktualisieren
   const curSeg = getActiveSegment();
@@ -5607,7 +5914,12 @@ function loop(ts){
 
   // Linke Teilnehmer-Avatar-Leiste aktualisieren
   const avRail = $('avatar-rail');
-  let avHtml = `<button class="av-btn me" type="button"><span class="av-dot" style="background:#4ade80">DU</span><span class="av-meta"><span class="av-name">${esc(S.name)}</span><span class="av-sub">${(totalM/1000).toFixed(2)} km</span></span></button>`;
+  if (qtPublicRide && !qtDirectoryClient) qtStartDirectory();
+  const others = onlineRiders();
+  let avHtml = '';
+  for (const [id, o] of others) avHtml += `<button class="av-btn remote" type="button" data-remote="${esc(id)}" aria-label="${esc(o.n)} ist online"><span class="av-dot" style="border-color:${esc(o.c)};background:${esc(o.c)}55">${esc(o.n.slice(0,2).toUpperCase())}</span><span class="av-meta"><span class="av-name">${esc(o.n)}</span><span class="av-sub">online</span></span></button>`;
+  if (flyId && !others.has(flyId)) closeFly();
+  avHtml += `<button class="av-btn me" type="button"><span class="av-dot" style="background:#4ade80">DU</span><span class="av-meta"><span class="av-name">${esc(S.name)}</span><span class="av-sub">${(totalM/1000).toFixed(2)} km</span></span></button>`;
   for (const [id, f] of friends){
     const ini = (f.n || '?').slice(0, 2).toUpperCase();
     const fDist = f.d + (f.v || 0) * Math.min(2, (now - f.seen) / 1000);
