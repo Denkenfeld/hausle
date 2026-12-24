@@ -515,7 +515,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #editor-modal .ed-pane{display:flex;flex-direction:column;gap:14px}
 .lib-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lib-bar input[type="search"]{flex:1 1 180px;min-width:0}
-.lib-bar select{flex:0 1 190px;min-width:0}
+#editor-modal #lib-sort{flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center}
 .lib-bar-acts{display:flex;gap:8px;flex-wrap:wrap}
 .lib-sec-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 0;font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
@@ -1182,12 +1182,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <div class="ed-pane" id="ed-pane-lib" role="tabpanel" hidden>
         <div class="lib-bar">
           <input id="lib-search" type="search" placeholder="Trainings durchsuchen…">
-          <select id="lib-sort" aria-label="Sortierung">
-            <option value="manual">Eigene Reihenfolge</option>
-            <option value="name">Name (A–Z)</option>
-            <option value="time">Dauer (kurz → lang)</option>
-            <option value="dist">Distanz (kurz → lang)</option>
-          </select>
+          <button class="ed-btn" id="lib-sort" type="button" value="manual" title="Sortierung: Eigene Reihenfolge" aria-label="Sortierung: Eigene Reihenfolge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button>
           <div class="lib-bar-acts">
             <button class="ed-btn accent" id="lib-new" type="button">+ Neu</button>
             <button class="ed-btn" id="ed-upload" type="button">↑ Importieren</button>
@@ -2380,7 +2375,23 @@ $('ed-close').addEventListener('click', () => $('editor-modal').classList.add('h
 $('ed-route-name').addEventListener('input', e => { edDraft.name = e.target.value; });
 $('ed-laps').addEventListener('input', e => { edDraft.laps = clamp(parseInt(e.target.value, 10) || 0, 0, 99); renderEditorChart(); });
 $('lib-search').addEventListener('input', renderLibrary);
-$('lib-sort').addEventListener('change', renderLibrary);
+// Ein Tipp schaltet zur nächsten Sortierung
+const LIB_SORTS = [
+  ['manual', 'Eigene Reihenfolge', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg>'],
+  ['name', 'Name (A–Z)', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l4-7 4 7M4.5 8.5h5M4 14h6l-6 6h6M17 5v14m-3-3 3 3 3-3"/></svg>'],
+  ['time', 'Dauer (kurz → lang)', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="7"/><path d="M9 8v4l2.5 2M20 5v14m-2.5-3 2.5 3 2.5-3"/></svg>'],
+  ['dist', 'Distanz (kurz → lang)', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><path d="M7 18h4a3 3 0 0 0 0-6H8a2 2 0 0 1 0-6h2M19 5v14m-2.5-3 2.5 3 2.5-3"/></svg>']
+];
+$('lib-sort').addEventListener('click', () => {
+  const btn = $('lib-sort');
+  const [value, label, icon] = LIB_SORTS[(LIB_SORTS.findIndex(x => x[0] === btn.value) + 1) % LIB_SORTS.length];
+  btn.value = value;
+  btn.innerHTML = icon;
+  btn.title = 'Sortierung: ' + label;
+  btn.setAttribute('aria-label', btn.title);
+  renderLibrary();
+  toast(btn.title);
+});
 $('lib-new').addEventListener('click', () => {
   edPresetIdx = -1; edOrigKey = ''; edCheckSoon();
   edDraft = sanitizeCfg({
