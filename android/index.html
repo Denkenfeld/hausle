@@ -447,6 +447,100 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 :is(#start-screen,#editor-modal) :is(button,input,select):focus-visible{outline:3px solid #ad4b19;outline-offset:2px}
 @media(max-width:680px){.qt-home-grid{grid-template-columns:minmax(0,1fr)}.qt-devices{grid-row:1}}
 @media(max-width:520px){#editor-modal .ed-head-acts{width:100%}#editor-modal .ed-top-bar{grid-template-columns:minmax(0,1fr)}#editor-modal .ed-foot>div{flex:1;justify-content:flex-end;flex-wrap:wrap}#editor-modal .seg-acts{flex-basis:100%;justify-content:flex-end}#ed-preset{flex-basis:65%}}
+.ed-menu-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;width:100%;align-items:stretch}
+#start-screen .ed-menu-grid .ed-open-btn{grid-column:1;width:100%;max-width:none;margin:0;padding:11px 14px;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left}
+.ed-open-head{display:flex;align-items:center;gap:6px;width:100%;padding-bottom:7px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted)}
+.qt-home-head-acts{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#start-screen #btn-profile{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;min-width:44px;min-height:44px;padding:0 10px;border-radius:var(--r-ctl,12px);border:1px solid var(--ui-line,var(--border));background:var(--ui-soft,#fffaf4);color:var(--ui-text,var(--text));cursor:pointer}
+#start-screen #btn-profile:hover{background:#eeddcd;border-color:#a66b54}
+.qt-ride-label{font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0}
+.qt-ride .ed-menu-grid{margin-top:0}
+.qt-recent-wrap{margin-top:0;display:flex;flex-direction:column;gap:8px}
+.qt-recent-list{display:flex;flex-direction:column;gap:8px}
+.qt-recent-card{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--border);background:#fffaf4}
+.qt-recent-card.is-active{border-color:#c85a1e;box-shadow:0 0 0 1.5px #c85a1e30}
+.qt-recent-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:6px;width:100%;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.qt-recent-btn:hover .qt-recent-name{color:#773313}
+.qt-recent-name{grid-column:1;grid-row:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt-recent-dur{grid-column:2;grid-row:1;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.qt-recent-svg{grid-column:1 / 3;grid-row:2;width:100%;height:28px;background:#faf1e8;border:1px solid #ecdcc8;border-radius:6px;display:block}
+.qt-recent-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid #ecdcc8}
+#start-screen .qt-recent-acts button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:#f8ede3;color:var(--text);font-family:inherit;font-size:13.5px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
+#start-screen .qt-recent-acts button:hover{background:var(--qt-tint);color:#773313;border-color:#b98761}
+#start-screen .qt-recent-acts button.is-start{background:#b44914;color:#fff;border-color:#b44914}
+#start-screen .qt-recent-acts button.is-start:hover{background:#94390d;color:#fff}
+.qt-save-ico{display:inline-flex;align-items:center;flex:none;margin-right:4px;vertical-align:-2px;opacity:.85}
+.qt-save-ico.unsaved{opacity:.55}
+#start-screen #btn-start{display:none!important}
+#start-screen .qt-launch{justify-items:stretch;align-content:start}
+#start-screen .qt-launch .qt-ride-label{margin:0}
+#start-screen .qt-launch #qt-resume-label,#start-screen .qt-launch #qt-online-label{margin-top:6px}
+#start-screen .qt-launch #btn-resume{margin-top:0}
+.qt-ride .qt-recent-wrap{margin-top:0}
+@media(min-width:781px){#start-screen .qt-ride{gap:12px}#start-screen .qt-ride #btn-manage-trainings{margin-top:auto}}
+#qt-current-card{background:linear-gradient(145deg,#c95a22,#98330b);border-color:#842a08;color:#fff;box-shadow:0 6px 18px #98330b38}
+#qt-current-card .qt-recent-btn{color:#fff}
+#qt-current-card .qt-recent-btn:hover .qt-recent-name{color:#fff}
+#qt-current-card .qt-recent-dur{color:#ffe4d2}
+#qt-current-card .qt-recent-svg{background:transparent;border:0;border-bottom:1px solid #ffffff50;border-radius:0;overflow:visible;filter:drop-shadow(0 0 3px #ffb27a99)}
+#qt-current-card .qt-recent-svg polygon{fill:#ffa566;fill-opacity:.42;stroke:#ffd9b0;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#qt-current-card .qt-recent-svg polyline{stroke:#ffe3c4}
+#qt-current-card .qt-recent-acts{border-top-color:#ffffff2e}
+#start-screen #qt-current-card .qt-recent-acts button{background:#ffffff1f;color:#fff;border-color:#ffffff3d}
+#start-screen #qt-current-card .qt-recent-acts button:hover{background:#ffffff36;color:#fff;border-color:#ffffff66}
+#start-screen #qt-current-card .qt-recent-acts button.is-start{background:#fff;color:#98330b;border-color:#fff;font-weight:700}
+#start-screen #qt-current-card .qt-recent-acts button.is-start:hover{background:#fff3ea;color:#7c2706}
+#start-screen #btn-manage-trainings{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;padding:12px 16px;border-radius:12px;border:1px solid #842a08;background:linear-gradient(145deg,#c95a22,#98330b);color:#fff;font-family:inherit;font-size:15.5px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 4px 12px #98330b30}
+#start-screen #btn-manage-trainings svg{position:absolute;left:16px;width:20px;height:20px}
+#start-screen #btn-manage-trainings:hover{filter:brightness(1.06);color:#fff}
+#profile-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:16px;background:#38241980}
+#profile-modal.hidden{display:none}
+.prof-card{width:min(420px,100%);background:#fffaf4;color:#34261d;border:1px solid #deccbd;border-radius:18px;padding:18px;box-shadow:0 16px 50px #0005;display:flex;flex-direction:column;gap:14px}
+.prof-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prof-head h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px;color:#34261d}
+.prof-field{display:flex;flex-direction:column;gap:5px}
+.prof-field label{font-size:13px;font-weight:600;color:#735d4d}
+.prof-field input{width:100%;background:#fff;color:#34261d;border:1px solid #deccbd;border-radius:12px;min-height:44px;font-size:16px;padding:8px 10px;color-scheme:light}
+.prof-field input::placeholder{color:#735d4d;opacity:.8}
+.prof-foot{display:flex;justify-content:flex-end}
+#profile-modal #prof-close{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #deccbd;background:#f5e8dc;color:#34261d}
+#profile-modal #prof-done{min-height:48px;padding:0 24px;border-radius:12px;border:1px solid #883420;background:#883420;color:#fff}
+#profile-modal :is(button,input):focus-visible{outline:3px solid #ad4b19;outline-offset:2px}
+
+#start-screen .ed-menu-grid .ed-share-menu{grid-column:2;margin:0;height:auto;min-width:74px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;border-radius:12px}
+#editor-modal .ed-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#eedbcc;border:1px solid var(--border)}
+#editor-modal .ed-tab{border:0;background:transparent;color:var(--text);font:700 14px/1 inherit;padding:9px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+#editor-modal .ed-tab[aria-selected="true"]{background:#fffaf4;color:#773313;box-shadow:0 1px 3px #38241920}
+#editor-modal .ed-tab-cnt{font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--qt-tint);color:#773313}
+#editor-modal .ed-pane[hidden]{display:none}
+#editor-modal .ed-pane{display:flex;flex-direction:column;gap:14px}
+.lib-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lib-bar input[type="search"]{flex:1 1 180px;min-width:0}
+.lib-bar select{flex:0 1 190px;min-width:0}
+.lib-bar-acts{display:flex;gap:8px;flex-wrap:wrap}
+.lib-sec-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 0;font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.lib-card{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;transition:border-color .15s}
+.lib-card.is-active{border-color:#c85a1e;box-shadow:0 0 0 2px #c85a1e24}
+.lib-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.lib-card-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.25;word-break:break-word}
+.lib-pill{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#c85a1e;color:#fff}
+.lib-meta{font-size:12px;color:var(--muted);line-height:1.35}
+.lib-svg{width:100%;height:50px;background:#faf1e8;border:1px solid #ecdcc8;border-radius:9px;display:block}
+.lib-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:2px}
+#editor-modal .lib-acts .ed-btn{min-height:36px;padding:6px 10px;font-size:13px}
+#editor-modal .lib-acts .ed-btn.pri{background:#b44914;color:#fff;border-color:#b44914}
+#editor-modal .lib-acts .ed-btn.pri:hover{background:#94390d;color:#fff}
+#editor-modal .lib-acts .ed-btn.icon-only{min-width:36px;padding:6px}
+#editor-modal .lib-acts .ed-btn.del{color:#9e2626}
+.lib-empty{padding:16px;text-align:center;color:var(--muted);background:#faf1e8;border:1px dashed var(--border);border-radius:12px;font-size:13px}
+.ed-savebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#f8ede3;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.ed-savebar-info{font-size:13px;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ed-savebar-info small{color:var(--muted)}
+.ed-savebar-acts{display:flex;flex-wrap:wrap;gap:6px}
+#editor-modal .ed-savebar-acts .ed-btn{min-height:38px;padding:6px 10px;font-size:13px}
+@media(max-width:380px){.ed-menu-grid{grid-template-columns:minmax(0,1fr)}.ed-menu-grid .ed-share-menu{grid-column:1;flex-direction:row;min-height:42px}}
+
 
 #start-screen .qt-brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 #start-screen .qt-brand .logo{margin:0;font-size:clamp(26px,4.7vw,36px)}
@@ -471,9 +565,9 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 @media (min-width:781px){
   .qt-devices,.qt-ride{align-self:stretch}
   .qt-ride{display:flex;flex-direction:column}
-  #start-screen .qt-ride .ed-menu-row{flex:1;flex-direction:column;align-items:stretch}
-  #start-screen .qt-ride .ed-open-btn{flex:0 0 auto;justify-content:center}
-  #start-screen .qt-ride .ed-share-menu{margin-top:auto;min-height:44px;width:100%}
+  #start-screen .qt-ride .ed-menu-grid{flex:1}
+  #start-screen .qt-ride .ed-open-btn{justify-content:flex-start}
+  #start-screen .qt-ride .ed-share-menu{margin:0;height:100%;align-self:stretch}
 }
 #start-screen #btn-start::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(112deg,transparent 36%,#ffffff18 44%,#ffffff52 50%,#ffffff18 56%,transparent 64%);transform:translateX(-115%);animation:qt-start-shine 4.8s ease-in-out infinite}
 #start-screen #btn-start:disabled::after{animation-play-state:paused}
@@ -695,11 +789,15 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #qt-home-riders:empty{display:none}
 #qt-home-riders article{display:grid;gap:6px;min-width:0;padding:10px;border:1px solid #d5b79e;border-radius:12px;text-align:left}
 #qt-home-riders strong,#qt-home-riders p{margin:0;overflow-wrap:anywhere}
+#qt-home-riders strong{display:flex;align-items:center;gap:8px}
+.qt-online-dot{width:10px;height:10px;border-radius:50%;background:#2fa85b;flex:none;box-shadow:0 0 0 0 rgba(47,168,91,.55);animation:qt-online-pulse 1.9s ease-out infinite}
+@keyframes qt-online-pulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(47,168,91,.55)}65%{transform:scale(1.08);box-shadow:0 0 0 7px rgba(47,168,91,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(47,168,91,0)}}
+@media(prefers-reduced-motion:reduce){.qt-online-dot{animation:none}}
 #qt-home-riders p{font-size:12px;opacity:.8}
 #qt-home-riders svg{display:block;width:100%;height:34px;border-radius:8px;background:#8c3c25}
 #qt-home-riders button{min-height:44px;border:0;border-radius:10px;padding:6px 10px;background:#276044;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #qt-home-riders button+button{background:#f0e2d4;color:#34261d}
-.qt-launch .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;font-size:13px}
+.qt-devices .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;font-size:13px}
 #qt-home-visible{display:inline-flex;align-items:center;gap:7px;min-height:44px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 #qt-home-visible i{display:block;position:relative;width:42px;height:24px;border-radius:20px;background:#a19084}
 #qt-home-visible i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
@@ -768,13 +866,13 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen #qt-start-profile polygon{fill:#ffa566;fill-opacity:.42;stroke:#ffd9b0;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #start-screen #qt-start-profile polyline{stroke:#ffe3c4}
 #qt-start-axis{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
-.qt-launch .qt-visibility{flex-wrap:nowrap;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
-.qt-launch .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
+.qt-devices .qt-visibility{flex-wrap:nowrap;margin-top:12px;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
+.qt-devices .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
 #start-screen #qt-home-visible[aria-checked=true] i{background:#c8602f}
 #start-screen #btn-start>:is(#qt-start-route,#qt-start-duration){grid-column:1/-1;text-align:center}
 #start-screen #btn-start>#qt-start-duration{margin-top:2px}
-.qt-launch .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
-.qt-launch .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
+.qt-devices .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
+.qt-devices .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
 /* Plus in einer Flucht mit den Leuchtpunkten */
 #start-screen .qt-devices :is(.conn-btn,#btn-other-trainer){padding-right:18px}
 #start-screen #btn-other-trainer .qt-ftms-plus{flex:0 0 24px;width:24px;margin:0;text-align:center}
@@ -782,7 +880,8 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen .qt-home-grid>.qt-panel:is(.qt-devices,.qt-launch,.qt-ride){padding:clamp(14px,3vw,24px)}
 #start-screen .qt-home-grid>.qt-panel h2{height:44px;line-height:44px;margin:0;white-space:nowrap}
 #start-screen .qt-devices .qt-dev-head{margin-bottom:12px}
-#start-screen .qt-home-grid>.qt-panel.qt-ride>h2{margin-bottom:12px}
+#start-screen .qt-home-grid>.qt-panel.qt-ride{display:flex;flex-direction:column;gap:12px}
+#start-screen .qt-home-grid>.qt-panel.qt-ride>h2{margin-bottom:0}
 #start-screen .qt-home-grid>.qt-panel.qt-launch>h2{margin-bottom:2px}
 .qt-launch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
 #start-screen #btn-free{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);background:var(--ui-soft);color:var(--ui-text);font:650 14px var(--font);cursor:pointer;white-space:nowrap}
@@ -809,6 +908,8 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 .st-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .st-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #st-range button[aria-pressed=true]{background:#883420!important;color:#fff!important}
+.st-mchip{display:inline-flex;align-items:center;gap:6px}
+.st-mchip button[data-month]{min-width:52px;padding-left:18px;padding-right:18px}
 #st-body h4{margin:18px 0 8px;font-size:14px}
 .st-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
 .st-b{padding:9px;border-radius:12px;background:#88342012;text-align:center}
@@ -861,29 +962,39 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 
 <!-- START SCREEN -->
 <div id="start-screen">
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><button type="button" id="qt-page-reload"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><span>Neu laden</span></button></div>
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"><button type="button" id="qt-page-reload"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><span>Neu laden</span></button><button type="button" id="btn-profile" title="Fahrername &amp; FTP bearbeiten" aria-label="Fahrerprofil bearbeiten"><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></button></div></div>
   <div id="invite-banner" class="invite-banner hidden"></div>
 <div class="qt-home-grid">
-<section class="qt-panel qt-launch"><div class="qt-launch-head"><h2>Training starten</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button><button type="button" id="btn-resume" hidden>
-<span class="rs-head"><b>⏸ Abgebrochenes Training fortsetzen</b><span id="rs-left"></span></span>
+<section class="qt-panel qt-launch"><div class="qt-launch-head"><h2>Training starten</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
+  <div class="qt-ride-label">Aktuelles Training <span class="lib-pill" id="qt-current-invite" hidden style="margin-left:6px;vertical-align:middle">Einladung</span></div>
+  <div class="qt-recent-card is-active" id="qt-current-card">
+    <button type="button" class="qt-recent-btn" id="btn-current-edit-top">
+      <span class="qt-recent-name"><span class="qt-save-ico" id="qt-current-save-ico"></span><span id="menu-route-name">Standard 2 km</span></span>
+      <span class="qt-recent-dur" id="qt-current-dur"></span>
+      <span class="ed-badge" id="ed-summary-badge" hidden>2 Abschnitte · 2 Runden</span>
+      <svg class="qt-recent-svg" id="qt-route-mini" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </button>
+    <div class="qt-recent-acts">
+      <button type="button" class="is-start" id="btn-current-start"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>Start</button>
+      <button type="button" id="btn-open-editor">Edit</button>
+      <button type="button" id="btn-share-menu" title="Route teilen">Share</button>
+    </div>
+  </div>
+<div class="qt-ride-label" id="qt-resume-label" hidden>Abgebrochene Fahrt</div>
+<button type="button" id="btn-resume" hidden>
+<span class="rs-head"><b><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Abgebrochenes Training fortsetzen</b><span id="rs-left"></span></span>
 <span id="rs-name"></span>
 <svg id="rs-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
 <span id="rs-progress"></span><span id="rs-when"></span></button>
+<div class="qt-ride-label" id="qt-online-label" hidden>Gerade online</div>
 <div id="qt-home-riders" aria-label="Fahrer, die gerade online sind"></div>
-<div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div></section><section class="qt-panel qt-ride"><h2>Fahrt vorbereiten</h2>  <div class="name-row name-row-after-lb">
-    <label for="rider-name">Fahrername</label>
-    <input id="rider-name" type="text" maxlength="16" placeholder="Dein Name (für Freunde)">
+</section><section class="qt-panel qt-ride">
+  <h2>Alle Trainings</h2>
+  <div class="qt-recent-wrap">
+    <div class="qt-ride-label">Letzte Trainings</div>
+    <div class="qt-recent-list" id="qt-recent-list"></div>
   </div>
-  <div class="name-row"><label for="ftp" style="align-self:center;font-size:13px;color:var(--muted);flex:1">Dein FTP in Watt (für Trainingszonen)</label><input id="ftp" type="number" min="80" max="500" inputmode="numeric" style="flex:0 0 90px"></div>
-    <div class="ed-menu-row">
-    <button class="ed-open-btn" id="btn-open-editor" type="button">
-      <div class="ed-route-title qt-icon-label"><svg class="qt-line-icon " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.3-.9L20 7.4a2 2 0 0 0-3.4-3.4L5 15.7 4 20zM12 20h8"/></svg><span id="menu-route-name">Standard 2 km</span></div>
-      <span class="ed-badge" id="ed-summary-badge">2 Abschnitte · 2 Runden</span>
-      <svg id="qt-route-mini" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
-    </button>
-    <button class="ed-share-menu" id="btn-share-menu" type="button" title="Route teilen">↗ Teilen</button>
-  </div>
-
+  <button type="button" id="btn-manage-trainings"><svg class="qt-line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Trainings verwalten</span></button>
 </section>
 <section class="qt-panel qt-devices"><div class="qt-dev-head"><h2>Geräte verbinden</h2><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
     <button class="conn-btn" id="btn-bike" type="button">
@@ -899,7 +1010,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <div class="conn-dot"></div>
     </button>
   </div>
-<button class="lb-exp" id="btn-other-trainer" type="button"><span class="qt-ftms-label">Andere FTMS-Trainer<span class="qt-ftms-brands">Elite / Tacx / Saris / JetBlack<span id="meta-other-trainer"></span></span></span><span class="qt-ftms-plus" aria-hidden="true">+</span></button></section>  <div class="lb-card" id="stats-card">
+<button class="lb-exp" id="btn-other-trainer" type="button"><span class="qt-ftms-label">Andere FTMS-Trainer<span class="qt-ftms-brands">Elite / Tacx / Saris / JetBlack<span id="meta-other-trainer"></span></span></span><span class="qt-ftms-plus" aria-hidden="true">+</span></button><div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div></section>  <div class="lb-card" id="stats-card">
   <div class="st-top"><h3><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><path d="M4 20h16M7 17v-6m5 6V5m5 12v-9"/></svg> Statistiken</h3><button class="lb-exp" id="btn-lb-export" type="button">⬇ CSV</button></div>
   <div class="st-chips" id="st-range"></div>
   <div id="st-body"></div>
@@ -916,7 +1027,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 </div>
 <div class="lb-card" id="apk-card" style="grid-area:auto;grid-column:1/-1">
     <div class="lb-head"><h3>Download für Android</h3></div>
-    <a class="lb-exp" id="apk-link" href="roomrider.apk" download style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none">⬇ roomrider.apk</a>
+    <a class="lb-exp" id="apk-link" href="roomrider.apk" download style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none"><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>roomrider.apk</a>
     <div class="lb-empty" id="apk-date" style="padding:8px 0 0;text-align:left"></div>
   </div>
 <script>
@@ -1046,63 +1157,106 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 <div id="editor-modal" class="hidden">
   <div class="ed-card">
     <div class="ed-head">
-      <h2 class="qt-icon-label"><svg class="qt-line-icon " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.3-.9L20 7.4a2 2 0 0 0-3.4-3.4L5 15.7 4 20zM12 20h8"/></svg><span>Trainingseditor</span></h2>
+      <div class="ed-tabs" role="tablist" aria-label="Trainingsverwaltung">
+        <button class="ed-tab" id="ed-tab-lib" type="button" role="tab" aria-selected="false" aria-controls="ed-pane-lib"><svg class="qt-line-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Trainings <span class="ed-tab-cnt" id="lib-count">0</span></button>
+        <button class="ed-tab" id="ed-tab-edit" type="button" role="tab" aria-selected="true" aria-controls="ed-pane-edit"><svg class="qt-line-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.3-.9L20 7.4a2 2 0 0 0-3.4-3.4L5 15.7 4 20z"/></svg>Bearbeiten</button>
+      </div>
       <div class="ed-head-acts">
-        <button class="ed-btn accent" id="ed-share" type="button">↗ Teilen</button>
-        <button class="ed-btn accent" id="ed-download" type="button">↓ Exportieren</button>
-        <button class="ed-btn accent" id="ed-upload" type="button">↑ Importieren</button>
         <input type="file" id="ed-file" accept=".json,application/json" class="hidden">
-        <button class="ed-btn" id="ed-close" type="button" aria-label="Editor schließen">✕</button>
+        <button class="ed-btn" id="ed-close" type="button" aria-label="Schließen">✕</button>
       </div>
     </div>
     <div class="ed-body">
-      <div class="ed-top-bar">
-        <div class="ed-field">
-          <label for="ed-route-name">Training:</label>
-          <input id="ed-route-name" type="text" maxlength="28" value="Standard roomrider" style="width:165px">
-        </div>
-        <div class="ed-field">
-          <label for="ed-laps">Runden:</label>
-          <input id="ed-laps" type="number" min="0" max="99" value="2" title="0 = unendlich">
-          <span style="font-size:11px;color:var(--muted)">(0 = ∞)</span>
-        </div>
-        <div class="ed-field">
-          <label for="ed-preset">Vorlage:</label>
-          <button class="ed-btn" id="ed-save-preset" type="button">Als neue Vorlage speichern</button>
-          <select id="ed-preset">
-            <option value="">— Vorlage wählen —</option>
-            <option value="standard">Standard 2 km (Flach + Berg)</option>
-            <option value="hiit">HIIT 30/30 Sprints (Watt)</option>
-            <option value="ramp">Alpen-Rampe (Steigung ↗)</option>
-            <option value="pyramid">Sweet-Spot Pyramide</option>
+      <div class="ed-pane" id="ed-pane-lib" role="tabpanel" hidden>
+        <div class="lib-bar">
+          <input id="lib-search" type="search" placeholder="Trainings durchsuchen…">
+          <select id="lib-sort" aria-label="Sortierung">
+            <option value="manual">Eigene Reihenfolge</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="time">Dauer (kurz → lang)</option>
+            <option value="dist">Distanz (kurz → lang)</option>
           </select>
+          <div class="lib-bar-acts">
+            <button class="ed-btn accent" id="lib-new" type="button">+ Neu</button>
+            <button class="ed-btn" id="ed-upload" type="button">↑ Importieren</button>
+          </div>
         </div>
+        <div class="lib-sec-head"><span>Eigene Trainings</span><span id="lib-custom-cnt">0</span></div>
+        <div class="lib-grid" id="lib-custom-list"></div>
+        <div class="lib-sec-head"><span>Geteilte Routen (Einladungen)</span><span id="lib-shared-cnt">0</span></div>
+        <div class="lib-grid" id="lib-shared-list"></div>
+        <div class="lib-sec-head"><span>Standard-Vorlagen</span><span id="lib-builtin-cnt">4</span></div>
+        <div class="lib-grid" id="lib-builtin-list"></div>
       </div>
 
-      <div class="ed-tools">
-        <span class="ed-tools-label">Werkzeuge</span>
-        <button class="ed-btn" id="ed-tool-mirror" type="button" title="Spiegelt alle Abschnitte als Pyramide">🪞 Pyramide spiegeln</button>
-        <button class="ed-btn" id="ed-tool-scale" type="button" title="Alle Watt-Werte prozentual anpassen">⚡ Watt skalieren</button>
-        <button class="ed-btn" id="ed-tool-cool" type="button" title="Fügt 2 Min lockeres Ausfahren an">❄ Cooldown +2m</button>
-        <button class="ed-btn" id="ed-tool-rev" type="button" title="Reihenfolge umkehren">⇅ Umkehren</button>
-      </div>
-
-      <div class="ed-preview">
-        <div class="ed-preview-head">
-          <span>📈 Trainingsprofil (1 Runde)</span>
-          <div class="ed-preview-stats" id="ed-stats"></div>
+      <div class="ed-pane" id="ed-pane-edit" role="tabpanel">
+        <div class="ed-savebar">
+          <div class="ed-savebar-info" id="ed-savebar-info"><span>Aktuelles Training</span></div>
+          <div class="ed-savebar-acts">
+            <button class="ed-btn accent" id="ed-update-preset" type="button" hidden>Überschreiben</button>
+            <button class="ed-btn" id="ed-save-preset" type="button">Als neue Vorlage</button>
+            <button class="ed-btn" id="ed-share" type="button">↗ Teilen</button>
+            <button class="ed-btn" id="ed-download" type="button">↓ Exportieren</button>
+          </div>
         </div>
-        <svg id="ed-chart" viewBox="0 0 600 96" preserveAspectRatio="none"></svg>
-      </div>
 
-      <section class="qt-segments"><h3>Trainingsabschnitte</h3><div class="ed-list" id="ed-list"></div></section>
+        <div class="ed-top-bar">
+          <div class="ed-field">
+            <label for="ed-route-name">Training:</label>
+            <input id="ed-route-name" type="text" maxlength="28" value="Standard roomrider" style="width:165px">
+          </div>
+          <div class="ed-field">
+            <label for="ed-laps">Runden:</label>
+            <input id="ed-laps" type="number" min="0" max="99" value="2" title="0 = unendlich">
+            <span style="font-size:11px;color:var(--muted)">(0 = ∞)</span>
+          </div>
+        </div>
+
+        <div class="ed-tools">
+          <span class="ed-tools-label">Werkzeuge</span>
+          <button class="ed-btn" id="ed-tool-mirror" type="button" title="Spiegelt alle Abschnitte als Pyramide">Pyramide spiegeln</button>
+          <button class="ed-btn" id="ed-tool-scale" type="button" title="Alle Watt-Werte prozentual anpassen">Watt skalieren</button>
+          <button class="ed-btn" id="ed-tool-cool" type="button" title="Fügt 2 Min lockeres Ausfahren an">Cooldown +2m</button>
+          <button class="ed-btn" id="ed-tool-rev" type="button" title="Reihenfolge umkehren">Umkehren</button>
+        </div>
+
+        <div class="ed-preview">
+          <div class="ed-preview-head">
+            <span>Trainingsprofil (1 Runde)</span>
+            <div class="ed-preview-stats" id="ed-stats"></div>
+          </div>
+          <svg id="ed-chart" viewBox="0 0 600 96" preserveAspectRatio="none"></svg>
+        </div>
+
+        <section class="qt-segments"><h3>Trainingsabschnitte</h3><div class="ed-list" id="ed-list"></div></section>
+      </div>
     </div>
-    <div class="ed-foot">
+    <div class="ed-foot" id="ed-foot-edit">
       <button class="ed-btn accent" id="ed-add" type="button">＋ Abschnitt hinzufügen</button>
       <div style="display:flex;gap:8px">
         <button class="ed-btn" id="ed-reset" type="button">↺ Standard</button>
         <button class="ed-btn pri" id="ed-save" type="button">✓ Übernehmen</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="profile-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="prof-title">
+  <div class="prof-card">
+    <div class="prof-head">
+      <h3 id="prof-title"><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>Fahrerprofil</h3>
+      <button class="ed-btn" id="prof-close" type="button" aria-label="Schließen">✕</button>
+    </div>
+    <div class="prof-field">
+      <label for="rider-name">Fahrername</label>
+      <input id="rider-name" type="text" maxlength="16" placeholder="Dein Name (für Freunde)">
+    </div>
+    <div class="prof-field">
+      <label for="ftp">Dein FTP in Watt (für Trainingszonen)</label>
+      <input id="ftp" type="number" min="80" max="500" inputmode="numeric">
+    </div>
+    <div class="prof-foot">
+      <button class="ed-btn pri" id="prof-done" type="button">Fertig</button>
     </div>
   </div>
 </div>
@@ -1795,7 +1949,7 @@ function saveRouteCfg(cfg){
   if (changed && (roomId || openedInvitation)) leaveRoomForRouteChange();
   routeCfg = next;
   if (!openedInvitation) { try { localStorage.setItem(CFG_KEY, JSON.stringify(routeCfg)); } catch {} }
-  updateStartBadge();
+  updateStartBadge(); if (typeof renderRecentTrainings === 'function') renderRecentTrainings();
 }
 
 // „Aktuelle Route“ nur anbieten, wenn sie nirgends gespeichert ist
@@ -1915,44 +2069,382 @@ function renderEditorList(){
 }
 
 const PRESET_KEY = 'qt_custom_presets_v1';
+let edPresetIdx = -1;
 function loadCustomPresets(){
   try { const a = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]'); return Array.isArray(a) ? a : []; }
   catch { return []; }
 }
+function saveCustomPresets(arr){
+  localStorage.setItem(PRESET_KEY, JSON.stringify(arr.map(sanitizeCfg)));
+}
+const SHARED_KEY = 'qt_shared_routes_v1';
+function loadSharedRoutes(){
+  try { const a = JSON.parse(localStorage.getItem(SHARED_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch { return []; }
+}
+function saveSharedRoutes(arr){
+  try { localStorage.setItem(SHARED_KEY, JSON.stringify(arr.slice(0, 20).map(sanitizeCfg))); } catch {}
+}
+function rememberSharedRoute(cfg){
+  if (!cfg || cfg.free) return;
+  const c = sanitizeCfg(cfg), k = encodeCfg(c);
+  const list = loadSharedRoutes().filter(x => encodeCfg(sanitizeCfg(x)) !== k);
+  list.unshift(c);
+  saveSharedRoutes(list);
+}
+function cfgMetrics(cfg){
+  const segs = cfg.segments || [];
+  let lapDist = 0, lapSec = 0, hasWatt = false, hasGrade = false;
+  segs.forEach(s => {
+    if (s.targetType === 'watt') hasWatt = true; else hasGrade = true;
+    if (s.mode === 'time'){ lapSec += s.amount; lapDist += s.amount * 8.5; }
+    else { lapDist += s.amount; lapSec += s.amount / 8.5; }
+  });
+  const mult = cfg.laps > 0 ? cfg.laps : 1;
+  return {
+    distM: lapDist * mult,
+    sec: lapSec * mult,
+    type: hasWatt && hasGrade ? 'Watt & Steigung' : hasWatt ? 'Watt' : 'Steigung',
+    lapsText: cfg.laps === 0 ? '∞ Runden' : (cfg.laps === 1 ? '1 Runde' : cfg.laps + ' Runden')
+  };
+}
+function cfgMetaLine(cfg){
+  const m = cfgMetrics(cfg);
+  const mins = Math.max(1, Math.round(m.sec / 60));
+  const km = (m.distM / 1000).toFixed(1).replace('.', ',');
+  return `ca. ${mins} Min · ${km} km · ${m.lapsText} · ${cfg.segments.length} Abschn. · ${m.type}`;
+}
+function findMatchingPresetIdx(cfg){
+  const list = loadCustomPresets();
+  const key = encodeCfg(sanitizeCfg(cfg));
+  const byCfg = list.findIndex(p => encodeCfg(sanitizeCfg(p)) === key);
+  if (byCfg >= 0) return byCfg;
+  return list.findIndex(p => p.name.trim().toLowerCase() === (cfg.name || '').trim().toLowerCase());
+}
+function syncSaveBar(){
+  const info = $('ed-savebar-info'), upd = $('ed-update-preset');
+  if (!info || !upd) return;
+  const list = loadCustomPresets();
+  const idx = edPresetIdx >= 0 && list[edPresetIdx] ? edPresetIdx : findMatchingPresetIdx(edDraft);
+  if (idx >= 0 && list[idx]){
+    info.innerHTML = `<span>Vorlage: <b>${esc(list[idx].name)}</b></span><small>Änderungen überschreiben oder neu speichern</small>`;
+    upd.hidden = false;
+    upd.dataset.idx = String(idx);
+  } else {
+    const draftName = (edDraft?.name || '').trim() || 'Unbenanntes Training';
+    info.innerHTML = `<span><b>${esc(draftName)}</b></span><small>Noch nicht als eigene Vorlage gespeichert</small>`;
+    upd.hidden = true;
+    delete upd.dataset.idx;
+  }
+}
+function setEditorTab(tab){
+  const isLib = tab === 'lib';
+  $('ed-tab-lib').setAttribute('aria-selected', String(isLib));
+  $('ed-tab-edit').setAttribute('aria-selected', String(!isLib));
+  $('ed-pane-lib').hidden = !isLib;
+  $('ed-pane-edit').hidden = isLib;
+  $('ed-foot-edit').hidden = isLib;
+  if (isLib) renderLibrary(); else syncSaveBar();
+}
+function sortLibraryItems(items, mode){
+  if (mode === 'manual') return items;
+  return [...items].sort((a, b) => {
+    if (mode === 'name') return a.cfg.name.localeCompare(b.cfg.name, 'de');
+    const ma = cfgMetrics(a.cfg), mb = cfgMetrics(b.cfg);
+    return mode === 'time' ? ma.sec - mb.sec : ma.distM - mb.distM;
+  });
+}
+function libCardHtml(item, activeKey, canMove, totalCustom){
+  const c = sanitizeCfg(item.cfg), k = encodeCfg(c), isActive = k === activeKey;
+  const svg = profileSvg(c);
+  const moveBtns = item.custom && canMove
+    ? `<button class="ed-btn icon-only" type="button" data-lib-act="up" data-idx="${item.idx}" title="Nach oben"${item.idx === 0 ? ' disabled' : ''}>↑</button><button class="ed-btn icon-only" type="button" data-lib-act="dn" data-idx="${item.idx}" title="Nach unten"${item.idx === totalCustom - 1 ? ' disabled' : ''}>↓</button>`
+    : '';
+  const extraBtns = item.custom
+    ? `<button class="ed-btn" type="button" data-lib-act="dup" data-idx="${item.idx}" title="Duplizieren">Kopieren</button><button class="ed-btn" type="button" data-lib-act="exp" data-idx="${item.idx}" title="Als JSON exportieren">↓</button>${moveBtns}<button class="ed-btn del icon-only" type="button" data-lib-act="del" data-idx="${item.idx}" title="Löschen">✕</button>`
+    : item.shared
+      ? `<button class="ed-btn" type="button" data-lib-act="save-shared" data-sidx="${item.idx}" title="Als eigene Vorlage speichern">Speichern</button><button class="ed-btn del icon-only" type="button" data-lib-act="del-shared" data-sidx="${item.idx}" title="Entfernen">✕</button>`
+      : `<button class="ed-btn" type="button" data-lib-act="copy-builtin" data-key="${item.key}" title="Als eigene Vorlage speichern">Als Kopie</button>`;
+  const refAttr = item.custom ? `data-idx="${item.idx}"` : item.shared ? `data-sidx="${item.idx}"` : `data-key="${item.key}"`;
+  return `<div class="lib-card${isActive ? ' is-active' : ''}">
+    <div class="lib-card-top"><div class="lib-card-title">${esc(c.name)}</div>${isActive ? '<span class="lib-pill">Aktiv</span>' : ''}</div>
+    <div class="lib-meta">${esc(cfgMetaLine(c))}</div>
+    <svg class="lib-svg" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>
+    <div class="lib-acts">
+      <button class="ed-btn pri" type="button" data-lib-act="use" ${refAttr}>Wählen</button>
+      <button class="ed-btn" type="button" data-lib-act="edit" ${refAttr}>Bearbeiten</button>
+      ${extraBtns}
+    </div>
+  </div>`;
+}
+function renderLibrary(){
+  const customList = loadCustomPresets();
+  const sharedList = loadSharedRoutes();
+  const builtins = Object.entries(PRESETS).map(([key, cfg]) => ({ custom: false, shared: false, key, cfg }));
+  const q = ($('lib-search')?.value || '').trim().toLowerCase();
+  const sortMode = $('lib-sort')?.value || 'manual';
+  const activeKey = encodeCfg(sanitizeCfg(routeCfg));
+  const filterFn = item => !q || item.cfg.name.toLowerCase().includes(q) || cfgMetaLine(item.cfg).toLowerCase().includes(q);
+  const customItems = sortLibraryItems(customList.map((cfg, idx) => ({ custom: true, shared: false, idx, cfg })).filter(filterFn), sortMode);
+  const sharedItems = sortLibraryItems(sharedList.map((cfg, idx) => ({ custom: false, shared: true, idx, cfg })).filter(filterFn), sortMode);
+  const builtinItems = sortLibraryItems(builtins.filter(filterFn), sortMode);
+  const canMove = sortMode === 'manual' && !q;
+  $('lib-count').textContent = String(customList.length + sharedList.length + builtins.length);
+  $('lib-custom-cnt').textContent = String(customList.length);
+  $('lib-shared-cnt').textContent = String(sharedList.length);
+  $('lib-builtin-cnt').textContent = String(builtins.length);
+  $('lib-custom-list').innerHTML = customItems.length
+    ? customItems.map(it => libCardHtml(it, activeKey, canMove, customList.length)).join('')
+    : `<div class="lib-empty">${q ? 'Keine eigenen Trainings für diese Suche.' : 'Noch keine eigenen Trainings gespeichert. Erstelle mit „+ Neu“ ein Training oder speichere dein aktuelles im Editor.'}</div>`;
+  $('lib-shared-list').innerHTML = sharedItems.length
+    ? sharedItems.map(it => libCardHtml(it, activeKey, false, 0)).join('')
+    : `<div class="lib-empty">${q ? 'Keine geteilten Routen für diese Suche.' : 'Noch keine Einladungs-Routen empfangen. Öffnest du künftig einen Einladungslink, landet die Route automatisch hier.'}</div>`;
+  $('lib-builtin-list').innerHTML = builtinItems.length
+    ? builtinItems.map(it => libCardHtml(it, activeKey, false, 0)).join('')
+    : '<div class="lib-empty">Keine Standard-Vorlagen für diese Suche.</div>';
+}
 function refreshPresets(){
-  const select = $('ed-preset');
-  select.querySelector('optgroup[data-custom]')?.remove();
-  const group = document.createElement('optgroup');
-  group.label = 'Eigene Trainingsvorlagen'; group.dataset.custom = '';
-  loadCustomPresets().forEach((p, i) => group.append(new Option(p.name, 'custom:' + i)));
-  if (group.children.length) select.append(group);
+  renderLibrary();
+  syncSaveBar();
   syncBackupPlan();
+  if (typeof renderRecentTrainings === 'function') renderRecentTrainings();
 }
 $('ed-save-preset').addEventListener('click', () => {
   const name = prompt('Name der neuen Trainingsvorlage:', edDraft.name);
   if (!name?.trim()) return;
   const p = sanitizeCfg({ ...edDraft, name: name.trim() });
   try {
-    localStorage.setItem(PRESET_KEY, JSON.stringify([...loadCustomPresets(), p]));
+    const list = loadCustomPresets();
+    list.push(p);
+    saveCustomPresets(list);
+    edPresetIdx = list.length - 1;
+    edDraft.name = p.name;
+    $('ed-route-name').value = p.name;
     refreshPresets(); toast('Vorlage „' + p.name + '“ gespeichert');
   } catch { toast('Vorlage konnte nicht gespeichert werden.'); }
 });
-function openEditor(){
-  refreshPresets();
+$('ed-update-preset').addEventListener('click', () => {
+  const idx = Number($('ed-update-preset').dataset.idx);
+  const list = loadCustomPresets();
+  if (!Number.isInteger(idx) || !list[idx]) return;
+  const updated = sanitizeCfg({ ...edDraft, name: (edDraft.name || list[idx].name).trim() });
+  list[idx] = updated;
+  try {
+    saveCustomPresets(list);
+    edPresetIdx = idx;
+    refreshPresets();
+    toast('Vorlage „' + updated.name + '“ aktualisiert');
+  } catch { toast('Vorlage konnte nicht aktualisiert werden.'); }
+});
+function openEditor(tab = 'edit'){
   edDraft = cloneCfg(routeCfg);
+  edPresetIdx = findMatchingPresetIdx(routeCfg);
   renderEditorList();
+  refreshPresets();
+  setEditorTab(tab);
   $('editor-modal').classList.remove('hidden');
 }
 
-$('btn-open-editor').addEventListener('click', openEditor);
+$('btn-open-editor').addEventListener('click', () => openEditor('edit'));
+$('btn-current-edit-top').addEventListener('click', () => openEditor('edit'));
+$('btn-current-start').addEventListener('click', () => {
+  if ($('btn-start').disabled || $('btn-free').disabled) return;
+  launchWithFeedback($('btn-start'), T.connected);
+});
+$('btn-manage-trainings').addEventListener('click', () => openEditor('lib'));
+const closeProfileModal = () => $('profile-modal').classList.add('hidden');
+$('btn-profile').addEventListener('click', () => {
+  $('profile-modal').classList.remove('hidden');
+  $('rider-name').focus();
+});
+$('prof-close').addEventListener('click', closeProfileModal);
+$('prof-done').addEventListener('click', closeProfileModal);
+$('profile-modal').addEventListener('click', e => { if (e.target === $('profile-modal')) closeProfileModal(); });
+
+let qtRecentCache = [];
+function isCfgSaved(cfg){
+  if (!cfg || cfg.free) return false;
+  const k = encodeCfg(sanitizeCfg(cfg));
+  return [...loadCustomPresets(), ...Object.values(PRESETS)].some(p => encodeCfg(sanitizeCfg(p)) === k);
+}
+function saveStatusSvg(saved){
+  return saved
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>';
+}
+function renderRecentTrainings(){
+  const curDur = $('qt-current-dur'), curInv = $('qt-current-invite'), curIco = $('qt-current-save-ico');
+  const activeKey = routeCfg ? encodeCfg(sanitizeCfg(routeCfg)) : '';
+  const activeName = (routeCfg?.name || '').trim().toLowerCase();
+  if (curDur && routeCfg){
+    const mins = Math.max(1, Math.round(cfgMetrics(routeCfg).sec / 60));
+    curDur.textContent = `ca. ${mins} Min`;
+  }
+  if (curInv) curInv.hidden = !(typeof openedInvitation !== 'undefined' && openedInvitation);
+  if (curIco && routeCfg){
+    const saved = isCfgSaved(routeCfg);
+    curIco.className = 'qt-save-ico' + (saved ? '' : ' unsaved');
+    curIco.title = saved ? 'Gespeichert' : 'Noch nicht gespeichert';
+    curIco.innerHTML = saveStatusSvg(saved);
+  }
+  const host = $('qt-recent-list');
+  if (!host) return;
+  const seenKeys = new Set(activeKey ? [activeKey] : []);
+  const seenNames = new Set(activeName ? [activeName] : []);
+  const items = [];
+  const pushCfg = cfg => {
+    if (!cfg || cfg.free) return;
+    const c = sanitizeCfg(cfg), k = encodeCfg(c), nm = (c.name || '').trim().toLowerCase();
+    if (seenKeys.has(k) || (nm && seenNames.has(nm))) return;
+    seenKeys.add(k);
+    if (nm) seenNames.add(nm);
+    items.push({ cfg: c, key: k, saved: isCfgSaved(c) });
+  };
+  try {
+    const lb = JSON.parse(localStorage.getItem('qt_leaderboard_v1') || '[]');
+    if (Array.isArray(lb)){
+      for (const r of lb){
+        const c = (typeof r.cfg === 'string' && decodeCfg(r.cfg))
+          || [...loadCustomPresets(), ...Object.values(PRESETS)].find(x => !x.free && x.name === r.route);
+        if (c) pushCfg(c);
+        if (items.length >= 3) break;
+      }
+    }
+  } catch {}
+  if (items.length < 3) loadCustomPresets().slice().reverse().forEach(c => { if (items.length < 3) pushCfg(c); });
+  if (items.length < 3) Object.values(PRESETS).forEach(c => { if (items.length < 3) pushCfg(c); });
+  qtRecentCache = items.slice(0, 3);
+  host.innerHTML = qtRecentCache.map((it, i) => {
+    const mins = Math.max(1, Math.round(cfgMetrics(it.cfg).sec / 60));
+    const icoTitle = it.saved ? 'Gespeichert' : 'Noch nicht gespeichert';
+    return `<div class="qt-recent-card">
+      <button type="button" class="qt-recent-btn" data-recent="${i}" data-ract="select">
+        <span class="qt-recent-name"><span class="qt-save-ico${it.saved ? '' : ' unsaved'}" title="${icoTitle}">${saveStatusSvg(it.saved)}</span>${esc(it.cfg.name)}</span>
+        <span class="qt-recent-dur">ca. ${mins} Min</span>
+        <svg class="qt-recent-svg" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${profileSvg(it.cfg)}</svg>
+      </button>
+      <div class="qt-recent-acts">
+        <button type="button" class="is-start" data-recent="${i}" data-ract="start"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>Start</button>
+        <button type="button" data-recent="${i}" data-ract="edit">Edit</button>
+        <button type="button" data-recent="${i}" data-ract="share">Share</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('qt-recent-list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-recent]');
+  if (!btn) return;
+  const item = qtRecentCache[Number(btn.dataset.recent)];
+  if (!item) return;
+  const act = btn.dataset.ract || 'select';
+  if (act === 'select' || act === 'edit'){
+    edDraft = cloneCfg(item.cfg);
+    edPresetIdx = findMatchingPresetIdx(item.cfg);
+    renderEditorList();
+    refreshPresets();
+    setEditorTab('edit');
+    $('editor-modal').classList.remove('hidden');
+  } else if (act === 'start'){
+    if ($('btn-start').disabled || $('btn-free').disabled) return;
+    qtOwnRoute = qtOwnRoute || routeCfg;
+    routeCfg = cloneCfg(item.cfg);
+    updateStartBadge();
+    launchWithFeedback($('btn-start'), T.connected);
+  } else if (act === 'share'){
+    const prev = routeCfg;
+    routeCfg = cloneCfg(item.cfg);
+    shareInvite();
+    routeCfg = prev;
+    updateStartBadge();
+  }
+});
+setTimeout(renderRecentTrainings, 0);
+$('ed-tab-lib').addEventListener('click', () => setEditorTab('lib'));
+$('ed-tab-edit').addEventListener('click', () => setEditorTab('edit'));
 $('ed-close').addEventListener('click', () => $('editor-modal').classList.add('hidden'));
-$('ed-route-name').addEventListener('input', e => { edDraft.name = e.target.value; });
+$('ed-route-name').addEventListener('input', e => { edDraft.name = e.target.value; syncSaveBar(); });
 $('ed-laps').addEventListener('input', e => { edDraft.laps = clamp(parseInt(e.target.value, 10) || 0, 0, 99); renderEditorChart(); });
-$('ed-preset').addEventListener('change', e => {
-  const key = e.target.value;
-  const p = key.startsWith('custom:') ? loadCustomPresets()[Number(key.slice(7))] : PRESETS[key];
-  if (p){ edDraft = cloneCfg(p); renderEditorList(); toast('Vorlage „' + p.name + '“ geladen'); }
-  e.target.value = '';
+$('lib-search').addEventListener('input', renderLibrary);
+$('lib-sort').addEventListener('change', renderLibrary);
+$('lib-new').addEventListener('click', () => {
+  edPresetIdx = -1;
+  edDraft = sanitizeCfg({
+    name: 'Neues Training',
+    laps: 1,
+    segments: [{ name: 'Abschnitt 1', mode: 'time', amount: 300, targetType: 'watt', profile: 'linear', startVal: 180, endVal: 180 }]
+  });
+  renderEditorList();
+  setEditorTab('edit');
+  $('ed-route-name').focus();
+  $('ed-route-name').select();
+});
+$('ed-pane-lib').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-lib-act]');
+  if (!btn) return;
+  const act = btn.dataset.libAct;
+  const hasIdx = btn.dataset.idx !== undefined;
+  const hasSidx = btn.dataset.sidx !== undefined;
+  const idx = hasIdx ? Number(btn.dataset.idx) : hasSidx ? Number(btn.dataset.sidx) : -1;
+  const list = loadCustomPresets();
+  const slist = loadSharedRoutes();
+  const cfg = hasIdx ? list[idx] : hasSidx ? slist[idx] : PRESETS[btn.dataset.key];
+  if (!cfg) return;
+  if (act === 'use'){
+    saveRouteCfg(cfg);
+    $('editor-modal').classList.add('hidden');
+    toast('Training „' + routeCfg.name + '“ gewählt');
+  } else if (act === 'edit'){
+    edDraft = cloneCfg(cfg);
+    edPresetIdx = hasIdx ? idx : -1;
+    renderEditorList();
+    setEditorTab('edit');
+  } else if (act === 'dup'){
+    const copy = sanitizeCfg({ ...cloneCfg(cfg), name: (cfg.name + ' Kopie').slice(0, 28) });
+    list.splice(idx + 1, 0, copy);
+    saveCustomPresets(list);
+    refreshPresets();
+    toast('Vorlage dupliziert');
+  } else if (act === 'copy-builtin'){
+    const copy = sanitizeCfg({ ...cloneCfg(cfg), name: (cfg.name + ' (Eigen)').slice(0, 28) });
+    list.push(copy);
+    saveCustomPresets(list);
+    refreshPresets();
+    toast('Als eigene Vorlage gespeichert');
+  } else if (act === 'exp'){
+    const blob = new Blob([JSON.stringify(sanitizeCfg(cfg), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (cfg.name || 'training').replace(/[^a-zA-Z0-9_-]/g, '_') + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } else if (act === 'up' && idx > 0){
+    [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+    saveCustomPresets(list);
+    refreshPresets();
+  } else if (act === 'dn' && idx < list.length - 1){
+    [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+    saveCustomPresets(list);
+    refreshPresets();
+  } else if (act === 'del'){
+    if (!confirm(`Vorlage „${cfg.name}“ wirklich löschen?`)) return;
+    list.splice(idx, 1);
+    if (edPresetIdx === idx) edPresetIdx = -1;
+    else if (edPresetIdx > idx) edPresetIdx--;
+    saveCustomPresets(list);
+    refreshPresets();
+    toast('Vorlage gelöscht');
+  } else if (act === 'save-shared'){
+    const copy = sanitizeCfg(cloneCfg(cfg));
+    list.push(copy);
+    saveCustomPresets(list);
+    refreshPresets();
+    toast('Als eigene Vorlage „' + copy.name + '“ gespeichert');
+  } else if (act === 'del-shared'){
+    slist.splice(idx, 1);
+    saveSharedRoutes(slist);
+    refreshPresets();
+    toast('Geteilte Route entfernt');
+  }
 });
 
 $('ed-list').addEventListener('input', e => {
@@ -2075,7 +2567,9 @@ $('ed-file').addEventListener('change', e => {
     try {
       const parsed = sanitizeCfg(JSON.parse(r.result));
       edDraft = parsed;
+      edPresetIdx = -1;
       renderEditorList();
+      setEditorTab('edit');
       toast('Training „' + parsed.name + '“ geladen!');
     } catch { toast('Ungültige JSON-Datei.'); }
   };
@@ -2107,6 +2601,7 @@ if (sharedCfgParam){
   if (dec){
     routeCfg = dec;
     edDraft = cloneCfg(dec);
+    rememberSharedRoute(dec);
   }
 }
 updateStartBadge();
@@ -2137,7 +2632,7 @@ function profileSvg(cfg){
 function drawStartProfile(){
   const svg = profileSvg(routeCfg);
   $('qt-start-profile').innerHTML = svg;
-  $('qt-route-mini').innerHTML = svg.replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
+  $('qt-route-mini').innerHTML = svg;
 }
 
 function updateSharedStart(){
@@ -4080,7 +4575,7 @@ function qtStopDirectory(){
   clearInterval(qtDirectoryTimer);
   const old = qtDirectoryClient; qtDirectoryClient = null;
   try { old?.end(true); } catch {}
-  qtPresence.clear(); qtHomeKey = ''; $('qt-home-riders').replaceChildren();
+  qtPresence.clear(); qtHomeKey = ''; $('qt-home-riders').replaceChildren(); const ol = $('qt-online-label'); if (ol) ol.hidden = true;
 }
 qtDirectory.addEventListener('close', () => { if (S.running && !qtPublicRide) qtStopDirectory(); });
 
@@ -4091,10 +4586,12 @@ function qtRenderHome(){
   const key = JSON.stringify(rooms.map(([id, r]) => [id, r.count, r.host.n, r.host.cfg]));
   if (key === qtHomeKey) return;
   qtHomeKey = key;
+  const ol = $('qt-online-label'); if (ol) ol.hidden = !rooms.length;
   $('qt-home-riders').replaceChildren(...rooms.map(([id, r]) => {
     const card = document.createElement('article'), title = document.createElement('strong'), detail = document.createElement('p');
     const cfg = r.snapshot.cfg;
-    title.textContent = `🟢 ${r.host.n || 'Fahrer'}` + (r.count > 1 ? ` + ${r.count - 1}` : '') + ' fährt gerade';
+    const dot = document.createElement('span'); dot.className = 'qt-online-dot'; dot.setAttribute('aria-hidden', 'true');
+    title.append(dot, document.createTextNode(`${r.host.n || 'Fahrer'}` + (r.count > 1 ? ` + ${r.count - 1}` : '') + ' fährt gerade'));
     detail.textContent = `${cfg.name} · ${cfg.laps > 0 ? cfg.laps + (cfg.laps === 1 ? ' Runde' : ' Runden') : '∞ Runden'}`;
     const graph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     graph.setAttribute('viewBox', '0 0 300 46'); graph.setAttribute('preserveAspectRatio', 'none'); graph.setAttribute('aria-hidden', 'true');
@@ -4596,7 +5093,7 @@ function renderStats(){
   const cur = inMonth(new Date(), stMonth);
   const label = stMonth.toLocaleDateString('de-DE', stMonth.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'short', year: 'numeric' });
   $('st-range').innerHTML = `<span class="st-mchip"><button type="button" class="lb-exp" data-month="-1" aria-label="Voriger Monat">&lt;</button>${chip(-1, label)}<button type="button" class="lb-exp" data-month="1" aria-label="Nächster Monat"${cur ? ' disabled' : ''}>&gt;</button></span>`
-    + chip(0, 'Alle');
+    + chip(0, 'Alle Trainingsfahrten');
   const all = statAll(), rows = statRows(all);
   const listed = rows;
   if (!all.length){ body.innerHTML = '<div class="lb-empty">Nach deiner ersten Fahrt erscheinen hier deine Statistiken.</div>'; return; }
@@ -4701,7 +5198,7 @@ function applyResume(r){
 }
 function renderResume(){
   const r = loadResume(), btn = $('btn-resume');
-  btn.hidden = !r;
+  btn.hidden = !r; const rl = $('qt-resume-label'); if (rl) rl.hidden = !r;
   if (!r) return;
   const cfg = r.route, segs = cfg.segments;
   const secs = segs.map(x => x.mode === 'time' ? x.amount : x.amount / 8.5);
@@ -4781,6 +5278,7 @@ function exitWorld(completedAll = false){
     const rows = loadLB();
     rows.unshift({ id: rideId, date: dateStr, time: timeStr, route: routeCfg.name, laps: completedLaps, kcal, best: bestStr, total: totalStr, avgW, km: +distKm, totalSec: Math.round(S.totalTime || 0), ...(routeCfg.free ? {} : { cfg: encodeCfg(routeCfg) }) });
     saveLB(rows);
+    if (!routeCfg.free){ qtOwnRoute = null; saveRouteCfg(routeCfg); }
     renderStats();
 
     const starCount = Math.min(Math.max(completedLaps, completedAll ? 3 : 0), 12);
