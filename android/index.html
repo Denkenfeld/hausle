@@ -327,9 +327,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .confetti{position:fixed;top:-12px;width:9px;height:15px;z-index:65;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(900deg)}}
 @media (prefers-reduced-motion:reduce){#countdown:not(.hidden){animation:none}.confetti{display:none}}
-.conn-btn .meta,#meta-other-trainer{overflow-wrap:anywhere}
+.conn-btn .meta{overflow-wrap:anywhere}
 .name-row-after-lb{margin-top:24px}
-#btn-other-trainer{width:100%;max-width:360px;min-height:54px;padding:12px 16px;font-size:15px;line-height:1.35;white-space:normal;flex-shrink:0}
 #voice-picker{position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:46;width:min(320px,calc(100vw - 24px));padding:16px;border:1px solid #3c6484;border-radius:16px;background:rgba(13,23,37,.96);color:#f1f5f9;box-shadow:0 12px 36px #0007}
 .voice-kicker{font-size:10px;letter-spacing:.13em;color:#7dd3fc;margin-bottom:8px}
 #voice-picker-title{font-size:17px;font-weight:700;overflow-wrap:anywhere}
@@ -408,7 +407,6 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen .ed-badge{background:#ffdab8;color:#773313;font-size:13px}
 #start-screen .ed-share-menu{font-size:15px;padding-inline:12px}
 #start-screen #btn-start,#editor-modal #ed-save{background:var(--qt-accent)!important;color:white!important;min-height:52px}
-#btn-other-trainer{width:100%;margin-top:12px;text-align:left}
 #start-screen .lb-card{grid-column:1/-1;margin:0}
 #start-screen .lb-head{flex-wrap:wrap}
 #start-screen .lb-head h3{color:var(--text);text-transform:none;font-size:17px}
@@ -673,7 +671,6 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen .conn-btn.ok{background:#f5e8dc;border-color:#bc9f8c}
 #start-screen .conn-btn.ok .meta{color:var(--ok)}
 #start-screen :is(.ed-open-btn,.ed-share-menu,.lb-exp):not(select),#start-screen #qt-bt-reset{background:transparent;color:#743d2b;border-color:#bc9f8c;box-shadow:none}
-#start-screen #btn-other-trainer{width:auto;margin-top:8px;text-align:left}
 #start-screen :is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,#qt-bt-reset):is(:hover,:focus-visible){background:#f2ded0;border-color:#a66b54}
 #start-screen input:not([type=file]),#start-screen #backup-scope{background:#fff;border-color:#a88e7e;box-shadow:inset 0 1px 3px #4f271311}
 #start-screen .ed-badge{background:#f3e5d9;color:#654937}
@@ -737,10 +734,6 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #meta-right,#meta-left{overflow-wrap:anywhere}
 #btn-right>div:first-child,#btn-left>div:first-child{flex:1;min-width:0}
 .conn-btn .bt-id{display:block;width:100%;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
-#start-screen #btn-other-trainer{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:none}
-#btn-other-trainer .qt-ftms-label{min-width:0;overflow-wrap:anywhere}
-#btn-other-trainer .qt-ftms-brands{display:block;font-size:.86em;font-weight:500;opacity:.82}
-#btn-other-trainer .qt-ftms-plus{flex:none;font-size:19px;font-weight:500;opacity:.65}
  .hud-top:has(.hud-actions.open){z-index:46}
 #room-chat.qt-dictated-draft #room-chat-actions button[type=submit]{background:#276044;border-color:#76b592}
 #room-chat-status:empty{display:none}
@@ -840,13 +833,13 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 :is(#start-screen .qt-panel,#start-screen .lb-card,#summary-modal .sum-card,#stats-modal .st-card,#editor-modal .ed-card,#qt-share,#qt-online){border-radius:var(--r-card)!important;border:1px solid var(--ui-line)!important;background:var(--ui-bg)!important}
 :is(#start-screen,#summary-modal,#stats-modal,#editor-modal,#qt-share,#qt-online) :is(input:not([type=file]),select,.sum-box,.st-box,.ed-top-bar,.ed-preview,.seg-row){border-radius:var(--r-ctl)!important}
 /* normal */
-:is(#start-screen,#editor-modal,#stats-modal,#qt-share,#qt-online) button:is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,.ed-btn:not(.pri),.act-btn,#qt-page-reload,#qt-bt-reset){border-radius:var(--r-ctl)!important;border:1px solid var(--ui-line)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important;box-shadow:none!important}
-:is(#start-screen,#editor-modal,#stats-modal,#qt-share,#qt-online) button:is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,.ed-btn:not(.pri),.act-btn,#qt-page-reload,#qt-bt-reset):is(:hover,:focus-visible){background:#eeddcd!important;border-color:#a66b54!important}
+:is(#start-screen,#editor-modal,#stats-modal,#qt-share,#qt-online) button:is(#btn-other-trainer,.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,.ed-btn:not(.pri),.act-btn,#qt-page-reload,#qt-bt-reset){border-radius:var(--r-ctl)!important;border:1px solid var(--ui-line)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important;box-shadow:none!important}
+:is(#start-screen,#editor-modal,#stats-modal,#qt-share,#qt-online) button:is(#btn-other-trainer,.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,.ed-btn:not(.pri),.act-btn,#qt-page-reload,#qt-bt-reset):is(:hover,:focus-visible){background:#eeddcd!important;border-color:#a66b54!important}
 #qt-share .act-btn[aria-pressed=true]{background:var(--ui-main)!important;color:#fff!important}
 /* Hauptaktion */
 :is(#summary-modal,#stats-modal) .sum-close,#editor-modal #ed-save{border-radius:var(--r-ctl)!important;background:var(--ui-main)!important;color:#fff!important}
 /* Symbol */
-:is(#qt-bt-reset,#st-close-x,#ed-close,#qt-share-close,#qt-online-close){min-width:44px;min-height:44px;border-radius:var(--r-ctl)!important}
+:is(#btn-other-trainer,#qt-bt-reset,#st-close-x,#ed-close,#qt-share-close,#qt-online-close){min-width:44px;min-height:44px;border-radius:var(--r-ctl)!important}
 /* Startkarte */
 #start-screen #btn-start{display:flex;flex-direction:column;justify-content:center;min-height:250px;padding:18px 14px;border-radius:var(--r-card)!important}
 #start-screen #qt-start-label{font-size:22px;width:100%;padding-bottom:12px}
@@ -873,8 +866,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 .qt-launch .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
 .qt-launch .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
 /* Plus in einer Flucht mit den Leuchtpunkten */
-#start-screen .qt-devices :is(.conn-btn,#btn-other-trainer){padding-right:18px}
-#start-screen #btn-other-trainer .qt-ftms-plus{flex:0 0 24px;width:24px;margin:0;text-align:center}
+#start-screen .qt-devices  .conn-btn{padding-right:18px}
 /* Die drei Spaltenüberschriften auf einer Linie */
 #start-screen .qt-home-grid>.qt-panel:is(.qt-devices,.qt-launch,.qt-ride){padding:clamp(14px,3vw,24px)}
 #start-screen .qt-home-grid>.qt-panel h2{height:44px;line-height:44px;margin:0;white-space:nowrap}
@@ -969,6 +961,9 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #editor-modal #ed-keepbar.dirty{animation:ed-pulse 1.4s ease-in-out infinite}
 @keyframes ed-pulse{0%,100%{border-color:#deccbd;box-shadow:0 0 0 0 #c8602f00}50%{border-color:#c8602f;box-shadow:0 0 0 4px #c8602f59}}
 @media(prefers-reduced-motion:reduce){#editor-modal #ed-keepbar.dirty{animation:none;border-color:#c8602f;box-shadow:0 0 0 3px #c8602f59}}
+#start-screen .qt-dev-head #btn-other-trainer{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;margin:0 0 0 auto;padding:0;cursor:pointer}
+#start-screen .qt-dev-head #btn-other-trainer:disabled{opacity:.55;cursor:wait}
+#start-screen .qt-dev-head #btn-other-trainer.ok{background:#d2edda!important;border-color:#398351!important;color:#213a2e}
 </style>
 </head>
 <body>
@@ -1008,7 +1003,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
   </div>
   <button type="button" id="btn-manage-trainings"><svg class="qt-line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Trainings verwalten</span></button>
 </section>
-<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2>Geräte verbinden</h2><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
+<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2>Geräte verbinden</h2><button type="button" id="btn-other-trainer" title="Andere FTMS-Trainer (Elite / Tacx / Saris / JetBlack)" aria-label="Andere FTMS-Trainer verbinden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="meta-other-trainer" hidden></span></button><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
     <button class="conn-btn" id="btn-bike" type="button">
       <div><div class="qt-icon-label"><svg class="qt-connect-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10.1a5 5 0 1 0 8.3 4.2M7.5 13.7l4.8-9.2h3.1a1.8 1.8 0 0 1 0 3.6h-.6M3.3 5.2h3.9" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bike verbinden</span></div><div class="meta" id="meta-bike">KICKR CORE</div></div>
       <div class="conn-dot"></div>
@@ -1022,7 +1017,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <div class="conn-dot"></div>
     </button>
   </div>
-<button class="lb-exp" id="btn-other-trainer" type="button"><span class="qt-ftms-label">Andere FTMS-Trainer<span class="qt-ftms-brands">Elite / Tacx / Saris / JetBlack<span id="meta-other-trainer"></span></span></span><span class="qt-ftms-plus" aria-hidden="true">+</span></button></section>  <div class="lb-card" id="stats-card">
+</section>  <div class="lb-card" id="stats-card">
   <div class="st-top"><h3><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><path d="M4 20h16M7 17v-6m5 6V5m5 12v-9"/></svg> Statistiken</h3><button class="lb-exp" id="btn-lb-export" type="button"><svg class="qt-line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>CSV</button></div>
   <div class="st-chips" id="st-range"></div>
   <div id="st-body"></div>
