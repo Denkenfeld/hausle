@@ -797,7 +797,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #qt-home-riders svg{display:block;width:100%;height:34px;border-radius:8px;background:#8c3c25}
 #qt-home-riders button{min-height:44px;border:0;border-radius:10px;padding:6px 10px;background:#276044;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #qt-home-riders button+button{background:#f0e2d4;color:#34261d}
-.qt-devices .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;font-size:13px}
+.qt-launch .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;font-size:13px}
 #qt-home-visible{display:inline-flex;align-items:center;gap:7px;min-height:44px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 #qt-home-visible i{display:block;position:relative;width:42px;height:24px;border-radius:20px;background:#a19084}
 #qt-home-visible i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
@@ -866,13 +866,13 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen #qt-start-profile polygon{fill:#ffa566;fill-opacity:.42;stroke:#ffd9b0;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #start-screen #qt-start-profile polyline{stroke:#ffe3c4}
 #qt-start-axis{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
-.qt-devices .qt-visibility{flex-wrap:nowrap;margin-top:12px;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
-.qt-devices .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
+.qt-launch .qt-visibility{flex-wrap:nowrap;margin-top:12px;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
+.qt-launch .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
 #start-screen #qt-home-visible[aria-checked=true] i{background:#c8602f}
 #start-screen #btn-start>:is(#qt-start-route,#qt-start-duration){grid-column:1/-1;text-align:center}
 #start-screen #btn-start>#qt-start-duration{margin-top:2px}
-.qt-devices .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
-.qt-devices .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
+.qt-launch .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
+.qt-launch .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
 /* Plus in einer Flucht mit den Leuchtpunkten */
 #start-screen .qt-devices :is(.conn-btn,#btn-other-trainer){padding-right:18px}
 #start-screen #btn-other-trainer .qt-ftms-plus{flex:0 0 24px;width:24px;margin:0;text-align:center}
@@ -988,6 +988,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 <span id="rs-progress"></span><span id="rs-when"></span></button>
 <div class="qt-ride-label" id="qt-online-label" hidden>Gerade online</div>
 <div id="qt-home-riders" aria-label="Fahrer, die gerade online sind"></div>
+<div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
 </section><section class="qt-panel qt-ride">
   <h2>Alle Trainings</h2>
   <div class="qt-recent-wrap">
@@ -1010,7 +1011,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <div class="conn-dot"></div>
     </button>
   </div>
-<button class="lb-exp" id="btn-other-trainer" type="button"><span class="qt-ftms-label">Andere FTMS-Trainer<span class="qt-ftms-brands">Elite / Tacx / Saris / JetBlack<span id="meta-other-trainer"></span></span></span><span class="qt-ftms-plus" aria-hidden="true">+</span></button><div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div></section>  <div class="lb-card" id="stats-card">
+<button class="lb-exp" id="btn-other-trainer" type="button"><span class="qt-ftms-label">Andere FTMS-Trainer<span class="qt-ftms-brands">Elite / Tacx / Saris / JetBlack<span id="meta-other-trainer"></span></span></span><span class="qt-ftms-plus" aria-hidden="true">+</span></button></section>  <div class="lb-card" id="stats-card">
   <div class="st-top"><h3><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><path d="M4 20h16M7 17v-6m5 6V5m5 12v-9"/></svg> Statistiken</h3><button class="lb-exp" id="btn-lb-export" type="button">⬇ CSV</button></div>
   <div class="st-chips" id="st-range"></div>
   <div id="st-body"></div>
