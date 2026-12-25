@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.roomrider.app",
+      "sha256_cert_fingerprints": [
+        "6C:8E:F7:89:BE:4A:CF:60:B2:3D:54:5C:78:28:04:DC:78:6B:79:2A:02:72:BA:79:F1:58:59:A7:95:2A:86:C4"
+      ]
+    }
+  }
+]
