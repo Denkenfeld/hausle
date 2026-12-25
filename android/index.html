@@ -783,6 +783,8 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #qt-home-visible i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
 #qt-home-visible[aria-checked=true] i{background:#267044}
 #qt-home-visible[aria-checked=true] i::after{left:21px}
+/* iPhone im Querformat: Safari/Bluefy darf die Schrift nicht selbst vergrößern */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <style>
 #start-screen #qt-home{min-width:0;max-width:100%}
@@ -5380,13 +5382,6 @@ function resize(){
 addEventListener('resize', resize);
 document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
 resize();
-
-// Subtle zero-cost Cinematic Vignette overlay (100% Safari/Mobile GPU safe, no NaN bloom artifacts)
-{
-  const vig = document.createElement('div');
-  vig.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,0.34) 100%);';
-  document.body.appendChild(vig);
-}
 
 // 8. Bike Headlight (Night/Sunset), GPU-Style Weather Particles, God-Rays, Rim Light & Time-of-Day/Weather Presets
 const rimLight = new THREE.DirectionalLight(0x9bd4ff, 0.65);
