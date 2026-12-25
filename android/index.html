@@ -387,7 +387,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #voice-quick[hidden],#room-chat-toggle[hidden]{display:none!important}
 
 #start-screen,#editor-modal{--card:#fffaf4;--border:#dac6b3;--text:#34261d;--muted:#735d4d;--ok:#267044;--qt-accent:#a83e0d;--qt-tint:#ffead8;color:var(--text);color-scheme:light}
-#start-screen{justify-content:flex-start;background:radial-gradient(ellipse at top,#ffdfbf,#f7eee3 65%);padding:clamp(16px,4vw,48px) clamp(12px,4vw,32px) max(24px,env(safe-area-inset-bottom));line-height:1.4}
+#start-screen{justify-content:flex-start;background:radial-gradient(ellipse 135% 95% at 100% 100%,#ffdab4,#fbe6d2 35%,#f7eee3 70%);padding:clamp(16px,4vw,48px) clamp(12px,4vw,32px) max(24px,env(safe-area-inset-bottom));line-height:1.4}
 #start-screen .logo{color:#7d3013;background:none;-webkit-text-fill-color:currentColor;font-size:clamp(32px,6vw,48px);line-height:1.15}
 #start-screen .sub{font-size:15px;margin:6px 0 24px}
 .qt-home-grid{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
@@ -999,6 +999,126 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #qt-scope:disabled{opacity:.4}
 #qt-scope:disabled label{cursor:default}
 </style>
+<style>
+/* Helles HUD */
+.pill,.act-btn,.stat,.corner-stat,.fr-row,.av-btn,#interval-hud,.gear-btns button,#hud-menu,#voice-picker,#rider-fly,#ride-bt,
+.hud-top .pill-group .pill,.hud-top .hud-lap-clock,.hud-power-row .gear-btns,#voice-quick.act-btn,#btn-pause.act-btn,#qt-share-open.act-btn,#ride-notices .ride-lap-data .pill:not(.hidden){
+  background:rgba(255,248,240,.9)!important;color:#4f3d33!important;border-color:#ffffffd0!important;text-shadow:none;box-shadow:0 4px 14px #6b3f1f26}
+.hud-power-row .gear-btns .stat,#hud-menu .act-btn{background:transparent!important;box-shadow:none}
+#hud-menu .act-btn:is(:hover,:focus-visible){background:#f5e3d2!important}
+.hud-lap-clock #h-lap{background:#f3e2d2}
+.stat .l,.iv-next,#ride-notices small{color:#7d6557!important}
+.iv-title{color:#4f3d33}.iv-rem{color:#e8742c}
+#iv-val{filter:brightness(.82) saturate(1.2)}
+.hud-bot .stat .v,.hud-bot .gear-btns button{color:#4f3d33!important}
+#ride-bt button,#rider-fly button{color:#4f3d33;background:#f5e8dc;border-color:#deccbd}
+</style>
+<style>
+/* Glas-Look: Felder nehmen die Farben der Landschaft auf */
+.pill,.act-btn,.stat,.av-btn,.fr-row,#interval-hud,.hud-top .pill-group .pill,.hud-top .hud-lap-clock,.hud-power-row .gear-btns,.hud-power-row .gear-btns button,#voice-quick.act-btn,#btn-pause.act-btn,#qt-share-open.act-btn,#ride-notices .ride-lap-data .pill:not(.hidden){
+  background:rgba(255,242,230,.58)!important;border-color:rgba(255,255,255,.42)!important;box-shadow:0 2px 10px #6b4a3514!important;
+  backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important}
+.hud-power-row .gear-btns .stat,.hud-top .pill-group .pill-group .pill{background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Menü: etwas deckender, Icons und Schrift dunkel */
+#hud-menu{background:rgba(255,245,236,.9)!important}
+#hud-menu .act-btn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#hud-menu .act-btn:is(:hover,:focus-visible){background:#f2dfce!important}
+#hud-menu,#hud-menu *{color:#4f3d33!important}
+/* Meldung */
+#toast{background:rgba(255,242,230,.82)!important;color:#4f3d33!important;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 2px 10px #6b4a3520!important;text-shadow:none!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);white-space:normal!important;width:max-content;max-width:calc(100% - 32px)!important;box-sizing:border-box}
+</style>
+<style>
+#qt-share-scope{border:0;margin:6px 0;padding:0;min-width:0;font-size:14px}
+#qt-share-scope label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+#qt-share-scope input[type=radio]{width:18px;height:18px;margin:0;accent-color:#c8602f}
+#qt-share-code{flex:1;min-width:130px;min-height:40px;padding:6px 10px;border:1px solid #a88e7e;border-radius:10px;background:#fff;color:#34261d;font:inherit;font-size:16px}
+#qt-share-group{margin:4px 0 0;font-weight:700}
+#qt-share-group:empty{display:none}
+#qt-share #btn-tempo{display:flex;align-items:center;justify-content:center;gap:8px}
+#qt-share #btn-tempo svg{width:18px;height:18px}
+/* Menü: kräftigere Magnet-Tasten und Trennlinien */
+#hud-menu #btn-magnet-down,#hud-menu #btn-magnet-up{background:#e9d3bf!important;border:1px solid #a9866c!important;font-size:20px;font-weight:800}
+#hud-menu #btn-magnet-down:disabled,#hud-menu #btn-magnet-up:disabled{opacity:.45}
+#hud-menu .hud-zoom-row,#hud-menu div:has(>#magnet-lbl){border-bottom:1px solid #b3927a!important;padding-bottom:6px;margin-bottom:4px}
+#hud-menu hr{border:0;border-top:1px solid #b3927a}
+</style>
+<style>
+/* Online-Fenster: einheitliche Zeilen */
+#qt-share .qt-visibility{margin:4px 0 8px;font-size:15px}
+#qt-share-scope{margin:0;padding:4px 14px;border:1px solid #deccbd;border-radius:12px}
+#qt-share-scope:disabled{opacity:.4}
+#qt-share-scope:disabled label{cursor:default}
+#qt-share-status{margin:8px 2px 14px;font-size:13px;color:#6d5345}
+#qt-share #btn-tempo,#qt-share #btn-share{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;margin:0 0 8px;padding:0 14px;font-size:15px;font-weight:650;border-radius:12px}
+#qt-share #qt-online-list{margin-top:8px;min-height:0;font-size:14px}
+</style>
+<style>
+/* Fahrer-Icon: dünner weisser Rand, leichter Farbverlauf */
+#avatar-rail.compact .av-btn{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#avatar-rail .av-dot{box-sizing:border-box;background-image:linear-gradient(150deg,#ffffff80,#ffffff00 50%,#4f3d3330)!important}
+#avatar-rail .av-btn.me .av-dot{border:1.5px solid #ffffffd9;box-shadow:0 2px 8px #6b4a3526}
+/* Keine Hinweistexte im Online-Fenster */
+#qt-share-status{display:none}
+#qt-share-scope{margin-bottom:10px}
+</style>
+<style>#qt-share #btn-tempo{margin-top:8px!important}</style>
+<style>
+/* Heller Verlauf auf Buttons und Flächen */
+.pill,.act-btn:not(#hud-menu .act-btn),.stat:not(.hud-power-row .gear-btns .stat),.hud-power-row .gear-btns,.hud-power-row .gear-btns button,#interval-hud,#toast,#hud-menu,.hud-top .hud-lap-clock{
+  background-image:linear-gradient(160deg,#ffffffa6,#ffffff26 55%,#ffffff00)!important}
+#start-screen :is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,#qt-bt-reset,#btn-free,#qt-page-reload,.qt-recent-card:not(#qt-current-card)),
+#start-screen :is(.qt-panel,.lb-card),#editor-modal :is(.ed-btn:not(.pri),.ed-head,.ed-foot,.seg-row),
+#qt-share,#qt-share .act-btn:not([aria-pressed=true]),#stats-modal :is(.st-card,.st-box,.st-again),#summary-modal :is(.sum-card,.sum-box),#qt-home-riders button+button{
+  background-image:linear-gradient(160deg,#ffffffcc,#ffffff40 55%,#ffffff00)!important}
+/* dunkle Flächen: Verlauf über die Grundfarbe */
+#start-screen #btn-start,#start-screen #btn-resume,#start-screen #qt-current-card,#editor-modal #ed-save,.sum-close,#qt-home-riders button:first-child,#qt-online-list button{
+  background-image:linear-gradient(160deg,#ffffff5c,#ffffff14 55%,#ffffff00)!important}
+/* diese drei hatten einen eigenen Verlauf: Grundfarbe beibehalten */
+#start-screen #btn-start,#start-screen #btn-resume,#start-screen #qt-current-card{background-color:#9c3f26!important}
+</style>
+<style>
+/* Aktuelles Training: deutlich heller als die Karten darunter */
+#start-screen #qt-current-card{background-image:linear-gradient(160deg,#fffaf5,#ffe6d2 55%,#ffd3b3)!important;background-color:#ffe6d2!important;border-color:#eeb793!important;color:#4f3d33;box-shadow:0 6px 18px #98550b24}
+#qt-current-card :is(.qt-recent-btn,.qt-recent-name,.qt-recent-btn:hover .qt-recent-name){color:#4f3d33!important}
+#qt-current-card .qt-recent-dur{color:#8a4a2a}
+#qt-current-card .qt-recent-svg{border-bottom-color:#c98a6266;filter:none}
+#qt-current-card .qt-recent-svg polygon{fill:#f29a5c;fill-opacity:.4;stroke:#c9713c;stroke-opacity:.6}
+#qt-current-card .qt-recent-svg polyline{stroke:#b85a1c}
+#qt-current-card .qt-recent-acts{border-top-color:#c98a624d}
+#start-screen #qt-current-card .qt-recent-acts button{background:#ffffffa6;color:#4f3d33;border-color:#e3b596}
+#start-screen #qt-current-card .qt-recent-acts button:hover{background:#fff;color:#4f3d33;border-color:#c9713c}
+#start-screen #qt-current-card .qt-recent-acts button.is-start{background:#c8602f;color:#fff;border-color:#c8602f}
+#start-screen #qt-current-card .qt-recent-acts button.is-start:hover{background:#ae4f22;color:#fff}
+</style>
+<style>#start-screen .qt-recent-acts button.is-start,#start-screen #qt-current-card .qt-recent-acts button.is-start,#editor-modal .lib-acts .ed-btn.pri{background-image:linear-gradient(160deg,#ffffff70,#ffffff1f 50%,#00000014)!important}</style>
+<style>#start-screen .qt-recent-card:not(#qt-current-card) .qt-recent-svg{border:0;background:transparent}</style>
+<style>#rs-left{display:none}
+#iv-val,#interval-hud .iv-rem{color:#ffb066!important;filter:brightness(.82) saturate(1.2)}</style>
+<style>.hud-power-row .gear-btns button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<style>.hud-power-row .gear-btns button{border:0!important}
+.hud-power-row .gear-btns .stat{position:relative;flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.hud-power-row .gear-btns .stat::before,.hud-power-row .gear-btns .stat::after{content:"";position:absolute;top:24%;bottom:24%;left:10px;width:1px;background:#4f3d3333}
+.hud-power-row .gear-btns .stat::after{left:auto;right:10px}</style>
+<style>
+/* Watt-Regler: nur zwei Striche, + und - mittig in ihrem Feld */
+.hud-power-row .gear-btns{gap:0!important;padding-inline:0!important}
+.hud-power-row .gear-btns button{flex:0 0 21%!important;width:21%!important;min-width:44px!important;display:grid;place-items:center;padding:0!important;border:0!important;background-image:none!important}
+.hud-power-row .gear-btns .stat{border:0!important;box-shadow:none!important;background:none!important;padding-block:0!important}
+.hud-power-row .gear-btns .stat::before,.hud-power-row .gear-btns .stat::after{top:18%;bottom:18%;left:0}
+.hud-power-row .gear-btns .stat::after{left:auto;right:0}
+</style>
+<style>#ride-bt .rb-head{gap:8px}
+#ride-bt .rb-head .rb-add{margin:0 0 0 auto}
+#ride-bt .rb-head .rb-add[data-on=true]{background:#d2edda;border-color:#398351}</style>
+<style>
+#hud-menu .hud-wx-row{display:flex;align-items:center}
+#hud-menu .hud-wx-row .act-btn{flex:1 1 0;min-width:0;margin:0;white-space:nowrap}
+#hud-menu .hud-wx-row #btn-wx{justify-content:center}
+#hud-menu .hud-wx-row #btn-tod{position:relative}
+#hud-menu .hud-wx-row #btn-tod::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:#b3927a}
+</style>
 </head>
 <body>
 
@@ -1127,10 +1247,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <span id="magnet-lbl" title="Magnetisch fahren"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><b></b></span>
           <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker">+</button>
         </div>
-        <button class="act-btn" id="btn-tempo" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 14l4-4"/></svg><span class="hud-menu-label"></span></button>
         <button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button>
-        <button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button>
-        <button class="act-btn" id="btn-wx" type="button" title="Wetter wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z"/></svg><span class="hud-menu-label">Klar</span></button>
+        <div class="hud-wx-row"><button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button><button class="act-btn" id="btn-wx" type="button" title="Wetter wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z"/></svg><span class="hud-menu-label">Klar</span></button></div>
         <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Eigenes 3D-Bike/Fahrer (.glb) laden"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">.GLB</span></button><button class="act-btn" id="btn-glb-remove" type="button" title="3D-Modell entfernen" aria-label="3D-Modell entfernen" hidden>×</button></div>
         <input type="file" id="glb-file" accept=".glb,.gltf" style="display:none">
 
@@ -1304,9 +1422,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <dialog id="qt-share" aria-labelledby="qt-share-title">
  <header><h2 id="qt-share-title">Route teilen</h2><button id="qt-share-close" type="button" aria-label="Schließen">×</button></header>
  <div class="qt-visibility"><span>Sichtbarkeit</span><button id="qt-share-toggle" type="button" role="switch" aria-label="Bei den Online-Routen sichtbar" aria-checked="false"><span>Offline</span><i aria-hidden="true"></i><span>Online</span></button></div>
+ <fieldset id="qt-share-scope" aria-label="Sichtbarkeit einschränken">
+  <label><input type="radio" name="qt-share-scope" value="all"> Sichtbar für alle</label>
+  <div class="qt-scope-group"><label><input type="radio" name="qt-share-scope" value="group"> Sichtbar für Gruppe</label><input type="text" id="qt-share-code" maxlength="40" placeholder="Gruppencode" aria-label="Gruppencode" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+  <p id="qt-share-group" role="status"></p>
+ </fieldset>
  <p id="qt-share-status" role="status"></p>
+        <button class="act-btn" id="btn-tempo" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 14l4-4"/></svg><span class="hud-menu-label"></span></button>
  <button class="act-btn" id="btn-share" type="button">↗ Training teilen</button>
- <button class="act-btn" id="qt-share-leave" type="button" hidden>Allein weiterfahren</button>
  <div id="qt-online-list" aria-label="Online-Routen"></div>
 </dialog>
 <script type="module">
@@ -1804,9 +1927,9 @@ $('qt-bt-reset').addEventListener('click', () => {
 {
   const box = document.body.appendChild(document.createElement('div'));
   box.id = 'ride-bt'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Geräte verbinden');
-  box.innerHTML = '<div class="rb-head"><b>Geräte verbinden</b><button type="button" class="rb-x" aria-label="Schließen">×</button></div><div></div><button type="button" class="rb-reset">↻ Bluetooth zurücksetzen (trennt alle)</button>';
+  box.innerHTML = '<div class="rb-head"><b>Geräte verbinden</b><button type="button" class="rb-add" title="Anderer FTMS-Trainer (Elite / Tacx / Saris / JetBlack)" aria-label="Anderen FTMS-Trainer verbinden">+</button><button type="button" class="rb-x" aria-label="Schließen">×</button></div><div></div><button type="button" class="rb-reset">↻ Bluetooth zurücksetzen (trennt alle)</button>';
   const list = box.children[1];
-  const rows = [['btn-bike', 'Bike', 'meta-bike'], ['btn-other-trainer', 'Anderer FTMS-Trainer', 'meta-other-trainer'], ['btn-right', 'Rechter Controller', 'meta-right'], ['btn-left', 'Linker Controller', 'meta-left']].map(([id, name, meta]) => {
+  const rows = [['btn-bike', 'Bike', 'meta-bike'], ['btn-right', 'Rechter Controller', 'meta-right'], ['btn-left', 'Linker Controller', 'meta-left']].map(([id, name, meta]) => {
     const b = list.appendChild(document.createElement('button'));
     b.type = 'button';
     b.innerHTML = '<span><b></b><small></small></span><em></em>';
@@ -1817,6 +1940,7 @@ $('qt-bt-reset').addEventListener('click', () => {
   let timer = 0;
   const draw = () => {
     if (!S.running) return close();
+    box.querySelector('.rb-add').dataset.on = $('btn-other-trainer').classList.contains('ok');
     for (const { b, id, meta } of rows){
       if (id === 'btn-right' || id === 'btn-left') b.querySelector('b').textContent = $(id).querySelector('.qt-icon-label span').textContent;
       const src = $(id), on = src.classList.contains('ok'), busy = src.classList.contains('qt-connecting');
@@ -1827,6 +1951,7 @@ $('qt-bt-reset').addEventListener('click', () => {
   };
   const close = () => { box.hidden = true; clearInterval(timer); };
   box.querySelector('.rb-x').onclick = close;
+  box.querySelector('.rb-add').onclick = () => $('btn-other-trainer').click(); // direkt im Tipp, sonst blockiert der Browser die Gerätesuche
   box.querySelector('.rb-reset').onclick = () => { $('qt-bt-reset').click(); draw(); };
   $('btn-ride-bt').addEventListener('click', () => {
     document.querySelector('.hud-actions').classList.remove('open');
@@ -2663,6 +2788,7 @@ function profileSvg(cfg){
     const norm = v => Math.min(0.95, Math.max(0.12, isW ? (v - 50) / 380 : (v + 5) / 18));
     const y = v => (H - norm(v) * (H - 4) - 1).toFixed(1);
     const col = isW ? '#ffc48f' : (s.startVal > 0.5 || (ramp && s.endVal > 0.5) ? '#bcd9ff' : '#c4ecd0');
+    const edge = isW ? '#b85a1c' : (col === '#7dc4ff' ? '#2f78b5' : '#2f8a5c');
     const x1 = x.toFixed(1), x2 = (x + Math.max(0.5, w - (segs.length > 40 ? 0 : 1.5))).toFixed(1);
     const top = `${x1},${y(s.startVal)} ${x2},${y(ramp ? s.endVal : s.startVal)}`;
     x += w;
@@ -2750,6 +2876,20 @@ $('qt-group-code').addEventListener('focus', () => {
   if (!r.checked){ r.checked = true; qtScopeMode = 'group'; qtSaveScope(); }
 });
 $('qt-home-visible').addEventListener('click', () => qtRememberVisible(!qtWantVisible));
+// Gruppenwahl auch im Online-Dialog, immer im Gleichstand mit dem Hauptmenü
+function qtSyncScope(){
+  document.querySelectorAll('input[name="qt-scope"],input[name="qt-share-scope"]').forEach(r => { r.checked = r.value === qtScopeMode; });
+  $('qt-group-code').value = $('qt-share-code').value = qtGroupCode;
+  $('qt-share-group').textContent = qtScopeMode !== 'group' ? '' : qtGroupCode ? `Aktive Gruppe: ${qtGroupCode}` : 'Bitte einen Gruppencode eingeben.';
+}
+function qtChangeScope(mode, code){
+  if (mode === qtScopeMode && code === qtGroupCode) return;
+  qtHidePresence(); // im bisherigen Kanal abmelden
+  qtScopeMode = mode; qtGroupCode = code; qtSaveScope(); qtSyncScope();
+  qtLastPresence = 0; qtRenderDirectory();
+}
+document.querySelectorAll('input[name="qt-share-scope"]').forEach(r => r.addEventListener('change', () => qtChangeScope(r.value, qtGroupCode)));
+$('qt-share-code').addEventListener('change', e => qtChangeScope('group', e.target.value.trim()));
 // Raum, der nur für diese eine Fahrt besteht, eigene Route und Einstieg bei einem Fahrer
 let qtTempRoom = false, qtOwnRoute = null, qtJoin = null, qtBoost = null, qtDistOffset = 0;
 let mqttClient = null, qtHostRoom = '', qtHostRoute = '', qtLastPresence = 0, qtLiveRoom = false;
@@ -2869,13 +3009,14 @@ function shareInvite(){
 }
 const qtShareDialog = $('qt-share');
 function qtDrawShare(){
-  $('qt-share-leave').hidden = !roomId;
   const btn = $('qt-share-open');
   btn.textContent = qtPublicRide ? '↗ Online' : '↗';
   btn.dataset.public = String(qtPublicRide);
   btn.setAttribute('aria-label',`Route teilen · ${qtPublicRide ? 'Öffentlich' : 'Privat'}`);
-  $('qt-share-toggle').setAttribute('aria-checked',String(qtPublicRide));
-  $('qt-share-status').textContent = qtPublicRide ? `Andere sehen dich und „${rideName(roomId)}“ unter den Online-Routen, sobald die Verbindung steht.` : roomId ? 'Du stehst nicht bei den Online-Routen. Wer schon mitfährt, bleibt dabei.' : 'Du fährst allein und privat. Niemand fährt mit dir.';
+  const online = qtPublicRide || !!roomId;
+  $('qt-share-toggle').setAttribute('aria-checked',String(online));
+  $('qt-share-scope').disabled = !online;
+  $('qt-share-status').textContent = qtPublicRide ? `Andere sehen dich und „${rideName(roomId)}“ unter den Online-Routen, sobald die Verbindung steht.` : roomId ? 'Du fährst mit anderen, stehst aber nicht bei den Online-Routen.' : 'Offline: Du fährst allein.';
 }
 function qtHidePresence(){
   if(qtPublicRide && roomId && mqttClient?.connected && qtPubBase())
@@ -2893,9 +3034,11 @@ function qtSetVisibility(visible){
   qtLastPresence = 0;
   qtDrawShare();
 }
-$('qt-share-open').onclick = () => { if(!qtShareDialog.open){ document.querySelector('.hud-actions')?.classList.remove('open'); qtDrawShare(); qtShareDialog.showModal(); qtStartDirectory(); } };
-$('qt-share-leave').onclick = () => {
-  if(!S.running || !roomId) return;
+$('qt-share-open').onclick = () => { if(!qtShareDialog.open){ document.querySelector('.hud-actions')?.classList.remove('open'); qtSyncScope(); qtDrawShare(); qtShareDialog.showModal(); qtStartDirectory(); } };
+function qtGoOffline(){
+  if(!S.running) return;
+  qtRememberVisible(false);
+  if(!roomId){ qtSetVisibility(false); return; }
   voiceEnd(); closeVoicePicker(); setRoomChatOpen(false);
   $('voice-quick').hidden = $('room-chat-toggle').hidden = true;
   qtHidePresence();
@@ -2905,10 +3048,19 @@ $('qt-share-leave').onclick = () => {
   qtHostRoom = ''; qtHostRoute = ''; qtLastPresence = 0;
   qtLiveRoom = false; qtPublicRide = false;
   syncChatRoom(); updateStartBadge(); qtDrawShare(); qtRenderDirectory();
-  toast('Du fährst jetzt allein und privat weiter.');
-};
+  toast('Du bist offline und fährst allein.');
+}
 $('qt-share-close').onclick = () => qtShareDialog.close();
-$('qt-share-toggle').onclick = () => { if (!S.running) return; qtRememberVisible(!qtPublicRide); qtSetVisibility(qtWantVisible); };
+// Klick neben den Dialog schliesst ihn
+qtShareDialog.addEventListener('pointerdown', e => {
+  const r = qtShareDialog.getBoundingClientRect();
+  if (e.target === qtShareDialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) qtShareDialog.close();
+});
+$('qt-share-toggle').onclick = () => {
+  if (!S.running) return;
+  if (qtPublicRide || roomId) qtGoOffline();
+  else { qtRememberVisible(true); qtSetVisibility(true); }
+};
 $('btn-share').addEventListener('click', shareInvite);
 $('btn-share-menu').addEventListener('click', shareInvite);
 $('ed-share').addEventListener('click', () => { saveRouteCfg(edDraft); shareInvite(); });
@@ -3173,7 +3325,7 @@ function terrainHeight(x, z){
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const cols = new Float32Array(pos.count * 3);
-  const cGrass = new THREE.Color(0x459233), cMeadow = new THREE.Color(0x6fb844), cRock = new THREE.Color(0x6f7a87), cSnow = new THREE.Color(0xf6f9fc), cSand = new THREE.Color(0xc7b38e);
+  const cGrass = new THREE.Color(0x86ad48), cMeadow = new THREE.Color(0xbccb62), cRock = new THREE.Color(0xa8978a), cSnow = new THREE.Color(0xfff5ea), cSand = new THREE.Color(0xe8cfa4);
   const tmp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++){
@@ -3234,8 +3386,8 @@ function terrainHeight(x, z){
         float n2 = tNoise(vWorldPos.xz * 0.65);
         float detail = (n1 * 0.65 + n2 * 0.35 - 0.5) * 0.18;
         float slope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);
-        vec3 rockCol = vec3(0.41, 0.45, 0.50) * (0.85 + n2 * 0.3);
-        vec3 snowCol = vec3(0.94, 0.96, 0.99);
+        vec3 rockCol = vec3(0.64, 0.56, 0.50) * (0.85 + n2 * 0.3);
+        vec3 snowCol = vec3(1.0, 0.95, 0.91);
         diffuseColor.rgb = mix(diffuseColor.rgb, rockCol, smoothstep(0.24, 0.52, slope));
         float snowMask = smoothstep(78.0, 118.0, vWorldPos.y + n1 * 18.0) * smoothstep(0.55, 0.20, slope);
         diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, snowMask);
@@ -3348,21 +3500,21 @@ function terrainHeight(x, z){
 {
   const rCv = document.createElement('canvas'); rCv.width = 256; rCv.height = 256;
   const rc = rCv.getContext('2d');
-  rc.fillStyle = '#2a3038'; rc.fillRect(0, 0, 256, 256);
+  rc.fillStyle = '#a08b7c'; rc.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2400; i++){
-    rc.fillStyle = i % 2 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.095)';
+    rc.fillStyle = i % 2 ? 'rgba(255,244,230,.14)' : 'rgba(80,50,35,.08)';
     rc.fillRect(Math.random()*256, Math.random()*256, 2, 2);
   }
   // Subtle wheel-track wear
   const wg = rc.createLinearGradient(0, 0, 256, 0);
-  wg.addColorStop(0.0, 'rgba(0,0,0,0.18)');
+  wg.addColorStop(0.0, 'rgba(90,55,35,0.09)');
   wg.addColorStop(0.24, 'rgba(255,255,255,0.03)');
-  wg.addColorStop(0.50, 'rgba(0,0,0,0.08)');
+  wg.addColorStop(0.50, 'rgba(90,55,35,0.04)');
   wg.addColorStop(0.76, 'rgba(255,255,255,0.03)');
-  wg.addColorStop(1.0, 'rgba(0,0,0,0.18)');
+  wg.addColorStop(1.0, 'rgba(90,55,35,0.09)');
   rc.fillStyle = wg; rc.fillRect(0, 0, 256, 256);
-  rc.fillStyle = '#f1f5f9'; rc.fillRect(10, 0, 7, 256); rc.fillRect(239, 0, 7, 256);
-  rc.fillStyle = '#fbbf24'; rc.fillRect(125, 24, 6, 110);
+  rc.fillStyle = '#fffaf2'; rc.fillRect(10, 0, 7, 256); rc.fillRect(239, 0, 7, 256);
+  rc.fillStyle = '#ffbe55'; rc.fillRect(125, 24, 6, 110);
   const rTex = new THREE.CanvasTexture(rCv);
   rTex.wrapS = rTex.wrapT = THREE.RepeatWrapping;
   rTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -3385,9 +3537,9 @@ function terrainHeight(x, z){
 
   const roadMat = new THREE.MeshStandardMaterial({
     map: rTex,
-    roughness: 0.78,
-    metalness: 0.06,
-    envMapIntensity: 0.85
+    roughness: 0.92,
+    metalness: 0.0,
+    envMapIntensity: 0.45
   });
   // Analytical SDF Contact AO under the rider + subtle wet-asphalt specular sheen
   roadMat.onBeforeCompile = (shader) => {
@@ -3557,14 +3709,14 @@ function terrainHeight(x, z){
   // 2. Organic Multi-Crown Deciduous Trees (InstancedMesh => 4 draw calls for 120 leafy trees!)
   const LEAF_N = 120;
   const lTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .36, 3.6, 6), new THREE.MeshLambertMaterial({ color: 0x5c3e26 }), LEAF_N);
-  const lCr1   = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.1, 1), new THREE.MeshLambertMaterial({ color: 0x4fa63a }), LEAF_N);
-  const lCr2   = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshLambertMaterial({ color: 0x73c44b }), LEAF_N);
-  const lCr3   = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.4, 1), new THREE.MeshLambertMaterial({ color: 0x94d95b }), LEAF_N);
+  const lCr1   = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.1, 1), new THREE.MeshLambertMaterial({ color: 0x83b84a }), LEAF_N);
+  const lCr2   = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshLambertMaterial({ color: 0xa6cc58 }), LEAF_N);
+  const lCr3   = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.4, 1), new THREE.MeshLambertMaterial({ color: 0xc6da6a }), LEAF_N);
   lCr1.castShadow = lCr2.castShadow = true;
 
   // 3. Roadside Alpine Boulders (InstancedMesh => 1 draw call!)
   const ROCK_N = 90;
-  const rockIM = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.1, 0), new THREE.MeshLambertMaterial({ color: 0x7a828a }), ROCK_N);
+  const rockIM = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.1, 0), new THREE.MeshLambertMaterial({ color: 0xb0a095 }), ROCK_N);
 
   const dummy = new THREE.Object3D();
   let pi = 0, li = 0, ri = 0;
@@ -4232,8 +4384,6 @@ function qtDrawLogo(ctx, tex, x, y, w){
   logo.setAttribute('viewBox', '30 20 2500 414');
   logo.setAttribute('width', '1000'); logo.setAttribute('height', '166');
   logo.querySelectorAll('[opacity]').forEach(el => el.parentNode.remove());
-  logo.querySelectorAll('[fill="#48190C"]').forEach(el => el.setAttribute('fill', '#ffffff'));
-  logo.querySelectorAll('[fill="#AA4A1B"]').forEach(el => el.setAttribute('fill', '#ff9a5c'));
   const img = new Image();
   img.onload = () => { ctx.drawImage(img, x, y, w, w * 166 / 1000); tex.needsUpdate = true; };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(logo));
@@ -4244,9 +4394,9 @@ function qtDrawLogo(ctx, tex, x, y, w){
   // Procedural Sponsor Barrier Texture ("ROOMRIDER · KEEP GOING")
   const bCv = document.createElement('canvas'); bCv.width = 1024; bCv.height = 256;
   const bc = bCv.getContext('2d'); bc.scale(2, 2);
-  bc.fillStyle = '#181826'; bc.fillRect(0, 0, 512, 128);
-  bc.fillStyle = '#7c3aed'; bc.fillRect(0, 0, 512, 12); bc.fillRect(0, 116, 512, 12);
-  bc.fillStyle = '#f8fafc'; bc.font = '900 44px sans-serif'; bc.textAlign = 'center'; bc.textBaseline = 'middle';
+  bc.fillStyle = '#fff4e6'; bc.fillRect(0, 0, 512, 128);
+  bc.fillStyle = '#f0914a'; bc.fillRect(0, 0, 512, 12); bc.fillRect(0, 116, 512, 12);
+  bc.fillStyle = '#3a2518'; bc.font = '900 44px sans-serif'; bc.textAlign = 'center'; bc.textBaseline = 'middle';
   bc.font = '900 34px sans-serif'; bc.fillText('KEEP GOING', 390, 66);
   const barrierTex = new THREE.CanvasTexture(bCv);
   barrierTex.wrapS = THREE.RepeatWrapping; barrierTex.wrapT = THREE.ClampToEdgeWrapping;
@@ -4254,7 +4404,7 @@ function qtDrawLogo(ctx, tex, x, y, w){
   barrierTex.anisotropy = 8;
   qtDrawLogo(bc, barrierTex, 24, 42, 240);
   const barrierMat = new THREE.MeshStandardMaterial({ map: barrierTex, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide });
-  const barrierTopMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.45, metalness: 0.15 });
+  const barrierTopMat = new THREE.MeshStandardMaterial({ color: 0xf0914a, roughness: 0.45, metalness: 0.15 });
 
   // Glatte, durchgehende Event-Seitenbanner entlang der Start-/Zielgeraden (-40m bis +100m)
   const bStart = -40, bEnd = 100, bStep = 1.5, bH = 1.05, bThick = 0.14, bOff = 4.55;
@@ -4311,9 +4461,9 @@ function qtDrawLogo(ctx, tex, x, y, w){
   // Teardrop Event Beachflags ("KEEP GOING") at Start/Finish & Key Checkpoints
   const fCv = document.createElement('canvas'); fCv.width = 512; fCv.height = 1024;
   const fc = fCv.getContext('2d'); fc.scale(4, 4);
-  fc.fillStyle = '#1e1b4b'; fc.fillRect(0, 0, 128, 256);
-  fc.fillStyle = '#a855f7'; fc.fillRect(0, 0, 18, 256);
-  fc.fillStyle = '#ffffff'; fc.font = '900 26px sans-serif'; fc.textAlign = 'center';
+  fc.fillStyle = '#fff4e6'; fc.fillRect(0, 0, 128, 256);
+  fc.fillStyle = '#f0914a'; fc.fillRect(0, 0, 18, 256);
+  fc.fillStyle = '#3a2518'; fc.font = '900 26px sans-serif'; fc.textAlign = 'center';
   fc.fillText('KEEP', 68, 95); fc.fillText('GOING', 68, 130);
 
   const flagTex = new THREE.CanvasTexture(fCv); flagTex.colorSpace = THREE.SRGBColorSpace;
@@ -4806,8 +4956,7 @@ function openMyFly(anchor){
     return b;
   };
   fly.replaceChildren(title,
-    add('🚴 Allein weiterfahren (privat)', () => $('qt-share-leave').onclick(), !roomId),
-    add(qtPublicRide ? '🙈 Nicht mehr öffentlich anzeigen' : '🌍 Für andere sichtbar werden', () => $('qt-share-toggle').onclick()));
+    add(qtPublicRide || roomId ? '🙈 Offline gehen (allein fahren)' : '🌍 Online gehen', () => $('qt-share-toggle').onclick()));
   fly.hidden = false;
   const r = anchor.getBoundingClientRect();
   fly.style.left = r.right + 8 + 'px';
@@ -4853,17 +5002,18 @@ function drawRideProfile(){
     const norm = v => Math.min(0.95, Math.max(0.12, isW ? (v - 50) / 380 : (v + 5) / 18));
     const y = v => (H - norm(v) * (H - 3) - 1).toFixed(1);
     const col = isW ? '#ffb066' : (s.startVal > 0.5 || (ramp && s.endVal > 0.5) ? '#7dc4ff' : '#6ee7a8');
+    const edge = isW ? '#b85a1c' : (col === '#7dc4ff' ? '#2f78b5' : '#2f8a5c');
     const x1 = x.toFixed(1), x2 = (x + Math.max(0.5, w - (segs.length > 40 ? 0 : 1.5))).toFixed(1);
     const top = `${x1},${y(s.startVal)} ${x2},${y(ramp ? s.endVal : s.startVal)}`;
     const area = o => `<polygon points="${x1},${H} ${top} ${x2},${H}" fill="${col}" fill-opacity="${o}"/>`;
-    const line = (o, sw) => `<polyline points="${top}" fill="none" stroke="${col}" stroke-opacity="${o}" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`;
-    base += area(i === cur ? .32 : .14) + line(i < cur ? .9 : .4, 2);
+    const line = (o, sw) => `<polyline points="${top}" fill="none" stroke="${edge}" stroke-opacity="${o}" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`;
+    base += area(i === cur ? .32 : .14) + line(i < cur ? 1 : .75, 2);
     if (i <= cur) done += area(.6);
     if (i === cur) now = `<g class="iv-now" style="--c:${col}">${line(1, 3)}</g>`;
     ivBounds.push([x, w]);
     x += w;
   });
-  $('iv-profile').innerHTML = `${base}<clipPath id="iv-clip"><rect id="iv-clip-rect" x="0" y="0" width="0" height="${H}"/></clipPath><g clip-path="url(#iv-clip)">${done}</g>${now}<line id="iv-pos" y1="-2" y2="${H}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $('iv-profile').innerHTML = `${base}<clipPath id="iv-clip"><rect id="iv-clip-rect" x="0" y="0" width="0" height="${H}"/></clipPath><g clip-path="url(#iv-clip)">${done}</g>${now}<line id="iv-pos" y1="-2" y2="${H}" stroke="#5a3a28" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
 }
 
 // Klammerzusätze wie "(Tempo/Sweetspot)" sparen im Fahr-Display Platz
@@ -5108,7 +5258,7 @@ function fmtTotalDur(sec){
   if (h > 0) return `${h}h ${String(m).padStart(2,'0')}m`;
   return `${m}m ${String(s).padStart(2,'0')}s`;
 }
-let stDays = -1, stShown = 8; // -1 = Monatsansicht
+let stDays = -1, stShown = 3; // -1 = Monatsansicht
 try { const v = +(localStorage.getItem('qt_stats_range') ?? -1); if ([-1, 0].includes(v)) stDays = v; } catch {}
 const rememberRange = () => { try { localStorage.setItem('qt_stats_range', stDays); } catch {} };
 let stMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -5175,21 +5325,22 @@ function renderStats(){
     const top = rows.reduce((a, r) => !a || f(r) > f(a) ? r : a, null);
     return top ? stBox(fmt(f(top)), `${label} · ${esc(top.date)}`) : '';
   };
-  body.innerHTML = `<h4>Letzte Fahrt</h4>${rideRow(all[0], all)}
-    <h4>${stDays < 0 ? 'Monatsstatistik' : 'Gesamtstatistik'}</h4><div class="st-g">${stBox(rows.length, 'Fahrten') + stBox(sum(rows, rideKm).toFixed(1), 'km') + stBox(fmtTotalDur(sum(rows, rideSec)), 'Zeit')
+  body.innerHTML = `<h4>${stDays < 0 ? 'Monatsstatistik' : 'Gesamtstatistik'}</h4><div class="st-g">${stBox(rows.length, 'Fahrten') + stBox(sum(rows, rideKm).toFixed(1), 'km') + stBox(fmtTotalDur(sum(rows, rideSec)), 'Zeit')
       + stBox(Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBox((watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt')}</div>
     <h4>Kilometer pro Woche${streak > 1 ? ` · 🔥 ${streak} Wochen in Folge` : ''}</h4>
     <div class="st-bars">${weeks.map(w => `<div><small>${Math.round(w.km)}</small><i style="height:${Math.round(w.km / max * 60) + 2}px"></i><small>${w.label}</small></div>`).join('')}</div>
     ${rows.length ? `<h4><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="15" r="6"/><path d="M8.5 10L5 3h5l2 5 2-5h5l-3.5 7M12 13v4"/></svg> Bestwerte</h4><div class="st-g">${record('Weiteste', rideKm, v => v.toFixed(1) + ' km') + record('Längste', rideSec, fmtTime) + record('Stärkste', r => +r.avgW || 0, v => v + ' W')}</div>` : ''}
     <h4>Fahrten im Zeitraum (${listed.length})</h4>${listed.slice(0, stShown).map(r => rideRow(r, all)).join('') || '<div class="lb-empty">Keine Fahrten in diesem Zeitraum.</div>'}
-    ${listed.length > stShown ? '<button type="button" class="lb-exp" id="st-more">Mehr anzeigen</button>' : ''}`;
+    ${listed.length > stShown ? '<button type="button" class="lb-exp" id="st-more">Mehr anzeigen</button>' : ''}
+    ${stShown > 3 && listed.length > 3 ? '<button type="button" class="lb-exp" id="st-less">Weniger anzeigen</button>' : ''}`;
 }
 $('stats-card').addEventListener('click', e => {
   const chip = e.target.closest('[data-days]');
-  if (chip){ stDays = +chip.dataset.days; stShown = 8; rememberRange(); renderStats(); }
+  if (chip){ stDays = +chip.dataset.days; stShown = 3; rememberRange(); renderStats(); }
   const step = e.target.closest('[data-month]');
-  if (step){ stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 8; renderStats(); }
+  if (step){ stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 3; renderStats(); }
   if (e.target.id === 'st-more'){ stShown += 20; renderStats(); }
+  if (e.target.id === 'st-less'){ stShown = 3; renderStats(); }
   const again = e.target.closest('[data-again]');
   if (again) rideAgain(statAll()[+again.dataset.again]);
 });
@@ -5271,7 +5422,7 @@ function renderResume(){
   const pct = Math.floor(100 * (laps > 0 ? (r.lap - 1 + inLap) / laps : inLap));
   const min = Math.max(1, Math.ceil(sum(secs) * (1 - inLap + Math.max(0, laps - r.lap)) / 60));
   $('rs-name').textContent = cfg.name;
-  $('rs-profile').innerHTML = profileSvg(cfg) + `<rect width="${x}" height="46" fill="#4ade80" fill-opacity=".3"/><rect y="43" width="${x}" height="3" fill="#4ade80"/><line x1="${x}" x2="${x}" y1="0" y2="46" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $('rs-profile').innerHTML = `<g opacity=".4">${profileSvg(cfg)}</g><svg width="${x}" height="46" viewBox="0 0 ${x} 46" preserveAspectRatio="none">${profileSvg(cfg).replaceAll('fill-opacity="0.3"', 'fill-opacity="0.95"')}</svg><line x1="${x}" x2="${x}" y1="0" y2="46" stroke="#5a3a28" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
   $('rs-progress').textContent = (laps === 1 ? '' : `Runde ${r.lap}${laps > 0 ? '/' + laps : ''} · `) + `${pct} % ${laps > 0 ? 'geschafft' : 'der Runde'} · noch ca. ${min} Min.${laps > 0 ? '' : ' in dieser Runde'}`;
   const at0 = new Date(r.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   $('rs-when').textContent = `Abgebrochen um ${at0} Uhr · bereits ${fmtTime(r.totalTime)} gefahren`;
@@ -5384,7 +5535,7 @@ document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
 resize();
 
 // 8. Bike Headlight (Night/Sunset), GPU-Style Weather Particles, God-Rays, Rim Light & Time-of-Day/Weather Presets
-const rimLight = new THREE.DirectionalLight(0x9bd4ff, 0.65);
+const rimLight = new THREE.DirectionalLight(0xffd2a8, 0.55);
 rimLight.position.set(-70, 55, 85);
 scene.add(rimLight);
 
@@ -5515,6 +5666,17 @@ function applyEnvironment(){
   scene.fog.density = t.fogD * w.fogMul;
   renderer.toneMappingExposure = t.exp;
   bikeHeadlight.intensity = t.head;
+  // Warme, helle Grundstimmung; nachts ausgeblendet
+  const warm = 1 - clamp(t.night, 0, 1), tone = (c, hex, k) => c.lerp(mixCol2.setHex(hex), k * warm);
+  tone(GFX.uSkyZenith.value, 0x9ccbee, .7);
+  tone(GFX.uSkyHorizon.value, 0xffe4c8, .65);
+  tone(GFX.uFogColor.value, 0xf7dcc2, .65);
+  tone(scene.fog.color, 0xf7dcc2, .65);
+  tone(sun.color, 0xffd6a6, .45);
+  tone(hemiLight.color, 0xfff0df, .7);
+  tone(hemiLight.groundColor, 0xc4a27a, .7);
+  hemiLight.intensity += .3 * warm;
+  renderer.toneMappingExposure += .05 * warm;
   if (window._chaletWinMat) window._chaletWinMat.emissiveIntensity = 0.25 + t.night * 2.2;
   sunFlare.position.copy(GFX.uSunDir.value).multiplyScalar(900);
   sunFlare.material.opacity = (1 - t.night * 0.75) * (0.9 - 0.55 * w.k);
