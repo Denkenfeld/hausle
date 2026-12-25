@@ -1674,52 +1674,59 @@ async function connectClick(X, btnId, metaId){
       X.connected = false; X.kaBusy = false; clearInterval(X.timer);
       $(btnId).classList.remove('ok');
     });
-    let srv, svc;
-    for (let attempt = 0; attempt < 2; attempt++){
+    // Beim ersten Kontakt trennt der Controller manchmal mitten im Einrichten:
+    // dann den ganzen Ablauf wiederholen, nicht nur den Verbindungsaufbau.
+    for (let attempt = 1; ; attempt++){
       try {
-        srv = await dev.gatt.connect();
-        X.isNew = false;
-        try { svc = await srv.getPrimaryService(ZW_NEW); X.isNew = true; }
-        catch { svc = await srv.getPrimaryService(ZW_LEGACY); }
-        break;
-      } catch (err) {
-        if (attempt === 1) throw err;
-        try { dev.gatt.disconnect(); } catch {}
-        await sleep(350);
-      }
-    }
-    const chars = await svc.getCharacteristics();
-    X.notify = chars.find(c => c.properties.notify && /^00000002/i.test(c.uuid)) || chars.find(c => c.properties.notify) || null;
-    X.sync   = chars.find(c => c !== X.notify && (c.properties.indicate || c.properties.notify) && /^00000004/i.test(c.uuid)) || null;
-    X.write  = chars.find(c => (c.properties.writeWithoutResponse || c.properties.write) && /^00000003/i.test(c.uuid)) || chars.find(c => c.properties.writeWithoutResponse || c.properties.write) || null;
-    if (!X.notify) throw new Error('Keine Zwift-Tasten-Charakteristik gefunden');
+      const srv = await dev.gatt.connect();
+      let svc;
+      X.isNew = false;
+      try { svc = await srv.getPrimaryService(ZW_NEW); X.isNew = true; }
+      catch { svc = await srv.getPrimaryService(ZW_LEGACY); }
+      const chars = await svc.getCharacteristics();
+      X.notify = chars.find(c => c.properties.notify && /^00000002/i.test(c.uuid)) || chars.find(c => c.properties.notify) || null;
+      X.sync   = chars.find(c => c !== X.notify && (c.properties.indicate || c.properties.notify) && /^00000004/i.test(c.uuid)) || null;
+      X.write  = chars.find(c => (c.properties.writeWithoutResponse || c.properties.write) && /^00000003/i.test(c.uuid)) || chars.find(c => c.properties.writeWithoutResponse || c.properties.write) || null;
+      if (!X.notify) throw new Error('Keine Zwift-Tasten-Charakteristik gefunden');
 
-    await gatt(() => X.notify.startNotifications(), X.label);
-    X.prevKeys = [];
-    X.notify.addEventListener('characteristicvaluechanged', ev => {
-      const v = ev.target.value, now = Date.now();
-      const d = decodeClick(v);
-      if (!d) return;
-      const prev = X.prevKeys || []; X.prevKeys = d.pressed;
-      const newly = d.pressed.filter(k => !prev.includes(k));
-      if (!newly.length || now - X.lastKey < 280) return;
-      for (const k of newly){
-        if (k === 'c4' && X === C_RIGHT){ X.lastKey = now; if (S.running) greet(); break; } // A: winken + Spruch
-        if (k === 'c5' && X === C_RIGHT){ X.lastKey = now; roomChatControllerB(); break; }
-        const act = DEFAULT_MAP[k];
-        if (act === 'up'){ X.lastKey = now; safeShift(1); break; }
-        if (act === 'down'){ X.lastKey = now; safeShift(-1); break; }
+      await gatt(() => X.notify.startNotifications(), X.label);
+      X.prevKeys = [];
+      // nach einem Wiederholversuch darf nur ein Tasten-Empfänger hängen
+      if (X.onKey) X.keyChar.removeEventListener('characteristicvaluechanged', X.onKey);
+      X.keyChar = X.notify;
+      X.onKey = ev => {
+        const v = ev.target.value, now = Date.now();
+        const d = decodeClick(v);
+        if (!d) return;
+        const prev = X.prevKeys || []; X.prevKeys = d.pressed;
+        const newly = d.pressed.filter(k => !prev.includes(k));
+        if (!newly.length || now - X.lastKey < 280) return;
+        for (const k of newly){
+          if (k === 'c4' && X === C_RIGHT){ X.lastKey = now; if (S.running) greet(); break; } // A: winken + Spruch
+          if (k === 'c5' && X === C_RIGHT){ X.lastKey = now; roomChatControllerB(); break; }
+          const act = DEFAULT_MAP[k];
+          if (act === 'up'){ X.lastKey = now; safeShift(1); break; }
+          if (act === 'down'){ X.lastKey = now; safeShift(-1); break; }
+        }
+      };
+      X.notify.addEventListener('characteristicvaluechanged', X.onKey);
+      if (X.sync){
+        try { await gatt(() => X.sync.startNotifications(), X.label); } catch {}
       }
-    });
-    if (X.sync){
-      try { await gatt(() => X.sync.startNotifications(), X.label); } catch {}
-    }
-    if (X.isNew){
-      for (const c of [[0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03], [0x00,0x08,0x00], [0x00,0x08,0x10]]){
-        await writeCtrl(X, c); await sleep(60);
+      if (X.isNew){
+        for (const c of [[0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03], [0x00,0x08,0x00], [0x00,0x08,0x10]]){
+          await writeCtrl(X, c); await sleep(60);
+        }
+      } else {
+        await writeCtrl(X, [0x52,0x69,0x64,0x65,0x4f,0x6e]);
       }
-    } else {
-      await writeCtrl(X, [0x52,0x69,0x64,0x65,0x4f,0x6e]);
+      if (!dev.gatt.connected) throw new Error('Verbindung beim Einrichten getrennt');
+      break;
+      } catch (err) {
+        if (attempt === 3) throw err;
+        try { dev.gatt.disconnect(); } catch {}
+        await sleep(attempt * 800);
+      }
     }
     clearInterval(X.timer);
     X.kaBusy = false;
