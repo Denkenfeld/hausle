@@ -2841,7 +2841,9 @@ function connectRoom(id, publishCfg = false, writeLink = true){
 
 function shareInvite(){
   // verschickt nur das Training: kein Raum, Adresszeile und Sichtbarkeit bleiben unverändert
-  const base = location.href.split('#')[0];
+  // In der App (und lokal geöffnet) gibt es keine teilbare Adresse: dann auf die Webseite verweisen
+  const local = location.protocol === 'file:' || location.hostname === 'appassets.androidplatform.net';
+  const base = local ? 'https://hausle.de/android/' : location.href.split('#')[0];
   const url = base + '#i/t/' + encodeCfg(routeCfg) + routeTag(routeCfg);
   const fallbackCopy = () => {
     if (navigator.clipboard && location.protocol !== 'file:'){
