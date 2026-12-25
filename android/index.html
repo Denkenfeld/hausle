@@ -958,6 +958,36 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen #qt-current-card .qt-recent-acts button.is-start{animation:qt-start-pulse 2s ease-in-out infinite}
 @keyframes qt-start-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ffffff00}50%{transform:scale(1.03);box-shadow:0 0 0 4px #ffffff59}}
 @media(prefers-reduced-motion:reduce){#start-screen #qt-current-card .qt-recent-acts button.is-start{animation:none}}
+/* Desktop: drei gleich große Überschriften, Knöpfe stets in derselben Zeile */
+@media(min-width:781px){
+  #start-screen .qt-home-grid>.qt-panel h2{font-size:16px;height:36px;line-height:36px}
+  #start-screen .qt-home-grid :is(.qt-dev-head,.qt-launch-head,.qt-all-head){flex-wrap:nowrap;gap:6px}
+  #start-screen .qt-dev-head button,#start-screen .qt-pager button{width:36px;height:36px;min-width:36px!important;min-height:36px!important}
+  #start-screen .qt-dev-head #qt-bt-reset{width:auto;min-width:46px!important;padding:0 5px}
+  #start-screen #qt-bt-reset svg{width:16px;height:16px}
+  #start-screen #btn-free{min-height:36px;padding:0 10px;font-size:13px}
+  #start-screen .qt-pager{gap:5px;font-size:12px}
+}
+/* schmale Desktopfenster */
+@media(min-width:781px) and (max-width:1000px){
+  .qt-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #start-screen .qt-home-grid>.qt-panel:is(.qt-devices,.qt-launch,.qt-ride){padding:12px}
+  #start-screen .qt-home-grid>.qt-panel h2{font-size:14px}
+  #start-screen .qt-home-grid :is(.qt-dev-head,.qt-launch-head,.qt-all-head),#start-screen .qt-pager{gap:4px}
+  #start-screen #btn-free{padding:0 7px;font-size:12px}
+  #start-screen .qt-dev-head #btn-other-trainer{width:32px;min-width:32px!important}
+  #start-screen .qt-dev-head #qt-bt-reset{min-width:40px!important;padding:0 2px}
+}
+/* Desktop: Gerätenamen etwas kleiner, damit sie in eine Zeile passen */
+@media(min-width:781px){
+  #start-screen .qt-devices .conn-btn .qt-icon-label{font-size:14px;gap:6px}
+  #start-screen .qt-devices .conn-btn .qt-icon-label span{white-space:nowrap}
+  #start-screen .qt-devices .conn-btn .meta{font-size:12px}
+}
+@media(min-width:781px) and (max-width:1000px){
+  #start-screen .qt-devices .conn-btn{padding-left:10px;padding-right:10px}
+  #start-screen .qt-devices .conn-btn .qt-icon-label{font-size:13px;gap:4px}
+}
 </style>
 </head>
 <body>
