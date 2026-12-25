@@ -94,7 +94,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 #start-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#16243a,#0b0f17 70%);overflow-y:auto}
 .logo{font-size:32px;font-weight:900;letter-spacing:-.5px;margin-bottom:4px;background:linear-gradient(90deg,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .sub{color:var(--muted);font-size:13.5px;margin-bottom:22px;text-align:center}
-.invite-banner{background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#bae6fd;padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:16px;text-align:center;max-width:360px;width:100%}
 .name-row{display:flex;gap:8px;max-width:360px;width:100%;margin-bottom:16px}
 .name-row input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 14px;font-size:14px;outline:none}
 .conn-stack{display:flex;flex-direction:column;gap:12px;max-width:360px;width:100%}
@@ -401,7 +400,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen .conn-btn{min-height:64px;background:#fff;border-color:var(--border);gap:10px;font-size:17px}
 #start-screen .conn-btn.ok{border-color:var(--ok);background:#edf7ef}
 #start-screen .conn-btn .meta{font-size:13px}
-#start-screen :is(.ed-open-btn,.ed-share-menu,.lb-exp,.invite-banner){background:var(--qt-tint);color:#773313;border-color:#ddb38e}
+#start-screen :is(.ed-open-btn,.ed-share-menu,.lb-exp){background:var(--qt-tint);color:#773313;border-color:#ddb38e}
 #start-screen .ed-open-btn{min-width:0;min-height:62px}
 #start-screen .ed-route-title{color:var(--text);font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:none}
 #start-screen .ed-badge{background:#ffdab8;color:#773313;font-size:13px}
@@ -626,7 +625,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen .qt-panel h2{font-weight:720;letter-spacing:-.025em}
 #start-screen .conn-btn{background:#fffdfa80;border:1px solid var(--border);border-radius:13px;font-weight:650;transition:background .18s,border-color .18s,transform .15s}
 #start-screen .conn-btn.ok{border-color:#468164;background:#e8f4eb}
-#start-screen :is(.ed-open-btn,.ed-share-menu,.lb-exp,.invite-banner){background:#ffffff60;color:var(--text);border:1px solid var(--border)}
+#start-screen :is(.ed-open-btn,.ed-share-menu,.lb-exp){background:#ffffff60;color:var(--text);border:1px solid var(--border)}
 #start-screen :is(.conn-btn,.ed-open-btn,.ed-share-menu,.lb-exp,#qt-bt-reset):is(:hover,:focus-visible){background:#fffefa;border-color:#857d6b80}
 #start-screen .ed-badge{background:#e8eadf;color:#3e493c;font-weight:650}
 #start-screen input:not([type=file]){background:#fffefaad}
@@ -778,7 +777,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #qt-home-riders svg{display:block;width:100%;height:34px;border-radius:8px;background:#8c3c25}
 #qt-home-riders button{min-height:44px;border:0;border-radius:10px;padding:6px 10px;background:#276044;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #qt-home-riders button+button{background:#f0e2d4;color:#34261d}
-.qt-launch .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;font-size:13px}
+#user-card .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;font-size:13px}
 #qt-home-visible{display:inline-flex;align-items:center;gap:7px;min-height:44px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 #qt-home-visible i{display:block;position:relative;width:42px;height:24px;border-radius:20px;background:#a19084}
 #qt-home-visible i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
@@ -847,13 +846,13 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #start-screen #qt-start-profile polygon{fill:#ffa566;fill-opacity:.42;stroke:#ffd9b0;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #start-screen #qt-start-profile polyline{stroke:#ffe3c4}
 #qt-start-axis{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
-.qt-launch .qt-visibility{flex-wrap:nowrap;margin-top:12px;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
-.qt-launch .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
+#user-card .qt-visibility{flex-wrap:nowrap;margin-top:12px;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
+#user-card .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
 #start-screen #qt-home-visible[aria-checked=true] i{background:#c8602f}
 #start-screen #btn-start>:is(#qt-start-route,#qt-start-duration){grid-column:1/-1;text-align:center}
 #start-screen #btn-start>#qt-start-duration{margin-top:2px}
-.qt-launch .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
-.qt-launch .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
+#user-card .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
+#user-card .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
 /* Plus in einer Flucht mit den Leuchtpunkten */
 #start-screen .qt-devices  .conn-btn{padding-right:18px}
 /* Die drei Spaltenüberschriften auf einer Linie */
@@ -988,6 +987,15 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
   #start-screen .qt-devices .conn-btn{padding-left:10px;padding-right:10px}
   #start-screen .qt-devices .conn-btn .qt-icon-label{font-size:13px;gap:4px}
 }
+/* Einladung: Icon und Text stehen genau unter/über denen der Trainingskarte */
+#start-screen #qt-current-invite{font-size:14px;line-height:20px;margin-left:3px;padding:4px 10px 4px 25px;text-indent:-17px;border-radius:14px}
+#qt-scope{border:0;margin:8px 0 0;padding:0 4px;display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:0}
+#qt-scope label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+#start-screen #qt-scope input[type=radio]{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#c8602f}
+.qt-scope-group{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+#start-screen #qt-group-code{flex:1 1 120px;width:auto;min-width:0;margin:0;font-size:16px;min-height:40px;padding:6px 10px}
+#qt-scope:disabled{opacity:.4}
+#qt-scope:disabled label{cursor:default}
 </style>
 </head>
 <body>
@@ -995,7 +1003,6 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 <!-- START SCREEN -->
 <div id="start-screen">
   <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"><button type="button" id="qt-page-reload" title="Neu laden" aria-label="Neu laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></div></div>
-  <div id="invite-banner" class="invite-banner hidden"></div>
 <div class="qt-home-grid">
 <section class="qt-panel qt-launch"><div class="qt-launch-head"><h2>Aktuelles Training</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><span class="lib-pill" id="qt-current-invite" hidden style="align-self:flex-start;justify-self:start;width:fit-content">Einladung</span><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
   <div class="qt-recent-card is-active" id="qt-current-card">
@@ -1019,7 +1026,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 <span id="rs-progress"></span><span id="rs-when"></span></button>
 <div class="qt-ride-label" id="qt-online-label" hidden>Gerade online</div>
 <div id="qt-home-riders" aria-label="Fahrer, die gerade online sind"></div>
-<div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
+
 </section><section class="qt-panel qt-ride">
   <div class="qt-all-head"><h2>Alle Trainings</h2><div class="qt-pager"><button type="button" id="qt-page-prev" aria-label="Vorherige Trainings">‹</button><span id="qt-page-num" aria-live="polite">1 / 1</span><button type="button" id="qt-page-next" aria-label="Weitere Trainings">›</button></div></div>
   <div class="qt-recent-wrap">
@@ -1047,7 +1054,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
   <div id="st-body"></div>
 </div>
 <div class="lb-card" id="user-card" style="grid-area:auto;grid-column:1/-1">
-  <h3><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg> Nutzer</h3>
+  <h3><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg> Deine Einstellungen</h3>
   <div class="user-fields">
     <div class="prof-field">
       <label for="rider-name">Fahrername</label>
@@ -1058,6 +1065,11 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
       <input id="ftp" type="number" min="80" max="500" inputmode="numeric">
     </div>
   </div>
+<div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
+<fieldset id="qt-scope" aria-label="Sichtbarkeit einschränken">
+  <label><input type="radio" name="qt-scope" value="all"> Sichtbar für alle</label>
+  <div class="qt-scope-group"><label><input type="radio" name="qt-scope" value="group"> Sichtbar für Gruppe</label><input type="text" id="qt-group-code" maxlength="40" placeholder="Gruppencode" aria-label="Gruppencode" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+</fieldset>
 </div>
 <div class="lb-card" style="grid-area:auto;grid-column:1/-1" id="backup-card">
   <h3><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg> Backup &amp; Wiederherstellen</h3>
@@ -1291,7 +1303,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
  <header><h2 id="qt-share-title">Route teilen</h2><button id="qt-share-close" type="button" aria-label="Schließen">×</button></header>
  <div class="qt-visibility"><span>Sichtbarkeit</span><button id="qt-share-toggle" type="button" role="switch" aria-label="Bei den Online-Routen sichtbar" aria-checked="false"><span>Offline</span><i aria-hidden="true"></i><span>Online</span></button></div>
  <p id="qt-share-status" role="status"></p>
- <button class="act-btn" id="btn-share" type="button">↗ Einladungslink teilen</button>
+ <button class="act-btn" id="btn-share" type="button">↗ Training teilen</button>
  <button class="act-btn" id="qt-share-leave" type="button" hidden>Allein weiterfahren</button>
  <div id="qt-online-list" aria-label="Online-Routen"></div>
 </dialog>
@@ -2288,6 +2300,10 @@ function renderRecentTrainings(){
     curDur.textContent = `${mins} Min`;
   }
   if (curInv) curInv.hidden = !(typeof openedInvitation !== 'undefined' && openedInvitation);
+  if (curInv && !curInv.hidden && routeCfg){
+    const mins = Math.max(1, Math.round(cfgMetrics(routeCfg).sec / 60));
+    curInv.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Training empfangen: ${esc(routeCfg.name)} ~${mins} Min`;
+  }
   if (curIco && routeCfg){
     const saved = isCfgSaved(routeCfg);
     curIco.className = 'qt-save-ico' + (saved ? '' : ' unsaved');
@@ -2608,9 +2624,9 @@ function rideName(id){
   const m = /^QT-(\d{4})$/.exec(id);
   return m ? W[m[1] % W.length] + ' ' + Math.floor(m[1] / W.length) : id;
 }
-let roomId = hashParams.get('room') || '';
+let roomId = ''; // ein Link lädt nur das Training, er führt in keinen Raum
 const sharedCfgParam = hashParams.get('cfg');
-let openedInvitation = Boolean(roomId || sharedCfgParam);
+let openedInvitation = Boolean(sharedCfgParam);
 let qtPublicRide = false, qtAutoJoin = null;
 if (sharedCfgParam){
   const dec = decodeCfg(sharedCfgParam);
@@ -2692,9 +2708,38 @@ try { qtWantVisible = localStorage.getItem('qt_visible') !== 'off'; } catch {}
 function qtRememberVisible(on){
   qtWantVisible = on;
   $('qt-home-visible').setAttribute('aria-checked', String(on));
+  $('qt-scope').disabled = !on;
   try { localStorage.setItem('qt_visible', on ? 'on' : 'off'); } catch {}
 }
 qtRememberVisible(qtWantVisible);
+// Alle oder nur Gruppe: die Gruppe meldet sich unter einem eigenen, aus dem Code berechneten Kanal
+let qtScopeMode = 'all', qtGroupCode = '';
+try {
+  if (localStorage.getItem('qt_scope') === 'group') qtScopeMode = 'group';
+  qtGroupCode = localStorage.getItem('qt_group') || '';
+} catch {}
+function qtPubBase(){ // null = Gruppe gewählt, aber noch kein Code: nichts senden
+  if (qtScopeMode !== 'group') return 'quicktour3d-online-v1';
+  const code = qtGroupCode.trim().toLowerCase();
+  if (!code) return null;
+  let a = 0x811c9dc5, b = 0x1000193;
+  for (const ch of code){ const n = ch.codePointAt(0); a = Math.imul(a ^ n, 16777619); b = Math.imul(b ^ n, 2246822519); }
+  return 'quicktour3d-group-v1-' + (a >>> 0).toString(16) + (b >>> 0).toString(16);
+}
+const qtViewBase = () => qtWantVisible ? qtPubBase() : 'quicktour3d-online-v1';
+function qtSaveScope(){
+  try { localStorage.setItem('qt_scope', qtScopeMode); localStorage.setItem('qt_group', qtGroupCode); } catch {}
+}
+document.querySelectorAll('input[name="qt-scope"]').forEach(r => {
+  r.checked = r.value === qtScopeMode;
+  r.addEventListener('change', () => { qtScopeMode = r.value; qtSaveScope(); });
+});
+$('qt-group-code').value = qtGroupCode;
+$('qt-group-code').addEventListener('change', e => { qtGroupCode = e.target.value.trim(); qtSaveScope(); });
+$('qt-group-code').addEventListener('focus', () => {
+  const r = document.querySelector('input[name="qt-scope"][value="group"]');
+  if (!r.checked){ r.checked = true; qtScopeMode = 'group'; qtSaveScope(); }
+});
 $('qt-home-visible').addEventListener('click', () => qtRememberVisible(!qtWantVisible));
 // Raum, der nur für diese eine Fahrt besteht, eigene Route und Einstieg bei einem Fahrer
 let qtTempRoom = false, qtOwnRoute = null, qtJoin = null, qtBoost = null, qtDistOffset = 0;
@@ -2739,19 +2784,12 @@ const friends = new Map(); // id -> { id, n, d, lap, t, v, c, seen }
 const COLORS = ['#38bdf8','#facc15','#f472b6','#fb923c','#a78bfa','#2dd4bf','#f87171'];
 const colorOf = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
 
-if (roomId){
-  const lapTxt = routeCfg.laps > 0 ? `${routeCfg.laps} Rd` : '∞ Rd';
-  $('invite-banner').innerHTML = `<svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:-3px 6px 0 0"><circle cx="5.5" cy="16.5" r="4"/><circle cx="18.5" cy="16.5" r="4"/><path d="M5.5 16.5 9 9h7l2.500 7.5M9 9l3.500 7.500L16 9M7.500 9h3M16 9l-1-3h2.500"/></svg>Einladung für Route „${esc(rideName(roomId))}“<br>Training „${esc(routeCfg.name)}“ (${routeCfg.segments.length} Abschnitte, ${lapTxt})`;
-  $('invite-banner').classList.remove('hidden');
-}
-
 function leaveRoomForRouteChange(){
   const client = mqttClient;
   mqttClient = null;
   roomId = '';
   openedInvitation = false;
   friends.clear();
-  $('invite-banner').classList.add('hidden');
   try { history.replaceState(history.state, '', location.href.split('#')[0]); } catch {}
   try { client?.end(false); } catch {} // letzte Abmeldung noch senden
 }
@@ -2802,20 +2840,14 @@ function connectRoom(id, publishCfg = false, writeLink = true){
 }
 
 function shareInvite(){
-  if (qtLiveRoom && qtHostRoom !== roomId) { toast('Du fährst gerade bei jemandem mit. Dein eigenes Training teilst du im Hauptmenü.'); return; }
-  if (!roomId) roomId = 'QT-' + Math.floor(1000 + Math.random() * 9000);
-  qtHostRoom = roomId; qtHostRoute = encodeCfg(routeCfg);
-  qtTempRoom = false; // geteilter Link soll gültig bleiben
-  connectRoom(roomId, true);
-  if (S.running){ qtPublicRide = true; qtLastPresence = 0; qtDrawShare(); }
+  // verschickt nur das Training: kein Raum, Adresszeile und Sichtbarkeit bleiben unverändert
   const base = location.href.split('#')[0];
-  const url = base + '#i/' + encodeURIComponent(roomId) + '/' + encodeCfg(routeCfg) + routeTag(routeCfg);
+  const url = base + '#i/t/' + encodeCfg(routeCfg) + routeTag(routeCfg);
   const fallbackCopy = () => {
     if (navigator.clipboard && location.protocol !== 'file:'){
-      navigator.clipboard.writeText(url).then(() => toast('🔗 Link zur Route kopiert: ' + rideName(roomId))).catch(() => prompt('Einladungs-Link kopieren:', url));
+      navigator.clipboard.writeText(url).then(() => toast('🔗 Link zum Training kopiert')).catch(() => prompt('Trainings-Link kopieren:', url));
     } else {
-      toast('Route „' + rideName(roomId) + '“ ist bereit (Training steckt im Link)');
-      prompt('Einladungs-Link kopieren:', url);
+      prompt('Trainings-Link kopieren:', url);
     }
   };
   if (navigator.share && location.protocol.startsWith('http')){
@@ -2835,8 +2867,8 @@ function qtDrawShare(){
   $('qt-share-status').textContent = qtPublicRide ? `Andere sehen dich und „${rideName(roomId)}“ unter den Online-Routen, sobald die Verbindung steht.` : roomId ? 'Du stehst nicht bei den Online-Routen. Wer schon mitfährt, bleibt dabei.' : 'Du fährst allein und privat. Niemand fährt mit dir.';
 }
 function qtHidePresence(){
-  if(qtPublicRide && roomId && mqttClient?.connected)
-    mqttClient.publish('quicktour3d-online-v1/' + roomId + '/' + S.myId, JSON.stringify({hidden:true}));
+  if(qtPublicRide && roomId && mqttClient?.connected && qtPubBase())
+    mqttClient.publish(qtPubBase() + '/' + roomId + '/' + S.myId, JSON.stringify({hidden:true}));
 }
 function qtSetVisibility(visible){
   if(!S.running) return;
@@ -4476,7 +4508,6 @@ function qtSwitchRideRoom(id, snapshot){
     openedInvitation = false;
     qtHostRoom = ''; qtHostRoute = ''; qtLastPresence = 0;
     qtLiveRoom = true; qtPublicRide = qtWantVisible; qtDrawShare();
-    $('invite-banner').classList.add('hidden');
     try { history.replaceState(history.state, '', location.href.split('#')[0]); } catch {}
     connectRoom(id, false, false);
     syncChatRoom();
@@ -4512,6 +4543,8 @@ function qtDirectoryRows(){
   return rooms;
 }
 function qtRenderDirectory(){
+  // Gruppe oder Sichtbarkeit geändert: Suche neu aufbauen
+  if (qtDirectoryClient && qtDirectoryBase !== qtViewBase()){ qtStopDirectory(); qtStartDirectory(); return; }
   qtRenderHome();
   if (!qtDirectory.open) return;
   const rooms = qtDirectoryRows();
@@ -4555,26 +4588,28 @@ function qtRenderDirectory(){
     list.append(card);
   }
 }
+let qtDirectoryBase = null;
 function qtStartDirectory(){
   if ((!qtDirectory.open && S.running && !qtPublicRide) || qtDirectoryClient) return;
   qtPresence.clear(); qtDirectoryKey = ''; qtDirectoryState = 'Suche läuft …';
   qtRenderDirectory();
   clearInterval(qtDirectoryTimer);
+  const base = qtDirectoryBase = qtViewBase();
   try {
     const client = qtDirectoryClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {connectTimeout:8000});
     client.on('connect', () => {
       if (client !== qtDirectoryClient) return;
-      client.subscribe('quicktour3d-online-v1/+/+');
+      if (base) client.subscribe(base + '/+/+');
       setTimeout(() => {
         if(client !== qtDirectoryClient || !client.connected) return;
-        qtDirectoryState = 'Gerade fährt niemand öffentlich'; qtRenderDirectory();
+        qtDirectoryState = !base ? 'Bitte im Hauptmenü einen Gruppencode eingeben.' : base === 'quicktour3d-online-v1' ? 'Gerade fährt niemand öffentlich' : 'Gerade fährt niemand aus deiner Gruppe'; qtRenderDirectory();
       }, 3200);
     });
     client.on('offline', () => { if (client === qtDirectoryClient) { qtDirectoryState = 'Verbindung unterbrochen. Neuer Versuch …'; qtRenderDirectory(); } });
     client.on('error', () => { if (client === qtDirectoryClient) { qtDirectoryState = 'Online-Suche derzeit nicht erreichbar.'; qtRenderDirectory(); } });
     client.on('message', (topic, body, packet) => {
       if (client !== qtDirectoryClient || packet?.retain || body.length > 24000 || qtPresence.size > 500) return;
-      const match = /^quicktour3d-online-v1\/(QT-[0-9]{4})\/([A-Za-z0-9_-]{1,64})$/.exec(topic);
+      const match = base && topic.startsWith(base + '/') && /^[^/]+\/(QT-[0-9]{4})\/([A-Za-z0-9_-]{1,64})$/.exec(topic);
       if (!match || match[2] === S.myId) return;
       try {
         const d = JSON.parse(body.toString());
@@ -5832,7 +5867,7 @@ async function voiceMic(c){
   c.stream=stream; voiceDraw(); return true;
 }
 async function voiceStart(ids){
-  if (vc || !S.running || !roomId || !mqttClient?.connected) { toast('Sprachchat: erst eine Route teilen oder mitfahren, oder aktuellen Anruf beenden.'); return; }
+  if (vc || !S.running || !roomId || !mqttClient?.connected) { toast('Sprachchat: erst für andere sichtbar werden oder mitfahren, oder aktuellen Anruf beenden.'); return; }
   ids = [...new Set(ids)].filter(id => id !== S.myId && peerOf(id)).slice(0,3);
   if (!ids.length){ toast('Keine Mitfahrer ausgewählt.'); return; }
   const c = vc = voiceNew(crypto.randomUUID(),S.myId,'live');
@@ -6536,10 +6571,10 @@ function loop(ts){
       mw: rideOptions.sticky && !S.paused && !S.counting ? pw : null,
       pace: rideOptions.tempo && !S.paused && !S.counting ? (effTargetWatt != null ? {w: effTargetWatt} : {g: S.gear}) : null
     }));
-    if (qtPublicRide && ts - qtLastPresence > 2300){
+    if (qtPublicRide && qtPubBase() && ts - qtLastPresence > 2300){
       qtLastPresence = ts;
       const host = qtHostRoom === roomId && !!qtHostRoute;
-      mqttClient.publish('quicktour3d-online-v1/' + roomId + '/' + S.myId, JSON.stringify({
+      mqttClient.publish(qtPubBase() + '/' + roomId + '/' + S.myId, JSON.stringify({
         n: S.name, cfg: host ? qtHostRoute : encodeCfg(routeCfg), host, ready: !S.counting,
         d: totalM, lap, t: lapTime, si: segIdx, sp: segProg
       }));
