@@ -4589,7 +4589,7 @@ function qtDrawLogo(ctx, tex, x, y, w){
 const myMesh = makeCyclist(myColor, null);
 
 // 10. Eigener Fahrer: cyclist_detailed.glb (Standard, liegt neben index.html), eingebauter Fahrer oder eigene .glb
-const STD_GLB = './cyclist_detailed.glb?v=2'; // ?v= hochzählen, wenn sich das Modell ändert
+const STD_GLB = './cyclist_detailed.glb?v=4'; // ?v= hochzählen, wenn sich das Modell ändert
 let gltfMixer = null, gltfRoot = null, glbSource = 'classic';
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
@@ -4667,11 +4667,79 @@ function dressGlb(){
 // DU-Symbol, eingebauter Fahrer und GLB folgen Farbe und Name
 addEventListener('qt-look', () => { myMesh.userData.setColor(myColor); tintGlb(); });
 
+/* Wiegetritt: heisst der Abschnitt "…wiege…", geht der 3D-Fahrer aus dem Sattel.
+   Hände bleiben am Lenker, Füsse auf den Pedalen (Beine per 2-Gelenk-IK), das Rad wiegt mit. */
+let stand = null;
+function initStand(model, wrapper){
+  const get = n => model.getObjectByName(n);
+  const legs = ['L','R'].map(k => ({ hip:get('Hip'+k), knee:get('Knee'+k), ankle:get('Ankle'+k), pedal:get('Pedal'+k) }));
+  const body = get('UpperBody'), arms = [['ArmL',-1], ['ArmR',1]].map(([n, side]) => ({ node:get(n), side }));
+  if (!body || legs.some(l => Object.values(l).some(o => !o)) || arms.some(a => !a.node)) return null;
+  const restPos = body.position.clone(), restQuat = body.quaternion.clone();
+  for (const a of arms){
+    // Griffpunkt der Hand in Modellkoordinaten
+    a.grip = new THREE.Vector3(.2 * a.side, -.045, .8).applyQuaternion(restQuat).add(restPos);
+    a.rest = new THREE.Vector3(.2 * a.side, -.045, .8).sub(a.node.position);
+  }
+  const saved = [body, ...legs.flatMap(l => [l.hip, l.knee, l.ankle])].map(o => ({ o, p:o.position.clone(), q:o.quaternion.clone() }));
+  // Beim Aufstehen werden die Beine etwas gestreckt, sonst reicht die Länge nur für wenige Zentimeter
+  const bones = legs.flatMap(l => [l.knee, l.ankle]).map(o => ({ o, y:o.position.y }));
+  const parts = legs.flatMap(l => [...l.hip.children.filter(c => c !== l.knee), ...l.knee.children.filter(c => c !== l.ankle)])
+    .map(o => ({ o, y:o.position.y, sy:o.scale.y }));
+  return { model, wrapper, legs, body, arms, saved, bones, parts, k:0 };
+}
+const xAngle = q => 2 * Math.atan2(q.x, q.w);
+function stretchLegs(st, f){
+  for (const b of st.bones) b.o.position.y = b.y * f;
+  for (const p of st.parts){ p.o.position.y = p.y * f; p.o.scale.y = p.sy * f; }
+}
+function poseStand(dt, phase, on){
+  const st = stand; if (!st) return;
+  st.k += ((on ? 1 : 0) - st.k) * Math.min(1, dt * 3);
+  const k = st.k < .002 ? 0 : st.k, s = Math.sin(phase);
+  st.wrapper.rotation.z = .1 * k * s;
+  for (const a of st.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); }
+  stretchLegs(st, 1);
+  if (!k) return;
+  const up = k * (.15 - .025 * Math.cos(2 * phase)), fwd = k * .13, side = k * .022 * s;
+  st.body.position.x += side; st.body.position.y += up; st.body.position.z += fwd;
+  st.body.quaternion.multiply(_stQ.setFromEuler(_stE.set(.08 * k, 0, -.05 * k * s)));
+  st.model.updateMatrixWorld(true);
+  const local = o => st.model.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  // erst alle Zielpunkte aus der unveränderten Animation lesen, dann strecken
+  const targets = st.legs.map(l => [local(l.ankle), local(l.pedal)]);
+  stretchLegs(st, 1 + .15 * k);
+  for (const [i, l] of st.legs.entries()){
+    const [ankle, pedal] = targets[i], foot = xAngle(l.hip.quaternion) + xAngle(l.knee.quaternion) + xAngle(l.ankle.quaternion);
+    // Fussspitze senken, das gibt dem gestreckten Bein die Länge
+    const tip = .6 * k, dy = ankle.y - pedal.y, dz = ankle.z - pedal.z;
+    const ty = pedal.y + dy * Math.cos(tip) - dz * Math.sin(tip), tz = pedal.z + dy * Math.sin(tip) + dz * Math.cos(tip);
+    l.hip.position.x += side * .6; l.hip.position.y += up; l.hip.position.z += fwd;
+    const L1 = l.knee.position.length(), L2 = l.ankle.position.length();
+    const vy = ty - l.hip.position.y, vz = tz - l.hip.position.z, d = clamp(Math.hypot(vy, vz), .08, L1 + L2 - .001);
+    const thigh = Math.atan2(-vz, -vy) - Math.acos(clamp((L1*L1 + d*d - L2*L2) / (2 * L1 * d), -1, 1));
+    const shin = Math.atan2(-(tz - (l.hip.position.z - L1 * Math.sin(thigh))), -(ty - (l.hip.position.y - L1 * Math.cos(thigh))));
+    l.hip.quaternion.setFromAxisAngle(_stX, thigh);
+    l.knee.quaternion.setFromAxisAngle(_stX, shin - thigh);
+    l.ankle.quaternion.setFromAxisAngle(_stX, foot + tip - shin);
+  }
+  const inv = st.body.quaternion.clone().invert();
+  for (const a of st.arms){
+    const shoulder = a.node.position.clone().applyQuaternion(st.body.quaternion).add(st.body.position);
+    const aim = a.grip.clone().sub(shoulder).applyQuaternion(inv);
+    a.node.scale.setScalar(clamp(aim.length() / a.rest.length(), .9, 1.12));
+    a.node.quaternion.setFromUnitVectors(a.rest.clone().normalize(), aim.normalize());
+  }
+}
+const _stQ = new THREE.Quaternion(), _stE = new THREE.Euler(), _stX = new THREE.Vector3(1, 0, 0);
+
 let glbLoadVersion = 0;
 const glbOriginalVisibility = new Map();
 const glbLabel = text => { $('btn-glb').querySelector('.hud-menu-label').textContent = text; };
 function detachCustomCyclist(){
   glbSource = 'classic';
+  myMesh.userData.glbArm = null;
+  stand = null;
   if(!gltfRoot) return;
   gltfMixer?.stopAllAction();
   if(gltfMixer) gltfMixer.uncacheRoot(gltfMixer.getRoot());
@@ -4732,25 +4800,28 @@ function mountCustomCyclistGLB(url, source, title, onError){
     gltfRoot = wrapper; glbSource = source;
     myMesh.add(gltfRoot);
     tintGlb(); dressGlb();
+    myMesh.userData.glbArm = model.getObjectByName('ArmR') || null;
 
     if (gltf.animations && gltf.animations.length){
       gltfMixer = new THREE.AnimationMixer(model);
       gltfMixer.clipAction(gltf.animations[0]).play();
+      stand = initStand(model, wrapper);
+      if (stand) stand.dur = gltf.animations[0].duration;
     }
     $('btn-glb').dataset.title = title;
     glbLabel(title);
   }, undefined, fail);
 }
-// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v2.js
+// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v4.js
 function loadStandardGlb(onError){
   const mount = url => mountCustomCyclistGLB(url, 'detailed', 'cyclist_detailed', onError);
   if (location.protocol.startsWith('http')) return mount(STD_GLB);
   const use = () => mount('data:model/gltf-binary;base64,' + window.QT_CYCLIST_GLB);
   if (window.QT_CYCLIST_GLB) return use();
   const version = ++glbLoadVersion, script = document.createElement('script');
-  script.src = './cyclist_detailed_v2.js';
+  script.src = './cyclist_detailed_v4.js';
   script.onload = () => { if (version === glbLoadVersion) use(); };
-  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v2.js fehlt neben der index.html.', 6000)))(); };
+  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v4.js fehlt neben der index.html.', 6000)))(); };
   document.head.append(script);
 }
 if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
@@ -4758,7 +4829,7 @@ if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
 $('btn-glb').addEventListener('click', () => {
   if (glbSource === 'classic'){
     localStorage.setItem('qt_model', 'detailed');
-    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v2.js wurde nicht gefunden.'));
+    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v4.js wurde nicht gefunden.'));
   } else {
     localStorage.setItem('qt_model', 'classic');
     showClassicCyclist();
@@ -6130,14 +6201,15 @@ rideCanvas.addEventListener('pointerup', e => {
   else if (hit){ greet(); }
 });
 function poseWave(mesh, seconds){
-  const arm = mesh.userData.armR;
+  // bei geladenem 3D-Modell dessen Arm (Teil "ArmR"), sonst der eingebaute
+  const arm = mesh.userData.glbArm || mesh.userData.armR;
   if (!Number.isFinite(seconds) || seconds <= 0 || seconds >= 1.65){
-    arm.rotation.x = arm.rotation.z = 0;
+    // im Wiegetritt gehört die Armhaltung poseStand, nicht zurücksetzen
+    if (!(mesh.userData.glbArm && stand)) arm.rotation.set(0, 0, 0);
     return;
   }
   const blend = clamp(Math.min(seconds / .28, (1.65 - seconds) / .32), 0, 1);
-  arm.rotation.x = blend * (-2.25 + .16 * Math.sin(seconds * 22));
-  arm.rotation.z = blend * (.65 + .22 * Math.sin(seconds * 22));
+  arm.rotation.set(blend * (-2.25 + .16 * Math.sin(seconds * 22)), 0, blend * (.65 + .22 * Math.sin(seconds * 22)));
 }
 let vc = null;
 const voiceTopic = id => `quicktour3d-dm-v1/${id}/_voice`;
@@ -6886,15 +6958,21 @@ function loop(ts){
   // Eigenes Fahrrad & Kamera positionieren
   const cur = sampleAt(totalM);
   myMesh.position.copy(cur.p);
-  poseWave(myMesh, (ts - waveStart) / 1000);
   placeBubble(ts);
   myMesh.lookAt(cur.p.x + cur.tan.x, cur.p.y + cur.tan.y, cur.p.z + cur.tan.z);
   const aL = pedalPhase, aR = pedalPhase + Math.PI;
   qtPedal(myMesh, aL);
   if (gltfMixer){
     const animSpeed = S.paused || S.counting ? 0 : Math.max(0.15, vel * 0.14);
+    // erst die reine Animation wiederherstellen, damit sich die Wiegetritt-Haltung nicht aufaddiert
+    if (stand) for (const x of stand.saved){ x.o.position.copy(x.p); x.o.quaternion.copy(x.q); }
     gltfMixer.update(dt * animSpeed);
+    if (stand){
+      for (const x of stand.saved){ x.p.copy(x.o.position); x.q.copy(x.o.quaternion); }
+      poseStand(dt, (gltfMixer.time % stand.dur) / stand.dur * 2 * Math.PI, S.running && /wiege/i.test(getActiveSegment().name || ''));
+    }
   }
+  poseWave(myMesh, (ts - waveStart) / 1000); // nach dem Wiegetritt, damit auch im Stehen gewunken wird
   if (myMesh.userData.upperBody){
     const swayAmp = 0.025 + Math.min(0.045, (pw / 350) * 0.035);
     myMesh.userData.upperBody.rotation.z = Math.sin(aL) * swayAmp;
