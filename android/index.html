@@ -752,9 +752,9 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 .hud-bot .hud-row .stat{padding:3px 3px;border-radius:10px;box-sizing:border-box;min-width:0}
 .hud-bot .hud-row .stat .v{font-size:clamp(12px,4vw,16px)}
 .hud-bot .hud-row .stat .l{font-size:clamp(7px,2.1vw,9px);letter-spacing:0;margin-top:1px;line-height:1.1}
-.hud-power-row #watt-box{flex:2;min-height:39px}
+.hud-power-row #watt-box{box-sizing:border-box;flex:0 0 calc(50% - 2px);min-width:0;min-height:39px}
 .hud-power-row #watt-box .v{font-size:20px}
-.hud-power-row .gear-btns{flex:3;min-width:0;gap:4px;align-items:center;box-sizing:border-box;padding:2px 3px;border:1px solid rgba(190,225,255,.2);border-radius:10px;background:rgba(14,22,36,.78)}
+.hud-power-row .gear-btns{flex:0 0 calc(50% - 2px);min-width:0;gap:4px;align-items:center;box-sizing:border-box;padding:2px 3px;border:1px solid rgba(190,225,255,.2);border-radius:10px;background:rgba(14,22,36,.78)}
 .hud-power-row .gear-btns button{box-sizing:border-box;width:43px;min-width:43px;height:33px;padding:0;line-height:1;border-radius:8px;font-size:21px}
 .hud-power-row .gear-btns .stat{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .hud-metrics-row .stat{flex:1 1 0;min-height:35px}
@@ -908,7 +908,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-again-sp{flex:0 0 66px}
 .st-ride summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:13px}
 .st-ride summary{flex-wrap:wrap;row-gap:2px;padding:5px 0;line-height:1.25}
-.st-graph{flex:0 0 100%;width:100%;height:24px}
+.st-prog{flex:0 0 100%;display:flex;align-items:center;gap:8px}.st-graph{flex:1;min-width:0;height:24px}.st-prog b{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
 .st-ride summary small{display:block;opacity:.7}
 .st-ride .st-g{margin:6px 0 10px}
 .st-bars{display:flex;gap:6px;align-items:flex-end}
@@ -933,6 +933,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <style>
 </style>
 <style>
+/* Abschlussfenster */
+#summary-modal .sum-card{position:relative;max-height:100%;overflow-y:auto}
+#summary-modal .sum-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid #dac6b3;background:#f5e8dc;color:#34261d;font-size:18px;font-weight:700;cursor:pointer}
+.sum-x[hidden]{display:none}
+#summary-modal .sum-x:not([hidden])~.sum-stars{padding:0 40px}
+#summary-modal .sum-x:not([hidden])~#sum-title{padding:0 44px}
+#summary-modal .sum-title{line-height:1.3;text-wrap:balance;font-size:clamp(15px,4.5vw,19px)}
+#summary-modal .sum-note{white-space:pre-line}
+.sum-profile{display:block;width:100%;height:56px;margin:0 0 12px}
+.sum-star{animation:starPop .45s cubic-bezier(.2,1.5,.4,1) both,starPulse 1.8s ease-in-out infinite}
+@keyframes starPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.18);filter:brightness(1.25)}}
+#summary-modal .sum-close:not(.sum-pause){background:linear-gradient(135deg,#d9640f 0%,#b5391a 48%,#7d2a52 100%)!important;box-shadow:inset 0 1px 0 #ffffff55,0 8px 18px #88342045!important;letter-spacing:.02em}
 #summary-modal .sum-pause{margin-top:8px;background:transparent!important;color:#883420!important;border:2px solid #883420!important}
 .sum-pause[hidden]{display:none}
 .st-mchip{display:inline-flex;gap:2px}
@@ -1119,11 +1131,57 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ride-bt .rb-head .rb-add{margin:0 0 0 auto}
 #ride-bt .rb-head .rb-add[data-on=true]{background:#d2edda;border-color:#398351}</style>
 <style>
+/* Tacho-Ansicht */
+#tacho{position:fixed;left:10px;right:10px;margin:0 auto;max-width:430px;z-index:9;display:grid;gap:10px;
+  grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1.45fr) minmax(0,1fr) minmax(62px,.38fr) minmax(56px,.34fr);color:#4f3d33}
+#tacho[hidden],#tacho-bg[hidden]{display:none}
+/* deckender Hintergrund: das stehende 3D-Bild muss nicht mehr mitgezeichnet werden */
+#tacho-bg{position:fixed;inset:0;z-index:1;background:radial-gradient(120% 70% at 50% 12%,#fff6ee 0%,#f3dccb 55%,#d9b7a2 100%)}
+.tg-tile{position:relative;box-sizing:border-box;min-width:0;min-height:0;border-radius:24px;transform-origin:0 0;text-align:center}
+.tg-small,.tg-gear{border:1px solid #ffffffb3;background:linear-gradient(155deg,#ffffffa6 0%,#ffffff40 45%,#f7e6d866 100%);
+  box-shadow:inset 0 1px 1px #fff,inset 0 -10px 22px #c9926c1f,0 8px 22px #7a47251f}
+.tg-dial{grid-column:span 3}
+.tg-dial.tg-big{grid-column:1/-1}
+.tg-dial svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 12px #7a47251c)}
+.tg-face{fill:url(#tg-glass);stroke:#ffffffcc;stroke-width:1.5}
+.tg-track,.tg-fill,.tg-shine{fill:none;stroke-width:9;stroke-linecap:round}
+.tg-track{stroke:#b9896a2b}
+.tg-fill{stroke:#b5391a;stroke-opacity:.5;stroke-dasharray:0 100;transition:stroke-dasharray .35s ease,stroke .35s}
+.tg-shine{stroke:#ffffffa6;stroke-width:9.8;stroke-dasharray:0 100;transition:stroke-dasharray .35s ease}
+.tg-num{font:italic 900 34px system-ui,sans-serif;fill:#4f3d33;text-anchor:middle;font-variant-numeric:tabular-nums}
+.tg-unit{font:800 9px system-ui,sans-serif;fill:#8a7263;text-anchor:middle;text-transform:uppercase;letter-spacing:.06em}
+.tg-gear{grid-column:1/-1;display:flex;align-items:stretch;padding:0}
+.tg-gear>div{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.tg-gear>div::before,.tg-gear>div::after{content:"";position:absolute;top:22%;bottom:22%;left:0;width:1px;background:#4f3d3333}
+.tg-gear>div::after{left:auto;right:0}
+.tg-gear button{flex:0 0 22%;border:0;background:none;padding:0;font-size:36px;font-weight:600;color:#4f3d33;cursor:pointer;touch-action:manipulation;border-radius:inherit}
+.tg-gear button:active{background:#4f3d3314}
+.tg-small{grid-column:span 2;display:flex;flex-direction:column;justify-content:center}
+.tg-tile .v{font-size:clamp(20px,6.4vw,30px);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;line-height:1.05}
+.tg-tile .l{font-size:11px;font-weight:800;color:#8a7263;text-transform:uppercase}
+.tg-morph{-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8)}
+.tg-morph::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 25%,#ffffffd9 45%,transparent 65%) 120% 0/300% 100% no-repeat;animation:tgSheen .75s ease-out}
+@keyframes tgSheen{to{background-position:-20% 0}}
+.tg-road{position:absolute;width:2px;overflow:hidden;transform-origin:50% 100%;background:linear-gradient(#a9603c00,#a9603c24 35%,#a9603c3d);
+  -webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%)}
+.tg-road i{position:absolute;left:0;right:0;top:-160px;bottom:0;background:repeating-linear-gradient(#a9603c00 0,#a9603c73 70px,#a9603c00 71px,#a9603c00 160px)}
+#world.tacho .hud-bot>.hud-row,#world.tacho #avatar-rail{visibility:hidden}
+@media (orientation:landscape) and (max-height:600px){
+  #tacho{max-width:760px;gap:8px;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr) 54px}
+  .tg-dial,.tg-dial.tg-big{grid-column:span 4}
+  .tg-big{order:-1}
+  .tg-gear{grid-column:span 6}
+  .tg-tile .v{font-size:22px}
+}
+</style>
+<style>
 #hud-menu .hud-wx-row{display:flex;align-items:center}
 #hud-menu .hud-wx-row .act-btn{flex:1 1 0;min-width:0;margin:0;white-space:nowrap}
-#hud-menu .hud-wx-row #btn-wx{justify-content:center}
-#hud-menu .hud-wx-row #btn-tod{position:relative}
-#hud-menu .hud-wx-row #btn-tod::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:#b3927a}
+#hud-menu .hud-wx-row #btn-wx,#hud-menu #btn-tacho{justify-content:flex-start!important;padding-left:18px!important;padding-right:4px!important}
+#hud-menu #btn-tacho[aria-pressed=true]{background:#e9d3bf!important;border-color:#a9866c!important}
+#hud-menu .hud-wx-row #btn-tod,#hud-menu #btn-snd{position:relative}
+#hud-menu .hud-wx-row #btn-tod::after,#hud-menu #btn-snd::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:#b3927a}
 </style>
 </head>
 <body>
@@ -1211,7 +1269,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <input id="backup-file" type="file" accept=".json,application/json" hidden>
 </div>
 <div class="lb-card" id="apk-card" style="grid-area:auto;grid-column:1/-1">
-    <div class="lb-head"><h3>Download für Android</h3></div>
+    <div class="lb-head"><h3>Download App für Android</h3></div>
     <a class="lb-exp" id="apk-link" href="roomrider.apk" download style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none"><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>roomrider.apk</a>
     <div class="lb-empty" id="apk-date" style="padding:8px 0 0;text-align:left"></div>
   </div>
@@ -1254,7 +1312,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <span id="magnet-lbl" title="Magnetisch fahren"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><b></b></span>
           <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker">+</button>
         </div>
-        <button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button>
+        <div class="hud-wx-row hud-snd-row"><button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button><button class="act-btn" id="btn-tacho" type="button" aria-pressed="false" title="Tacho-Ansicht: 3D steht still und spart Akku"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/></svg><span class="hud-menu-label">Tacho</span></button></div>
         <div class="hud-wx-row"><button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button><button class="act-btn" id="btn-wx" type="button" title="Wetter wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z"/></svg><span class="hud-menu-label">Klar</span></button></div>
         <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Zwischen 3D-Modell und Standard-Fahrer wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">Standard-Fahrer</span></button><button class="act-btn" id="btn-glb-upload" type="button" title="Eigenes 3D-Modell (.glb) hochladen" aria-label="Eigenes 3D-Modell hochladen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg></button></div>
         <input type="file" id="glb-file" accept=".glb,.gltf" style="display:none">
@@ -1298,6 +1356,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="pill hidden" id="h-delta-pill"><small>Δ Runde</small> <span id="h-delta">+0.0s</span></div>
     </div>
   </div>
+  <div id="tacho-bg" hidden aria-hidden="true"><div class="tg-road"><i></i></div><div class="tg-road"><i></i></div></div>
+  <section id="tacho" hidden aria-label="Tacho">
+    <div class="tg-tile tg-dial tg-big" id="tg-watt" data-from="h-watt"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="tg-glass" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fbe9dc" stop-opacity=".5"/></radialGradient></defs><circle class="tg-face" cx="60" cy="60" r="57"/><path class="tg-track" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><path class="tg-fill" pathLength="100" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><path class="tg-shine" pathLength="100" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><text class="tg-num" x="60" y="68">0</text><text class="tg-unit" x="60" y="89" id="tg-zone">Watt</text></svg></div>
+    <div class="tg-tile tg-dial " id="tg-kmh" data-from="h-kmh"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tg-face" cx="60" cy="60" r="57"/><path class="tg-track" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><path class="tg-fill" pathLength="100" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><path class="tg-shine" pathLength="100" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><text class="tg-num" x="60" y="68">0</text><text class="tg-unit" x="60" y="89">km/h</text></svg></div>
+    <div class="tg-tile tg-dial " id="tg-rpm" data-from="h-rpm"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tg-face" cx="60" cy="60" r="57"/><path class="tg-track" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><path class="tg-fill" pathLength="100" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><path class="tg-shine" pathLength="100" d="M25.4 94.6A49 49 0 1 1 94.6 94.6"/><text class="tg-num" x="60" y="68">0</text><text class="tg-unit" x="60" y="89">U/min</text></svg></div>
+    <div class="tg-tile tg-gear" data-from="h-gear"><button id="tg-dn" type="button" aria-label="Leichter">−</button><div><div class="v" id="tg-gear">8</div><div class="l" id="tg-gear-lbl">Gang</div></div><button id="tg-up" type="button" aria-label="Schwerer">+</button></div>
+    <div class="tg-tile tg-small" data-from="h-dist"><div class="v" id="tg-dist">0</div><div class="l">km</div></div><div class="tg-tile tg-small" data-from="h-grade"><div class="v" id="tg-grade">0</div><div class="l">Steigung</div></div><div class="tg-tile tg-small" data-from="h-kcal"><div class="v" id="tg-kcal">0</div><div class="l">kcal</div></div>
+  </section>
   <div class="hud-bot">
   <aside id="voice-picker" hidden aria-label="Anruf starten">
     <div class="voice-kicker">ROOMRIDER · SPRACHCHAT</div>
@@ -1417,9 +1483,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 <div id="summary-modal" class="hidden">
   <div class="sum-card">
+    <button class="sum-x" id="sum-x" type="button" aria-label="Zurück zum Training" title="Zurück zum Training" hidden>✕</button>
     <div class="sum-stars" id="sum-stars"></div>
     <h2 class="sum-title" id="sum-title">Fahrt beendet!</h2>
     <p class="sum-note" id="sum-note"></p>
+    <svg class="sum-profile" id="sum-profile" viewBox="0 0 300 46" preserveAspectRatio="none" role="img" aria-label="Streckenprofil"></svg>
+    <p class="sum-note" id="sum-pct"></p>
     <div class="sum-grid" id="sum-grid"></div>
     <button class="sum-close" id="sum-close" type="button">Beenden</button>
     <button class="sum-close sum-pause" id="sum-pause" type="button" hidden>Fahrt pausieren</button>
@@ -1544,7 +1613,7 @@ let myColor = isHex(localStorage.getItem('qt_color')) ? localStorage.getItem('qt
 const inkOn = c => { const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) > 135 ? '#10182b' : '#ffffff'; };
 {
   const box = $('qt-colors'), custom = document.createElement('label'), input = document.createElement('input');
-  const names = { '#4ade80':'Grün', '#38bdf8':'Blau', '#facc15':'Gelb', '#fb923c':'Orange', '#f87171':'Rot', '#f472b6':'Pink', '#a78bfa':'Violett', '#2dd4bf':'Türkis' };
+  const names = { '#4ade80':'Grün', '#38bdf8':'Blau', '#facc15':'Gelb', '#fb923c':'Orange', '#f472b6':'Pink', '#a78bfa':'Violett' };
   const mark = () => {
     box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === myColor)));
     custom.classList.toggle('on', !names[myColor]);
@@ -5518,11 +5587,33 @@ function rideCfg(r){
     || [...loadCustomPresets(), ...Object.values(PRESETS), routeCfg].find(c => !c.free && c.name === r.route);
   return cfg ? sanitizeCfg(cfg) : null;
 }
+// Gefahrener Anteil: pct über alle Runden, x = Position in der 300 breiten Grafik
+function rideProg(cfg, lapNo, si, sp){
+  const segs = cfg.segments, laps = cfg.laps, sum = a => a.reduce((x, y) => x + y, 0);
+  const secs = segs.map(x => x.mode === 'time' ? x.amount : x.amount / 8.5);
+  const wide = segs.map(x => x.mode === 'time' ? x.amount : Math.max(15, x.amount / 8.5));
+  const part = clamp(sp / Math.max(1, segs[si].amount), 0, 1);
+  const at = w => (sum(w.slice(0, si)) + w[si] * part) / Math.max(1, sum(w));
+  const all = clamp(laps > 0 ? (lapNo - 1 + at(secs)) / laps : at(secs), 0, 1);
+  return { pct: Math.floor(100 * all), x: +(300 * (laps > 1 ? all : at(wide))).toFixed(1) };
+}
+// Ältere Fahrten ohne gespeicherten Stand: aus der Zeit schätzen
+function estProg(cfg, r){
+  const one = cfg.segments.reduce((a, x) => a + (x.mode === 'time' ? x.amount : x.amount / 8.5), 0);
+  const laps = cfg.laps, done = laps > 0 && r.laps >= laps;
+  const pct = done ? 100 : Math.floor(100 * Math.min(.99, Math.max(rideSec(r) / Math.max(1, one * Math.max(1, laps)), laps > 0 ? (r.laps || 0) / laps : 0)));
+  return { pct, x: pct * 3, est: !done };
+}
+const progText = (cfg, p) => `${p.est ? 'ca. ' : ''}${p.pct} %${cfg.laps > 0 ? '' : ' der Runde'}`;
+function progSvg(svg, x){
+  return `<g opacity=".3">${svg}</g><svg width="${x}" height="46" viewBox="0 0 ${x} 46" preserveAspectRatio="none">${svg.replaceAll('fill-opacity="0.3"', 'fill-opacity="0.8"')}</svg><line x1="${x}" x2="${x}" y1="0" y2="46" stroke="#5a3a28" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
 function rideGraph(r){
   const cfg = rideCfg(r);
   if (!cfg) return '';
+  const p = r.prog || estProg(cfg, r);
   const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
-  return `<svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>`;
+  return `<span class="st-prog"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${progSvg(svg, p.x)}</svg><b>${progText(cfg, p)}</b></span>`;
 }
 const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)}</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details>${rideCfg(r) ? `<button type="button" class="st-again" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} erneut fahren"><i aria-hidden="true">↻</i>Erneut fahren</button>` : '<span class="st-again-sp" aria-hidden="true"></span>'}</div>`;
 function renderStats(){
@@ -5585,6 +5676,7 @@ function rideAgain(r){
   launchWithFeedback($('btn-start'), T.connected);
 }
 $('sum-pause').addEventListener('click', () => {
+  if (sumOpen){ sumOpen = null; exitWorld(false); }
   if (!pausable || !storeResume({ ...pausable, ts: Date.now() })){ toast('Die Fahrt konnte nicht pausiert werden.'); return; }
   saveLB(loadLB().filter(r => r.id !== pausable.id)); // zählt wie ein Abbruch erst nach dem Fortsetzen
   pausable = null;
@@ -5593,6 +5685,7 @@ $('sum-pause').addEventListener('click', () => {
   toast('Fahrt pausiert. Du kannst sie 2 Stunden lang fortsetzen.', 4000);
 });
 $('sum-close').addEventListener('click', () => {
+  if (sumOpen){ sumOpen = null; exitWorld(false); }
   $('summary-modal').classList.add('hidden');
   $('start-screen').scrollTo(0, 0); window.scrollTo(0, 0); // zurück an den Anfang vom Hauptmenü
 });
@@ -5675,6 +5768,98 @@ addEventListener('pageshow', renderResume);
 setInterval(() => { if (!S.running) renderResume(); }, 10000);
 setTimeout(renderResume);
 
+/* Sprüche zum geschafften Training (höchstens zwei Zeilen) */
+const ZIEL_SPRUECHE = [
+  'Fertig! Der Sofa-Berg ist jetzt Ehrenkategorie.',
+  'Du hast gewonnen. Gegen den, der liegen bleiben wollte.',
+  'Beine leer, Herz voll. Guter Tausch.',
+  'Nirgends angekommen und doch weitergekommen.',
+  'Stark! Dein Zukunfts-Ich schickt schon Kuchen.',
+  'Der Schweinehund liegt hechelnd in der Ecke.',
+  'Geschafft! Ab jetzt darf alles bergab gehen.',
+  'Kette rechts, Sorgen links liegen gelassen.',
+  'Heute Watt getreten, morgen Bäume ausreißen. Kleine.',
+  'Kein Meter geschenkt. Die Dusche schon.',
+  'Du bist nicht schneller als gestern. Du bist mehr du.',
+  'Ziel! Jetzt das Leben im großen Gang genießen.',
+  'Der Po meckert, die Seele pfeift.',
+  'Treten, schwitzen, strahlen. Mehr braucht’s nicht.',
+  'Du warst da. Das ist schon die halbe Bergwertung.',
+  'Toll gemacht! Der Tag gehört dir, der Sattel nicht mehr.',
+  'Im Kreis gefahren und trotzdem vorangekommen.',
+  'Gegenwind besiegt, auch den im Kopf.',
+  'Feierabend, Wade! Du hast dich tapfer benommen.',
+  'Jeder Tritt ein kleines Ja zu dir.',
+  'Die Pizza hat jetzt offiziell keine Einwände.',
+  'Puls runter, Mundwinkel hoch. So bleibt das.',
+  'Das Gelbe Trikot kommt per Post. Vielleicht.',
+  'Angefangen war schwer. Aufhören darfst du jetzt.',
+  'Du hast Zeit investiert. Sie zahlt in guter Laune.',
+  'Berge sind auch nur Hügel mit Selbstvertrauen. Wie du.',
+  'Heute nix verpasst außer der Ausrede.',
+  'Trinken, strecken, stolz sein. Reihenfolge egal.',
+  'Langsam zählt auch. Liegen zählt ab jetzt wieder.',
+  'Runde Sache! Jetzt raus und den Tag anlächeln.'
+];
+let lastZiel = -1;
+const MIN_RIDE_SEC = 300; // abgebrochene Fahrten zählen (Auswertung + Statistik) erst ab 5 Minuten
+function summaryStats(){
+  return {
+    kcal: Math.round(S.kcal || 0), best: S.bestLap ? fmtTime(S.bestLap) : '—', total: fmtTime(S.totalTime || 0),
+    avgW: S.wattCnt ? Math.round(S.wattSum / S.wattCnt) : 0,
+    km: (Math.max(0, totalM - qtDistOffset) / 1000).toFixed(2)
+  };
+}
+function fillSummary(completedAll, completedLaps, saved, prog){
+  const t = summaryStats();
+  const starCount = Math.min(Math.max(completedLaps, 3), 12);
+  $('sum-stars').innerHTML = Array.from({ length: starCount }, (_, i) => `<span class="sum-star" style="animation-delay:${i*0.09}s,${0.6 + i*0.15}s">★</span>`).join('');
+  $('sum-stars').style.display = completedAll ? '' : 'none';
+  let title = 'Training unterbrochen';
+  if (completedAll){
+    let i; do { i = Math.floor(Math.random() * ZIEL_SPRUECHE.length); } while (i === lastZiel);
+    lastZiel = i; title = ZIEL_SPRUECHE[i];
+  }
+  $('sum-title').textContent = title;
+  // \n vor der Kilometerzahl, .sum-note zeigt den Umbruch an
+  $('sum-note').textContent = !saved
+    ? (qtJoinedMidTraining ? 'Einstieg mitten im Training zählt nicht für die Statistiken.' : 'Unter 5 Minuten wird nichts gespeichert.')
+    : completedAll
+    ? `Training „${routeCfg.name}“ komplett durchgezogen!\n${t.km} km · Ø ${t.avgW} W · ${t.kcal} kcal`
+    : `Training „${routeCfg.name}“ · ${segsDone} Abschnitte\n${t.km} km bei Ø ${t.avgW} W`;
+  const graph = routeCfg.free ? '' : profileSvg(routeCfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, m => ({ '#ffc48f':'#c2611f', '#bcd9ff':'#3d6d9e', '#c4ecd0':'#37805a' })[m]);
+  $('sum-profile').innerHTML = graph && progSvg(graph, prog.x);
+  $('sum-profile').style.display = graph ? '' : 'none';
+  $('sum-pct').textContent = graph ? `${progText(routeCfg, prog)} gefahren` : '';
+  $('sum-grid').innerHTML = `
+    <div class="sum-box"><div class="v">${completedLaps}${routeCfg.laps > 0 ? '/' + routeCfg.laps : ''}</div><div class="l">Runden</div></div>
+    <div class="sum-box"><div class="v">${t.avgW} W</div><div class="l">Ø Leistung</div></div>
+    <div class="sum-box"><div class="v">${t.kcal} kcal</div><div class="l">Kalorien</div></div>
+    <div class="sum-box"><div class="v">${t.total}</div><div class="l">Gesamtzeit</div></div>
+    <div class="sum-box"><div class="v">${t.km} km</div><div class="l">Distanz</div></div>
+    <div class="sum-box"><div class="v">${t.best}</div><div class="l">Bestzeit</div></div>`;
+  $('sum-close').textContent = completedAll ? 'Training abschließen ✓' : 'Training beenden';
+  $('sum-x').hidden = completedAll;
+  $('summary-modal').classList.remove('hidden');
+  document.querySelector('#summary-modal .sum-card').scrollTop = 0;
+}
+let sumOpen = null; // Auswertung offen, Training noch nicht beendet
+function askExit(){
+  const laps = Math.max(0, (S.lap || 1) - 1);
+  if (!(S.totalTime >= 2 || laps > 0 || segsDone > 0)) return exitWorld(false);
+  sumOpen = { wasPaused: S.paused };
+  S.paused = true; drawPauseButton();
+  const saved = !qtJoinedMidTraining && S.totalTime >= MIN_RIDE_SEC;
+  fillSummary(false, laps, saved, routeCfg.free ? null : rideProg(routeCfg, lap, segIdx, segProg));
+  $('sum-pause').hidden = !canResume();
+}
+function backToRide(){
+  if (!sumOpen) return;
+  S.paused = sumOpen.wasPaused; drawPauseButton();
+  sumOpen = null;
+  $('summary-modal').classList.add('hidden');
+}
+
 function exitWorld(completedAll = false){
   pausable = !completedAll && canResume() ? resumeState() : null; // solange S.running noch gilt
   try { if (JSON.parse(localStorage.getItem(RS_KEY))?.id === rideId) localStorage.removeItem(RS_KEY); } catch {}
@@ -5697,13 +5882,13 @@ function exitWorld(completedAll = false){
   $('world').classList.add('hidden');
   $('start-screen').classList.remove('hidden');
   closeFly();
+  stShown = 3; renderStats(); // Statistik wieder eingeklappt: nur 3 Fahrten
 
-  if (qtJoinedMidTraining){
-    toast('Training beendet. Einstieg mitten im Training zählt nicht für die Statistiken.');
-    return;
-  }
   const completedLaps = completedAll ? routeCfg.laps : Math.max(0, (S.lap || 1) - 1);
-  if (S.totalTime >= 2 || completedLaps > 0 || segsDone > 0){
+  if (!(S.totalTime >= 2 || completedLaps > 0 || segsDone > 0)) return;
+  const prog = routeCfg.free ? null : completedAll ? { pct: 100, x: 300 } : rideProg(routeCfg, lap, segIdx, segProg);
+  const saved = !qtJoinedMidTraining && (completedAll || S.totalTime >= MIN_RIDE_SEC);
+  if (saved){
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dateStr = `${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()}`;
@@ -5715,32 +5900,14 @@ function exitWorld(completedAll = false){
     const distKm = (Math.max(0, totalM - qtDistOffset) / 1000).toFixed(2);
 
     const rows = loadLB();
-    rows.unshift({ id: rideId, date: dateStr, time: timeStr, route: routeCfg.name, laps: completedLaps, kcal, best: bestStr, total: totalStr, avgW, km: +distKm, totalSec: Math.round(S.totalTime || 0), ...(routeCfg.free ? {} : { cfg: encodeCfg(routeCfg) }) });
+    rows.unshift({ id: rideId, date: dateStr, time: timeStr, route: routeCfg.name, laps: completedLaps, kcal, best: bestStr, total: totalStr, avgW, km: +distKm, totalSec: Math.round(S.totalTime || 0), ...(routeCfg.free ? {} : { cfg: encodeCfg(routeCfg), prog }) });
     saveLB(rows);
     if (!routeCfg.free){ qtOwnRoute = null; saveRouteCfg(routeCfg); }
     renderStats();
-
-    const starCount = Math.min(Math.max(completedLaps, completedAll ? 3 : 0), 12);
-    $('sum-stars').innerHTML = starCount > 0
-      ? Array.from({ length: starCount }, (_, i) => `<span class="sum-star" style="animation-delay:${i*0.09}s">★</span>`).join('')
-      : '<span style="font-size:22px;color:#94a3b8">☆ Warm-up</span>';
-    $('sum-title').textContent = completedAll
-      ? `🏆 Alle ${routeCfg.laps} Runden geschafft!`
-      : (completedLaps > 0 ? `${completedLaps} ${completedLaps === 1 ? 'Runde' : 'Runden'} geschafft!` : 'Session beendet');
-    $('sum-note').textContent = completedAll
-      ? `Training „${routeCfg.name}“ komplett durchgezogen! ${distKm} km · Ø ${avgW} W · ${kcal} kcal.`
-      : `Training „${routeCfg.name}“ · ${segsDone} Abschnitte · ${distKm} km bei Ø ${avgW} W.`;
-    $('sum-grid').innerHTML = `
-      <div class="sum-box"><div class="v">${completedLaps}${routeCfg.laps > 0 ? '/' + routeCfg.laps : ''}</div><div class="l">Runden</div></div>
-      <div class="sum-box"><div class="v">${avgW} W</div><div class="l">Ø Leistung</div></div>
-      <div class="sum-box"><div class="v">${kcal} kcal</div><div class="l">Kalorien</div></div>
-      <div class="sum-box"><div class="v">${totalStr}</div><div class="l">Gesamtzeit</div></div>
-      <div class="sum-box"><div class="v">${distKm} km</div><div class="l">Distanz</div></div>
-      <div class="sum-box"><div class="v">${bestStr}</div><div class="l">Bestzeit</div></div>`;
-    $('sum-close').textContent = completedAll ? 'Für heute geschafft – beenden' : 'Beenden';
-    $('sum-pause').hidden = !pausable;
-    $('summary-modal').classList.remove('hidden');
   }
+  if (!completedAll) return; // Auswertung wurde schon vor dem Beenden gezeigt
+  fillSummary(true, completedLaps, saved, prog);
+  $('sum-pause').hidden = true;
 }
 
 function drawPauseButton(){
@@ -5750,7 +5917,8 @@ function drawPauseButton(){
 }
 $('btn-pause').addEventListener('click', () => { S.paused = !S.paused; drawPauseButton(); });
 $('btn-restart').addEventListener('click', resetTour);
-$('btn-exit').addEventListener('click', () => exitWorld(false));
+$('btn-exit').addEventListener('click', askExit);
+$('sum-x').addEventListener('click', backToRide);
 
 function resize(){
   renderer.setSize(innerWidth, innerHeight, false);
@@ -6839,9 +7007,105 @@ const qtRender = (() => {
   };
 })();
 
+/* Tacho: 3D steht still (spart Akku), die Anzeigen wachsen aus den Knöpfen unten heraus */
+let tachoOn = false, tachoBusy = 0;
+function layoutTacho(){
+  if (!tachoOn) return;
+  // Unter der Abschnittsleiste bleibt immer gleich viel Platz für Meldungen frei, damit nichts verrutscht
+  const above = [$('interval-hud'), document.querySelector('.hud-top')]
+    .map(el => el.getClientRects().length ? el.getBoundingClientRect().bottom : 0);
+  const room = innerHeight <= 600 && innerWidth > innerHeight ? 40 : 86;
+  // Anruf-Karten bleiben unten sichtbar, der Tacho endet darüber
+  const extra = [$('voice-box'), $('voice-picker')].filter(el => !el.hidden && el.getClientRects().length).map(el => el.getBoundingClientRect().top);
+  const box = $('tacho');
+  box.style.top = Math.ceil(Math.max(...above) + room) + 'px';
+  box.style.bottom = extra.length ? Math.ceil(innerHeight - Math.min(...extra) + 8) + 'px' : 'max(10px,env(safe-area-inset-bottom))';
+  layoutRoad();
+}
+/* Zwei dünne Fahrbahnlinien: von unten aussen nach oben zur Mitte. Bewegt wird nur per transform (sparsam). */
+let roadRuns = [];
+function layoutRoad(){
+  const w = innerWidth, h = innerHeight, dx = w * .33, dy = h * .82, len = Math.hypot(dx, dy), deg = Math.atan2(dx, dy) * 180 / Math.PI;
+  document.querySelectorAll('.tg-road').forEach((line, i) => {
+    Object.assign(line.style, { left: (i ? w * .97 : w * .03) - 1 + 'px', top: h - len + 'px', height: len + 'px', transform: `rotate(${i ? -deg : deg}deg)` });
+  });
+}
+function driveRoad(kmh){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return;
+  if (!roadRuns.length) roadRuns = [...document.querySelectorAll('.tg-road i')].map(el =>
+    el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(160px)' }], { duration: 900, iterations: Infinity }));
+  const rate = Math.round(clamp(kmh / 30, 0, 2) * 10) / 10; // Tempo der Striche folgt km/h
+  for (const run of roadRuns){
+    if (!rate){ run.pause(); continue; }
+    if (run.playbackRate !== rate) run.updatePlaybackRate(rate);
+    if (run.playState !== 'running') run.play();
+  }
+}
+function updateTacho(){
+  const text = id => $(id).textContent;
+  const dial = (id, value, max, color) => {
+    const el = $(id), fill = el.querySelector('.tg-fill');
+    el.querySelector('.tg-num').textContent = value;
+    fill.style.strokeDasharray = clamp(parseFloat(value) / max, 0, 1) * 100 + ' 100';
+    const shine = el.querySelector('.tg-shine');
+    shine.style.strokeDasharray = fill.style.strokeDasharray;
+    fill.style.opacity = shine.style.opacity = parseFloat(value) > 0 ? 1 : 0;
+    if (color) fill.style.stroke = color;
+  };
+  const zone = ZONES.find(z => z[1] === text('h-zone'));
+  dial('tg-watt', text('h-watt'), ftp * 1.6, zone && (zone[2] === '#94a3b8' ? '#8a93a6' : zone[2]));
+  dial('tg-kmh', text('h-kmh'), 60, '#2f78b5');
+  dial('tg-rpm', text('h-rpm'), 130, '#2f8a5c');
+  $('tg-zone').textContent = text('h-zone');
+  for (const id of ['gear','dist','grade','kcal']) $('tg-' + id).textContent = text('h-' + id);
+  $('tg-gear-lbl').textContent = text('h-gear-lbl');
+  driveRoad(S.paused || S.counting ? 0 : parseFloat(text('h-kmh')) || 0);
+}
+function setTacho(on){
+  if (on === tachoOn) return;
+  const box = $('tacho'), bg = $('tacho-bg'), tiles = [...box.querySelectorAll('.tg-tile')], run = ++tachoBusy;
+  const source = el => ($(el.dataset.from).closest(el.dataset.from === 'h-gear' ? '.gear-btns' : '.stat'));
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate;
+  tachoOn = on;
+  $('btn-tacho').setAttribute('aria-pressed', String(on));
+  $('world').classList.toggle('tacho', on);
+  for (const el of [box, bg, ...tiles]) el.getAnimations?.().forEach(a => a.cancel());
+  box.hidden = bg.hidden = false;
+  if (on){ updateTacho(); layoutTacho(); }
+  const done = () => {
+    if (run !== tachoBusy) return;
+    tiles.forEach(el => el.classList.remove('tg-morph'));
+    if (!tachoOn){ box.hidden = bg.hidden = true; roadRuns.forEach(r => r.cancel()); roadRuns = []; }
+  };
+  if (!smooth) return done();
+  // Morph: jede Kachel startet exakt auf ihrem Knopf unten und fliesst an ihren Platz (zurück umgekehrt)
+  const opts = { duration: on ? 720 : 520, easing: 'cubic-bezier(.3,1.25,.35,1)', fill: 'both' };
+  bg.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: opts.duration, easing: 'ease', fill: 'both' });
+  const runs = tiles.map((el, i) => {
+    const from = source(el).getBoundingClientRect(), to = el.getBoundingClientRect();
+    const small = { transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})`, borderRadius: '40px', opacity: .55, filter: 'blur(2px)' };
+    const full = { transform: 'none', borderRadius: getComputedStyle(el).borderRadius, opacity: 1, filter: 'blur(0px)' };
+    el.classList.remove('tg-morph'); void el.offsetWidth; el.classList.add('tg-morph');
+    return el.animate(on ? [small, full] : [full, small], { ...opts, delay: i * 25 }).finished;
+  });
+  Promise.all(runs).then(() => {
+    if (run !== tachoBusy) return;
+    if (tachoOn) for (const el of [bg, ...tiles]) el.getAnimations().forEach(a => a.cancel()); // Endzustand ist der Normalzustand
+    done();
+  }).catch(() => {});
+}
+$('btn-tacho').addEventListener('click', () => { document.querySelector('.hud-actions').classList.remove('open'); setTacho(!tachoOn); });
+$('tg-dn').addEventListener('click', () => { $('g-dn').click(); updateTacho(); });
+$('tg-up').addEventListener('click', () => { $('g-up').click(); updateTacho(); });
+const tachoLayout = new ResizeObserver(layoutTacho);
+for (const el of [document.querySelector('.hud-top'), $('interval-hud'), $('voice-box'), $('voice-picker')]) tachoLayout.observe(el);
+addEventListener('resize', () => requestAnimationFrame(layoutTacho));
+
 function loop(ts){
   if (!S.running) return;
   raf = requestAnimationFrame(loop);
+  // Im Tacho reichen gut 12 Bilder pro Sekunde: gerechnet und gesendet wird weiter, gezeichnet nichts
+  if (tachoOn && ts - lastTs < 75) return;
   const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
   if (Date.now() - rsSaved > 3000) saveResume();
 
@@ -7296,7 +7560,7 @@ function loop(ts){
   }
 
   // Mobile-Friendly Dynamic Resolution Scaler
-  if (dt > 0.001 && dt < 0.2){
+  if (!tachoOn && dt > 0.001 && dt < 0.2){
     fpsAvg = fpsAvg * 0.94 + (1 / dt) * 0.06;
     dprTimer += dt;
     if (dprTimer > 1.8){
@@ -7310,8 +7574,10 @@ function loop(ts){
   // Drive Cinematic Post-Processing + Subtle High-Speed Road Micro-Shake
   
 
-  updateDecor(ts * 0.001, cur.p);
   updateAudio(ts, S.paused || S.counting ? 0 : vel, pw);
+  if (tachoOn){ updateTacho(); if (!$('tacho').style.top) layoutTacho(); }
+  if (tachoOn && !$('tacho-bg').getAnimations().length) return; // 3D steht
+  updateDecor(ts * 0.001, cur.p);
   qtRender();
 }
 </script>
