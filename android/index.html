@@ -4589,7 +4589,7 @@ function qtDrawLogo(ctx, tex, x, y, w){
 const myMesh = makeCyclist(myColor, null);
 
 // 10. Eigener Fahrer: cyclist_detailed.glb (Standard, liegt neben index.html), eingebauter Fahrer oder eigene .glb
-const STD_GLB = './cyclist_detailed.glb';
+const STD_GLB = './cyclist_detailed.glb?v=2'; // ?v= hochzählen, wenn sich das Modell ändert
 let gltfMixer = null, gltfRoot = null, glbSource = 'classic';
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
@@ -4741,16 +4741,16 @@ function mountCustomCyclistGLB(url, source, title, onError){
     glbLabel(title);
   }, undefined, fail);
 }
-// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed.js
+// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v2.js
 function loadStandardGlb(onError){
   const mount = url => mountCustomCyclistGLB(url, 'detailed', 'cyclist_detailed', onError);
   if (location.protocol.startsWith('http')) return mount(STD_GLB);
   const use = () => mount('data:model/gltf-binary;base64,' + window.QT_CYCLIST_GLB);
   if (window.QT_CYCLIST_GLB) return use();
   const version = ++glbLoadVersion, script = document.createElement('script');
-  script.src = './cyclist_detailed.js';
+  script.src = './cyclist_detailed_v2.js';
   script.onload = () => { if (version === glbLoadVersion) use(); };
-  script.onerror = () => { script.remove(); if (version === glbLoadVersion) onError?.(); };
+  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v2.js fehlt neben der index.html.', 6000)))(); };
   document.head.append(script);
 }
 if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
@@ -4758,7 +4758,7 @@ if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
 $('btn-glb').addEventListener('click', () => {
   if (glbSource === 'classic'){
     localStorage.setItem('qt_model', 'detailed');
-    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed.js wurde nicht gefunden.'));
+    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v2.js wurde nicht gefunden.'));
   } else {
     localStorage.setItem('qt_model', 'classic');
     showClassicCyclist();
