@@ -1242,10 +1242,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #editor-modal .ed-top-bar .ed-field.ed-tool-field{flex-wrap:wrap}
 #editor-modal #ed-tool-ok{height:44px;flex:none}
 #editor-modal #ed-tool-ok[hidden]{display:none}
-#share-dlg{margin:auto;width:min(340px,calc(100% - 24px));box-sizing:border-box;padding:16px;border:1px solid #deccbd;border-radius:14px;background:#fff8ef;color:#34261d}
-#share-dlg h3{margin:0 0 10px;font-size:18px}
-#share-dlg div{display:flex;flex-direction:column;gap:8px}
-#share-dlg button{min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#34261d;font-weight:700;font-size:15px;cursor:pointer}
+#share-dlg,#backup-dlg{margin:auto;width:min(340px,calc(100% - 24px));box-sizing:border-box;padding:16px;border:1px solid #deccbd;border-radius:14px;background:#fff8ef;color:#34261d}
+#share-dlg h3,#backup-dlg h3{margin:0 0 10px;font-size:18px}
+#share-dlg div,#backup-dlg div{display:flex;flex-direction:column;gap:8px}
+#share-dlg button,#backup-dlg button{min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#34261d;font-weight:700;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1567,6 +1567,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
+<dialog id="backup-dlg" aria-labelledby="backup-dlg-title">
+  <h3 id="backup-dlg-title">Backup erstellen</h3>
+  <div><button type="button" id="backup-send">↗ An Freunde senden (.json)</button><button type="button" id="backup-download">↓ Backup herunterladen (.json)</button><button type="button" id="backup-close">Abbrechen</button></div>
+</dialog>
 <dialog id="share-dlg" aria-labelledby="share-dlg-title">
   <h3 id="share-dlg-title">Training teilen</h3>
   <div><button type="button" id="share-send">↗ An Freunde senden</button><button type="button" id="share-copy">🔗 Link kopieren</button><button type="button" id="ed-download">↓ Training herunterladen (.json)</button><button type="button" id="share-close">Abbrechen</button></div>
@@ -5731,16 +5735,29 @@ function enterWorld(){
 
 const LB_KEY = 'qt_leaderboard_v1';
 const backupFields = () => [...document.querySelectorAll('#backup-card input[type=checkbox]:checked')].map(x => x.value);
+let backupOut = null;
 $('backup-export').addEventListener('click', () => {
   const file = { format: 'quicktour-backup', version: 1 };
   const chosen = backupFields().filter(f => f !== 'plan' || !$('bk-plan').hidden);
   if (!chosen.length){ toast('Bitte mindestens einen Bereich anhaken.'); return; }
   for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : routeCfg;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], {type:'application/json'}));
-  const a = document.createElement('a'); a.href = url;
-  a.download = 'roomrider-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  backupOut = new File([JSON.stringify(file, null, 2)], 'roomrider-backup-' + new Date().toISOString().slice(0,10) + '.json', {type:'application/json'});
+  $('backup-dlg').showModal();
 });
+$('backup-send').addEventListener('click', () => {
+  const data = { files: [backupOut] };
+  const fail = () => { $('backup-dlg').close(); toast('Dieser Browser kann die Datei nicht senden.', 4000); };
+  if (!navigator.canShare?.(data)) return fail();
+  navigator.share(data).then(() => $('backup-dlg').close()).catch(e => { if (e.name !== 'AbortError') fail(); });
+});
+$('backup-download').addEventListener('click', () => {
+  const url = URL.createObjectURL(backupOut);
+  const a = document.createElement('a'); a.href = url; a.download = backupOut.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('backup-dlg').close();
+});
+$('backup-close').addEventListener('click', () => $('backup-dlg').close());
 $('backup-restore').addEventListener('click', () => $('backup-file').click());
 $('backup-file').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
