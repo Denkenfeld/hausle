@@ -1327,7 +1327,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="bk-list">
     <label><input type="checkbox" value="leaderboard" checked> Statistiken</label>
     <label><input type="checkbox" value="templates" checked> Alle gespeicherten Trainingspläne</label>
-    <label id="bk-plan" hidden><input type="checkbox" value="plan" checked> <span>Aktuelles Training</span></label>
+    <label id="bk-plan"><input type="checkbox" value="plan" checked> <span>Aktuelles Training</span></label>
+    <label><input type="checkbox" value="rider" checked> Fahrerdaten (Name, Farbe, FTP, Gruppencode)</label>
   </div>
   <div class="st-chips"><button class="lb-exp" id="backup-export" type="button">Backup erstellen</button><button class="lb-exp" id="backup-restore" type="button">Wiederherstellen</button></div>
   <input id="backup-file" type="file" accept=".json,application/json" hidden>
@@ -1620,6 +1621,11 @@ function fmtTime(sec){
 
 /* ================= DEZENTE WEB-AUDIO RAD- & ALPEN-ATMOSPHÄRE ================= */
 const SND = { ctx: null, on: true, windGain: null, windFilter: null, master: null, lastTick: 0, lastBird: 0 };
+const ENV_KEY = 'qt_env_v1';
+let savedEnv = {};
+try { savedEnv = JSON.parse(localStorage.getItem(ENV_KEY)) || {}; } catch {}
+SND.on = savedEnv.snd !== false;
+function saveEnv(patch){ Object.assign(savedEnv, patch); try { localStorage.setItem(ENV_KEY, JSON.stringify(savedEnv)); } catch {} }
 // iPhone: nach dem Diktat die Audio-Kontrolle abgeben, damit Musik und Siri wieder dürfen
 let micTimer = 0;
 function setAudioSession(type){ try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
@@ -2312,19 +2318,23 @@ let edDraft = cloneCfg(routeCfg);
 let histObj = null, histLast = '', histTimer = 0;
 const histStack = [];
 
+// Das zuletzt benutzte Training (geladen, gespeichert, erstellt, geteilt, gestartet) bleibt das aktuelle
+function rememberCfg(cfg){
+  if (!cfg || cfg.free) return;
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(sanitizeCfg(cfg))); } catch {}
+}
+
 function saveRouteCfg(cfg){
   const next = sanitizeCfg(cfg);
   const changed = encodeCfg(next) !== encodeCfg(routeCfg);
   if (changed && (roomId || openedInvitation)) leaveRoomForRouteChange();
   routeCfg = next;
-  if (!openedInvitation) { try { localStorage.setItem(CFG_KEY, JSON.stringify(routeCfg)); } catch {} }
+  rememberCfg(routeCfg);
   updateStartBadge(); if (typeof renderRecentTrainings === 'function') renderRecentTrainings();
 }
 
 // „Aktuelle Route“ nur anbieten, wenn sie nirgends gespeichert ist
 function syncBackupPlan(){
-  const key = c => encodeCfg(sanitizeCfg(c)), now = key(routeCfg);
-  $('bk-plan').hidden = [...Object.values(PRESETS), ...loadCustomPresets()].some(p => key(p) === now);
   $('bk-plan').querySelector('span').textContent = `Aktuelles Training („${routeCfg.name}“)`;
 }
 
@@ -2677,6 +2687,7 @@ $('ed-save-preset').addEventListener('click', () => {
     list.push(p);
     saveCustomPresets(list);
     edPresetIdx = list.length - 1;
+    saveRouteCfg(p);
     edOrigKey = encodeCfg(sanitizeCfg(list[edPresetIdx]));
     edCheckSoon();
     edDraft.name = p.name;
@@ -2785,6 +2796,7 @@ $('qt-recent-list').addEventListener('click', e => {
   if (!item) return;
   const act = btn.dataset.ract || 'select';
   if (act === 'select' || act === 'edit'){
+    if (act === 'select') saveRouteCfg(item.cfg);
     edDraft = cloneCfg(item.cfg);
     edPresetIdx = findMatchingPresetIdx(item.cfg);
     edRemember();
@@ -2799,11 +2811,9 @@ $('qt-recent-list').addEventListener('click', e => {
     updateStartBadge();
     launchWithFeedback($('btn-start'), T.connected);
   } else if (act === 'share'){
-    const prev = routeCfg;
-    routeCfg = cloneCfg(item.cfg);
+    saveRouteCfg(item.cfg);
+    edDraft = cloneCfg(routeCfg);
     shareInvite();
-    routeCfg = prev;
-    updateStartBadge();
   }
 });
 setTimeout(renderRecentTrainings, 0);
@@ -3077,7 +3087,7 @@ $('ed-file').addEventListener('change', e => {
   r.onload = () => {
     try {
       const parsed = sanitizeCfg(JSON.parse(r.result));
-      edDraft = parsed;
+      edDraft = parsed; saveRouteCfg(parsed);
       edPresetIdx = -1; edOrigKey = ''; edCheckSoon();
       renderEditorList();
       setEditorTab('edit');
@@ -3113,6 +3123,7 @@ if (sharedCfgParam){
     routeCfg = dec;
     edDraft = cloneCfg(dec);
     rememberSharedRoute(dec);
+    rememberCfg(dec);
   }
 }
 updateStartBadge();
@@ -3320,7 +3331,7 @@ function connectRoom(id, publishCfg = false, writeLink = true){
         if (topic.endsWith('/_config')){
           if (openedInvitation && !sharedCfgParam && !S.running){
             const inc = sanitizeCfg(JSON.parse(msg.toString()));
-            routeCfg = inc; edDraft = cloneCfg(inc); updateStartBadge();
+            routeCfg = inc; edDraft = cloneCfg(inc); rememberCfg(inc); updateStartBadge();
           }
           return;
         }
@@ -3420,13 +3431,16 @@ function edCopyLink(){
   else ask();
 }
 $('ed-share').addEventListener('click', () => $('share-dlg').showModal());
+['share-send', 'share-copy', 'ed-download'].forEach(id => $(id).addEventListener('click', () => saveRouteCfg(edDraft)));
 $('share-send').addEventListener('click', () => {
   if (!navigator.share || !location.protocol.startsWith('http')) return edCopyLink();
   navigator.share({ url: edLink() }).then(() => $('share-dlg').close()).catch(e => { if (e.name !== 'AbortError') edCopyLink(); });
 });
 $('share-copy').addEventListener('click', edCopyLink);
 $('share-close').addEventListener('click', () => $('share-dlg').close());
-$('btn-snd').addEventListener('click', () => { initAudio(); SND.on = !SND.on; $('btn-snd').querySelector('.hud-menu-label').textContent = SND.on ? 'Sound: An' : 'Sound: Aus'; if (SND.master) SND.master.gain.value = SND.on ? 0.55 : 0; });
+const drawSnd = () => { $('btn-snd').querySelector('.hud-menu-label').textContent = SND.on ? 'Sound: An' : 'Sound: Aus'; };
+drawSnd();
+$('btn-snd').addEventListener('click', () => { initAudio(); SND.on = !SND.on; saveEnv({ snd: SND.on }); drawSnd(); if (SND.master) SND.master.gain.value = SND.on ? 0.55 : 0; });
 
 /* ================= 2 KM QUICKTOUR TRACK (1 km Flach + 1 km Bergauf, geschlossener Loop) ================= */
 const LAP_M = 2000, DS = 5, N = LAP_M / DS; // 400 Punkte
@@ -5237,7 +5251,7 @@ function qtSwitchRideRoom(id, snapshot){
   if (rider) qtJoin = { rider: rider.topic.split('/').pop(), name: rider.n, sync: !!snapshot, waited: 0 };
   if (snapshot){
     qtJoinedMidTraining = true;
-    routeCfg = snapshot.cfg;
+    routeCfg = snapshot.cfg; rememberCfg(routeCfg);
     edDraft = cloneCfg(routeCfg);
     qtDistOffset += snapshot.d - totalM; totalM = snapshot.d;
     lap = snapshot.lap; S.lap = lap; lapTime = snapshot.t;
@@ -5705,6 +5719,7 @@ function startCountdown(){
 }
 
 function enterWorld(){
+  if (!routeCfg.free){ rememberCfg(routeCfg); qtOwnRoute = null; updateStartBadge(); renderRecentTrainings(); }
   dressHead(myMesh); dressGlb();
   qtPublicRide = !!roomId && qtWantVisible; qtLastPresence = 0; qtDrawShare();
   qtStopDirectory();
@@ -5738,9 +5753,9 @@ const backupFields = () => [...document.querySelectorAll('#backup-card input[typ
 let backupOut = null;
 $('backup-export').addEventListener('click', () => {
   const file = { format: 'quicktour-backup', version: 1 };
-  const chosen = backupFields().filter(f => f !== 'plan' || !$('bk-plan').hidden);
+  const chosen = backupFields();
   if (!chosen.length){ toast('Bitte mindestens einen Bereich anhaken.'); return; }
-  for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : routeCfg;
+  for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : field === 'rider' ? { name: S.name, color: myColor, ftp, group: qtGroupCode } : routeCfg;
   backupOut = new File([JSON.stringify(file, null, 2)], 'roomrider-backup-' + new Date().toISOString().slice(0,10) + '.json', {type:'application/json'});
   $('backup-dlg').showModal();
 });
@@ -5776,6 +5791,12 @@ $('backup-file').addEventListener('change', async e => {
         writes.push([CFG_KEY, JSON.stringify(sanitizeCfg(rows))]);
         continue;
       }
+      if (field === 'rider'){
+        const { name, color, ftp: watt, group } = rows;
+        if (typeof name !== 'string' || !isHex(color) || !Number.isFinite(watt) || typeof group !== 'string') throw Error('Ungültige Fahrerdaten.');
+        writes.push(['qt_name', name.trim().slice(0, 16) || 'Fahrer'], ['qt_color', color.toLowerCase()], ['qt_ftp', String(clamp(watt, 80, 500))], ['qt_group', group.trim().slice(0, 40)]);
+        continue;
+      }
       if (!Array.isArray(rows)) throw Error('Ungültiges Backup: ' + field);
       if (field === 'templates'){
         if (!rows.every(r => r && typeof r.name === 'string' && Array.isArray(r.segments) && r.segments.length && r.segments.every(x => x && typeof x === 'object'))) throw Error('Ungültige Trainingspläne.');
@@ -5785,7 +5806,7 @@ $('backup-file').addEventListener('change', async e => {
         writes.push([LB_KEY, JSON.stringify(rows)]);
       }
     }
-    const scope = found.map(f => ({leaderboard: 'Statistiken', templates: 'Gespeicherte Trainingspläne', plan: 'Aktuelles Training'})[f]).join(', ');
+    const scope = found.map(f => ({leaderboard: 'Statistiken', templates: 'Gespeicherte Trainingspläne', plan: 'Aktuelles Training', rider: 'Fahrerdaten'})[f]).join(', ');
     if (!confirm('Wiederherstellen? Der ausgewählte lokale Bereich wird ersetzt: ' + scope + '.')) return;
     const before = writes.map(([key]) => localStorage.getItem(key));
     let written = 0;
@@ -5799,6 +5820,7 @@ $('backup-file').addEventListener('change', async e => {
     }
     if (found.includes('plan')) saveRouteCfg(sanitizeCfg(data.plan));
     refreshPresets(); renderStats(); toast('Wiederhergestellt: ' + scope);
+    if (found.includes('rider')) setTimeout(() => location.reload(), 1200); // Name, Farbe, FTP und Code neu einlesen
   } catch (err){ toast('Wiederherstellung fehlgeschlagen: ' + err.message, 4500); }
 });
 function loadLB(){ try { return JSON.parse(localStorage.getItem(LB_KEY) || '[]'); } catch { return []; } }
@@ -6273,7 +6295,8 @@ const WX_PRESETS = [
   { id: 'rain',  label: '🌧 Regen', wet: 0.92, pOp: 0.85, pSize: 0.28, pCol: 0xd8f0ff, fall: 28, fogMul: 1.45 },
   { id: 'snow',  label: '❄️ Schnee',wet: 0.25, pOp: 0.95, pSize: 0.42, pCol: 0xffffff, fall: 5.0,fogMul: 1.35 }
 ];
-let todIdx = 0, wxIdx = 0;
+let todIdx = Math.max(0, TOD_PRESETS.findIndex(p => p.id === savedEnv.tod));
+let wxIdx = Math.max(0, WX_PRESETS.findIndex(p => p.id === savedEnv.wx));
 
 /* ===== Tagesverlauf: 24 Stunden in 12 Minuten, dazu ab und zu ein kurzer Schauer ===== */
 const DAY_SEC = 720;
@@ -6360,8 +6383,8 @@ function applyEnvironment(){
   if (bWx) bWx.querySelector('.hud-menu-label').textContent = WX_PRESETS[wxIdx].label.replace(/^[^\p{L}\p{N}]+/u,'');
 }
 applyEnvironment();
-if ($('btn-tod')) $('btn-tod').addEventListener('click', () => { todIdx = (todIdx + 1) % TOD_PRESETS.length; applyEnvironment(); });
-if ($('btn-wx')) $('btn-wx').addEventListener('click', () => { wxIdx = (wxIdx + 1) % WX_PRESETS.length; applyEnvironment(); });
+if ($('btn-tod')) $('btn-tod').addEventListener('click', () => { todIdx = (todIdx + 1) % TOD_PRESETS.length; saveEnv({ tod: TOD_PRESETS[todIdx].id }); applyEnvironment(); });
+if ($('btn-wx')) $('btn-wx').addEventListener('click', () => { wxIdx = (wxIdx + 1) % WX_PRESETS.length; saveEnv({ wx: WX_PRESETS[wxIdx].id }); applyEnvironment(); });
 
 let dprGood = 0, fpsAvg = 60, curDpr = Math.min(devicePixelRatio, 2.0), dprTimer = 0;
 
