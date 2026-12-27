@@ -244,6 +244,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 
 .ed-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ed-tools-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
+#editor-modal .ed-tools[hidden]{display:none!important}
 
 .ed-preview{background:#0b1220;border:1px solid var(--border);border-radius:14px;padding:10px 12px}
 .ed-preview-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#94a3b8;margin-bottom:6px;flex-wrap:wrap;gap:6px}
@@ -1228,6 +1229,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #editor-modal .seg-acts{gap:6px}
 #editor-modal .seg-mini{width:calc(50% - 8px)}
 }
+#editor-modal .ed-top-bar .ed-tool-field{grid-column:1/-1}
+#editor-modal #ed-tool-sel{height:44px;min-width:0;width:210px;padding:0 8px;border:1px solid var(--border);border-radius:10px;background:#fff;color:#34261d;font-size:15px}
+#editor-modal #ed-scale-chip{height:44px;flex:none;white-space:pre;background:#773313;color:#fff;border-color:#773313}
+#editor-modal #ed-scale-chip[hidden]{display:none}
+#editor-modal .ed-top-bar .ed-field.ed-tool-field{flex-wrap:wrap}
+#editor-modal #ed-tool-ok{height:44px;flex:none}
+#editor-modal #ed-tool-ok[hidden]{display:none}
+#share-dlg{margin:auto;width:min(340px,calc(100% - 24px));box-sizing:border-box;padding:16px;border:1px solid #deccbd;border-radius:14px;background:#fff8ef;color:#34261d}
+#share-dlg h3{margin:0 0 10px;font-size:18px}
+#share-dlg div{display:flex;flex-direction:column;gap:8px}
+#share-dlg button{min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#34261d;font-weight:700;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1480,14 +1492,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       </div>
 
       <div class="ed-pane" id="ed-pane-edit" role="tabpanel">
-        <div class="ed-savebar">
-          <div class="ed-savebar-acts">
-            <button class="ed-btn" id="ed-share" type="button">↗ Teilen</button>
-            <button class="ed-btn" id="ed-download" type="button">↓ Download</button>
-          </div>
-        </div>
         <div class="ed-savebar" id="ed-keepbar">
           <div class="ed-savebar-acts">
+            <button class="ed-btn" id="ed-share" type="button">↗ Teilen</button>
             <button class="ed-btn" id="ed-save-preset" type="button">Als neue Vorlage</button>
             <button class="ed-btn pri" id="ed-save" type="button">✓ Übernehmen</button>
           </div>
@@ -1503,9 +1510,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
             <input id="ed-laps" type="number" min="0" max="99" value="2" title="0 = unendlich">
             <span style="font-size:11px;color:var(--muted)">(0 = ∞)</span>
           </div>
+          <div class="ed-field ed-tool-field">
+            <label for="ed-tool-sel">Tools:</label>
+            <select id="ed-tool-sel">
+              <option value="">Wählen …</option>
+              <option value="ed-tool-mirror">◭  Pyramide spiegeln</option>
+              <option value="ed-tool-scale">ϟ  Watt skalieren</option>
+              <option value="ed-tool-cool">▽  Cooldown +2m</option>
+              <option value="ed-tool-rev">⇄  Umkehren</option>
+              <option value="undo">↶  Einen Schritt zurück</option>
+            </select>
+            <button class="ed-btn" id="ed-tool-ok" type="button" hidden>→ OK</button>
+            <button class="ed-btn" id="ed-scale-chip" type="button" hidden></button>
+          </div>
         </div>
 
-        <div class="ed-tools">
+        <div class="ed-tools" hidden>
           <span class="ed-tools-label">Werkzeuge</span>
           <button class="ed-btn" id="ed-tool-mirror" type="button" title="Spiegelt alle Abschnitte als Pyramide">Pyramide spiegeln</button>
           <button class="ed-btn" id="ed-tool-scale" type="button" title="Alle Watt-Werte prozentual anpassen">Watt skalieren</button>
@@ -1540,6 +1560,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="sum-close sum-pause" id="sum-pause" type="button" hidden>Fahrt pausieren</button>
   </div>
 </div>
+
+<dialog id="share-dlg" aria-labelledby="share-dlg-title">
+  <h3 id="share-dlg-title">Training teilen</h3>
+  <div><button type="button" id="share-send">↗ An Freunde senden</button><button type="button" id="share-copy">🔗 Link kopieren</button><button type="button" id="ed-download">↓ Training herunterladen (.json)</button><button type="button" id="share-close">Abbrechen</button></div>
+</dialog>
 
 <dialog id="scale-dlg" aria-labelledby="scale-title">
   <h3 id="scale-title">Watt skalieren</h3>
@@ -2273,6 +2298,8 @@ function loadRouteCfg(){
 }
 let routeCfg = loadRouteCfg();
 let edDraft = cloneCfg(routeCfg);
+let histObj = null, histLast = '', histTimer = 0;
+const histStack = [];
 
 function saveRouteCfg(cfg){
   const next = sanitizeCfg(cfg);
@@ -2448,6 +2475,7 @@ function renderEditorList(){
     </div>`;
   }).join('');
   addWheels();
+  histTrack();
   updateScaleButton();
   renderEditorChart();
 }
@@ -2529,6 +2557,7 @@ function cfgMetaLine(cfg){
 // Merkt sich, welches gespeicherte Training „Übernehmen“ überschreiben soll
 // Hinweis pulsiert, solange der Editor vom aktiven Training abweicht
 function edCheckDirty(){
+  clearTimeout(histTimer); histTimer = setTimeout(histCommit, 400);
   $('ed-keepbar').classList.toggle('dirty', encodeCfg(sanitizeCfg(edDraft)) !== encodeCfg(sanitizeCfg(routeCfg)));
 }
 // erst prüfen, nachdem das Training fertig geladen ist
@@ -2951,11 +2980,12 @@ function setWattScale(pct){
   edCheckDirty();
 }
 function updateScaleButton(){
-  const btn = $('ed-tool-scale'), on = !!edDraft.scale;
-  btn.classList.toggle('active', on);
-  btn.setAttribute('aria-pressed', String(on));
-  btn.textContent = on ? `Watt skalieren · ${edDraft.scale} %` : 'Watt skalieren';
+  const chip = $('ed-scale-chip'), pct = edDraft.scale;
+  chip.hidden = !pct;
+  chip.textContent = pct ? `Watt ${pct} %  ✕` : '';
+  chip.setAttribute('aria-label', pct ? `Watt-Skalierung ${pct} % entfernen` : '');
 }
+$('ed-scale-chip').addEventListener('click', () => { histCommit(); setWattScale(100); });
 $('ed-tool-scale').addEventListener('click', () => {
   if (!edDraft.segments.some(s => s.targetType === 'watt')) return toast('Keine Watt-Abschnitte vorhanden');
   $('scale-val').value = edDraft.scale || 100;
@@ -2979,6 +3009,37 @@ $('ed-tool-rev').addEventListener('click', () => {
   renderEditorList();
   toast('Reihenfolge umgekehrt');
 });
+
+// Werkzeuge per Auswahl + OK, mit „Einen Schritt zurück“
+function histTrack(){
+  if (histObj === edDraft) return;
+  clearTimeout(histTimer);
+  histObj = edDraft; histLast = JSON.stringify(edDraft); histStack.length = 0;
+}
+function histCommit(){
+  clearTimeout(histTimer);
+  histTrack();
+  const now = JSON.stringify(edDraft);
+  if (now === histLast) return;
+  histStack.push(histLast); histLast = now;
+  if (histStack.length > 50) histStack.shift();
+}
+function histUndo(){
+  histCommit();
+  if (!histStack.length) return toast('Nichts zum Zurücknehmen');
+  histLast = histStack.pop();
+  edDraft = histObj = JSON.parse(histLast);
+  renderEditorList();
+  edCheckDirty();
+}
+$('ed-tool-sel').addEventListener('change', e => { $('ed-tool-ok').hidden = !e.target.value; });
+$('ed-tool-ok').addEventListener('click', () => {
+  const sel = $('ed-tool-sel'), tool = sel.value;
+  sel.value = ''; $('ed-tool-ok').hidden = true;
+  if (tool === 'undo') histUndo();
+  else if (tool){ histCommit(); $(tool).click(); }
+});
+$('ed-download').addEventListener('click', () => $('share-dlg').close());
 
 // JSON Download & Upload
 $('ed-download').addEventListener('click', () => {
@@ -3329,7 +3390,24 @@ $('qt-share-toggle').onclick = () => {
 };
 $('btn-share').addEventListener('click', shareInvite);
 $('btn-share-menu').addEventListener('click', shareInvite);
-$('ed-share').addEventListener('click', () => { saveRouteCfg(edDraft); shareInvite(); });
+function edLink(){
+  const cfg = sanitizeCfg(edDraft);
+  const local = location.protocol === 'file:' || location.hostname === 'appassets.androidplatform.net';
+  return (local ? 'https://hausle.de/android/' : location.href.split('#')[0]) + '#i/t/' + encodeCfg(cfg) + routeTag(cfg);
+}
+function edCopyLink(){
+  const url = edLink(), ask = () => prompt('Trainings-Link kopieren:', url);
+  $('share-dlg').close();
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 Link zum Training kopiert')).catch(ask);
+  else ask();
+}
+$('ed-share').addEventListener('click', () => $('share-dlg').showModal());
+$('share-send').addEventListener('click', () => {
+  if (!navigator.share || !location.protocol.startsWith('http')) return edCopyLink();
+  navigator.share({ url: edLink() }).then(() => $('share-dlg').close()).catch(e => { if (e.name !== 'AbortError') edCopyLink(); });
+});
+$('share-copy').addEventListener('click', edCopyLink);
+$('share-close').addEventListener('click', () => $('share-dlg').close());
 $('btn-snd').addEventListener('click', () => { initAudio(); SND.on = !SND.on; $('btn-snd').querySelector('.hud-menu-label').textContent = SND.on ? 'Sound: An' : 'Sound: Aus'; if (SND.master) SND.master.gain.value = SND.on ? 0.55 : 0; });
 
 /* ================= 2 KM QUICKTOUR TRACK (1 km Flach + 1 km Bergauf, geschlossener Loop) ================= */
