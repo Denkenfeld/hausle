@@ -967,6 +967,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:420px){#editor-modal .ed-tab{padding-left:8px;padding-right:8px;gap:5px}}
 #editor-modal #ed-add{width:100%;margin-top:10px;min-height:48px}
 #editor-modal .ed-savebar #ed-save{min-height:44px}
+#editor-modal .qt-seg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#editor-modal .qt-seg-head h3{margin:0}
+#editor-modal #ed-add-top{width:44px;height:44px;flex:none;padding:0;font-size:20px}
 @media(max-width:520px){#editor-modal .ed-savebar-acts{display:grid;grid-template-columns:1fr 1fr;width:100%}#editor-modal .ed-savebar #ed-save{grid-column:1/-1}}
 #editor-modal #ed-keepbar.dirty{animation:ed-pulse 1.4s ease-in-out infinite}
 @keyframes ed-pulse{0%,100%{border-color:#deccbd;box-shadow:0 0 0 0 #c8602f00}50%{border-color:#c8602f;box-shadow:0 0 0 4px #c8602f59}}
@@ -1202,6 +1205,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #editor-modal .seg-mini{background:#faf4ee;border-radius:8px}
 #editor-modal .ed-btn.active{background:#773313;color:#fff;border-color:#773313}
 #scale-dlg{margin:auto;width:min(360px,calc(100% - 24px));box-sizing:border-box;padding:16px;border:1px solid #deccbd;border-radius:14px;background:#fff8ef;color:#34261d}
+@media(max-width:520px){#scale-dlg{margin-top:12px}}
+#scale-dlg #scale-err{margin:-6px 0 12px;color:#a32020;font-size:14px}
 #scale-dlg h3{margin:0 0 10px;font-size:18px}
 #scale-dlg input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 14px;padding:8px 10px;font-size:18px;border:1px solid #deccbd;border-radius:10px;background:#fff;color:#34261d}
 #scale-dlg div{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -1542,7 +1547,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <svg id="ed-chart" viewBox="0 0 600 96" preserveAspectRatio="none"></svg>
         </div>
 
-        <section class="qt-segments"><h3>Trainingsabschnitte</h3><div class="ed-list" id="ed-list"></div><button class="ed-btn accent" id="ed-add" type="button">＋ Abschnitt hinzufügen</button></section>
+        <section class="qt-segments"><div class="qt-seg-head"><h3>Trainingsabschnitte</h3><button class="ed-btn" id="ed-add-top" type="button" aria-label="Abschnitt hinzufügen" title="Abschnitt hinzufügen">＋</button></div><div class="ed-list" id="ed-list"></div><button class="ed-btn accent" id="ed-add" type="button">＋ Abschnitt hinzufügen</button></section>
       </div>
     </div>
   </div>
@@ -1569,7 +1574,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 <dialog id="scale-dlg" aria-labelledby="scale-title">
   <h3 id="scale-title">Watt skalieren</h3>
-  <label>Alle Watt-Werte dieses Trainings in %<input id="scale-val" type="number" min="11" max="300" step="1" inputmode="numeric"></label>
+  <label>Alle Watt-Werte dieses Trainings in %<input id="scale-val" type="number" min="11" max="300" step="1" inputmode="numeric" enterkeyhint="done"></label>
+  <p id="scale-err" role="alert" hidden>Bitte einen Wert von 11 bis 300 % eingeben</p>
   <div><button type="button" id="scale-reset">Zurücksetzen</button><button type="button" id="scale-cancel">Abbrechen</button><button type="button" id="scale-ok">Anwenden</button></div>
 </dialog>
 
@@ -2953,6 +2959,8 @@ $('ed-save').addEventListener('click', () => {
   toast('Training „' + routeCfg.name + '“ gespeichert!');
 });
 
+$('ed-add-top').addEventListener('click', () => $('ed-add').click());
+
 // Extra Editor Tools
 $('ed-tool-mirror').addEventListener('click', () => {
   const rev = edDraft.segments.slice().reverse().map(s => ({
@@ -2990,14 +2998,19 @@ $('ed-scale-chip').addEventListener('click', () => { histCommit(); setWattScale(
 $('ed-tool-scale').addEventListener('click', () => {
   if (!edDraft.segments.some(s => s.targetType === 'watt')) return toast('Keine Watt-Abschnitte vorhanden');
   $('scale-val').value = edDraft.scale || 100;
+  $('scale-err').hidden = true;
   $('scale-dlg').showModal();
 });
 $('scale-ok').addEventListener('click', () => {
   const pct = Math.round(Number($('scale-val').value));
-  if (!(pct > 10 && pct <= 300)) return toast('Bitte einen Wert von 11 bis 300 % eingeben');
+  if (!(pct > 10 && pct <= 300)){ $('scale-err').hidden = false; return; }
   setWattScale(pct);
   $('scale-dlg').close();
 });
+// Enter/„Fertig“ auf der Handytastatur wendet direkt an
+$('scale-val').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('scale-ok').click(); } });
+// Tippen auf einen Button lässt die Tastatur offen, damit er nicht unter dem Finger wegspringt
+$('scale-dlg').querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.preventDefault()));
 $('scale-reset').addEventListener('click', () => { setWattScale(100); $('scale-dlg').close(); });
 $('scale-cancel').addEventListener('click', () => $('scale-dlg').close());
 $('ed-tool-cool').addEventListener('click', () => {
