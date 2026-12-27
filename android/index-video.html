@@ -322,7 +322,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 #c3{filter:saturate(1.14) contrast(1.05)}
 #ride-video{display:none;position:absolute;inset:0;background:#000;overflow:hidden;container-type:size}
 /* 16:9 so weit vergrößern, dass kein schwarzer Rand bleibt */
-#ride-video iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100vw;height:100vh;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);border:0;pointer-events:none}
+#ride-video iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--vz,1));width:100vw;height:100vh;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);border:0;pointer-events:none}
+#ride-video.wide iframe{width:100%;height:100%;width:min(100cqw,177.78cqh);height:min(100cqh,56.25cqw)}
 #ride-video.blocked iframe{pointer-events:auto}
 #world.video #ride-video{display:block}
 #vid-bar{position:absolute;left:10px;right:10px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(255,245,236,.92);color:#4f3d33;font-size:12px;font-weight:700}
@@ -338,6 +339,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 #video-dlg .vid-row{display:flex;gap:8px;margin-top:8px}
 #video-dlg .vid-row button,#video-dlg input{flex:1;min-width:0;min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#f8ede3;color:inherit;font:inherit;font-size:14px;padding:6px 10px}
 #video-dlg input{flex:2;background:#fff;font-size:16px}
+/* Höhe passt sich an: Breite (und damit Thumbnails) schrumpft, bis alles sichtbar ist */
+#video-dlg{width:min(560px,calc(100% - 16px),max(260px,calc((100dvh - 180px) * .88)));max-height:calc(100dvh - 12px)}
+#video-dlg .vid-row button{flex:1 1 0}
+@media (orientation:landscape) and (max-height:620px){
+  #video-dlg{width:min(720px,calc(100% - 16px),max(420px,calc((100dvh - 170px) * 3.4)))}
+  #video-dlg .vid-grid{grid-template-columns:repeat(4,1fr)}
+}
 .pill,.act-btn,.stat,.corner-stat,.fr-row,.av-btn,#interval-hud,.gear-btns button{background:linear-gradient(160deg,rgba(30,44,68,.72),rgba(8,12,22,.72));border-color:rgba(190,225,255,.2);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.25)}
 .stat .v,.corner-stat .v{font-style:italic;letter-spacing:-.5px}
 #countdown:not(.hidden){animation:cdPulse .9s ease-out infinite}
@@ -1084,7 +1092,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #qt-share #btn-tempo{display:flex;align-items:center;justify-content:center;gap:8px}
 #qt-share #btn-tempo svg{width:18px;height:18px}
 /* Menü: kräftigere Magnet-Tasten und Trennlinien */
-#hud-menu #btn-magnet-down,#hud-menu #btn-magnet-up{background:#e9d3bf!important;border:1px solid #a9866c!important;font-size:20px;font-weight:800}
 #hud-menu #btn-magnet-down:disabled,#hud-menu #btn-magnet-up:disabled{opacity:.45}
 #hud-menu .hud-zoom-row,#hud-menu div:has(>#magnet-lbl){border-bottom:1px solid #b3927a!important;padding-bottom:6px;margin-bottom:4px}
 #hud-menu hr{border:0;border-top:1px solid #b3927a}
@@ -1227,10 +1234,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <style>
 #hud-menu .hud-wx-row{display:flex;align-items:center}
 #hud-menu .hud-wx-row .act-btn{flex:1 1 0;min-width:0;margin:0;white-space:nowrap}
-#hud-menu .hud-wx-row #btn-wx,#hud-menu #btn-tacho{justify-content:flex-start!important;padding-left:18px!important;padding-right:4px!important}
-#hud-menu #btn-tacho[aria-pressed=true]{background:#e9d3bf!important;border-color:#a9866c!important}
-#hud-menu .hud-wx-row #btn-tod,#hud-menu #btn-snd{position:relative}
-#hud-menu .hud-wx-row #btn-tod::after,#hud-menu #btn-snd::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:#b3927a}
+#hud-menu .hud-wx-row #btn-wx,#hud-menu #btn-tacho,#hud-menu #btn-snd,#hud-menu #btn-video,#hud-menu #btn-music{justify-content:flex-start!important;padding-left:18px!important;padding-right:4px!important}
+#hud-menu :is(#btn-tacho,#btn-video,#btn-music)[aria-pressed=true]{background:#e9d3bf!important;border-color:#a9866c!important}
+#hud-menu .hud-wx-row #btn-tod,#hud-menu #btn-tacho,#hud-menu #btn-snd{position:relative}
+#hud-menu .hud-wx-row #btn-tod::after,#hud-menu #btn-tacho::after,#hud-menu #btn-snd::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:#b3927a}
 #editor-modal .seg-mini{width:44px;height:30px;align-self:center;flex:none}
 #editor-modal .seg-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 #editor-modal .seg-grid>.seg-cell{grid-column:span 2;min-width:0}
@@ -1419,12 +1426,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <button class="act-btn" id="btn-zoom-in" type="button" title="Näher ran bis Ich-Perspektive"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg><span class="hud-menu-label">Zoom</span></button>
         </div>
         <div class="hud-zoom-row" role="group" aria-label="Magnetisch fahren">
-          <button class="act-btn" id="btn-magnet-down" type="button" aria-label="Magnet schwächer">−</button>
+          <button class="act-btn" id="btn-magnet-down" type="button" aria-label="Magnet schwächer"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
           <span id="magnet-lbl" title="Magnetisch fahren"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><b></b></span>
-          <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker">+</button>
+          <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg></button>
         </div>
-        <div class="hud-wx-row hud-snd-row"><button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button><button class="act-btn" id="btn-tacho" type="button" aria-pressed="false" title="Tacho-Ansicht: 3D steht still und spart Akku"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/></svg><span class="hud-menu-label">Tacho</span></button></div>
-        <button class="act-btn" id="btn-video" type="button" aria-pressed="false">▶ Video: Aus</button>
+        <div class="hud-wx-row"><button class="act-btn" id="btn-tacho" type="button" aria-pressed="false" title="Tacho-Ansicht: 3D steht still und spart Akku"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/></svg><span class="hud-menu-label">Tacho</span></button><button class="act-btn" id="btn-video" type="button" aria-pressed="false"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="hud-menu-label">Video</span></button></div>
+        <div class="hud-wx-row hud-snd-row"><button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button><button class="act-btn" id="btn-music" type="button" aria-pressed="false"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="hud-menu-label">Musik</span></button></div>
         <div class="hud-wx-row"><button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button><button class="act-btn" id="btn-wx" type="button" title="Wetter wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z"/></svg><span class="hud-menu-label">Klar</span></button></div>
         <input type="file" id="glb-file" accept=".glb,.gltf" style="display:none">
 
@@ -1618,12 +1625,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <h3 id="backup-dlg-title">Backup erstellen</h3>
   <div><button type="button" id="backup-send">↗ An Freunde senden (.json)</button><button type="button" id="backup-download">↓ Backup herunterladen (.json)</button><button type="button" id="backup-close">Abbrechen</button></div>
 </dialog>
-<dialog id="video-dlg" aria-labelledby="video-dlg-title">
-  <h3 id="video-dlg-title">Video wählen</h3>
+<dialog id="video-dlg" aria-label="Video">
   <div class="vid-grid" id="vid-grid"></div>
-  <div class="vid-row"><button type="button" id="btn-vid-sound">♪ Ton: Aus</button><button type="button" id="btn-vid-off">3D-Welt zeigen</button></div>
+  <div class="vid-row"><button type="button" id="btn-vid-sound">♪ Ton: Aus</button><button type="button" id="btn-vid-zoom">Zoom 1×</button><button type="button" id="btn-vid-close">Schließen</button></div>
   <div class="vid-row"><input type="url" id="vid-link" placeholder="YouTube-Link" aria-label="Eigener YouTube-Link" enterkeyhint="go"><button type="button" id="btn-vid-link">Abspielen</button></div>
-  <div class="vid-row"><button type="button" id="btn-vid-close">Schließen</button></div>
 </dialog>
 <dialog id="share-dlg" aria-labelledby="share-dlg-title">
   <h3 id="share-dlg-title">Training teilen</h3>
@@ -5780,7 +5785,7 @@ function videoMsg(msg){ vidFrame()?.contentWindow?.postMessage(JSON.stringify(ms
 function videoCmd(func, ...args){ videoMsg({ event: 'command', func, args }); }
 const vidTime = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function drawVideo(){
-  $('btn-video').textContent = VID.on ? '▶ Video: An' : '▶ Video: Aus';
+  $('btn-video').setAttribute('aria-pressed', String(VID.on));
   $('btn-vid-sound').textContent = VID.sound ? '♪ Ton: An' : '♪ Ton: Aus';
   $('vid-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', VID.on && b.dataset.id === VID.id));
 }
@@ -5834,9 +5839,48 @@ for (const id of VIDEO_IDS){
   img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; img.alt = ''; img.loading = 'lazy';
   b.appendChild(img); b.addEventListener('click', () => playVideo(id)); $('vid-grid').appendChild(b);
 }
-$('btn-video').addEventListener('click', () => { document.querySelector('.hud-actions').classList.remove('open'); drawVideo(); $('video-dlg').showModal(); });
+$('btn-video').addEventListener('click', () => {
+  document.querySelector('.hud-actions').classList.remove('open');
+  VID.on = !VID.on; saveEnv({ video: VID.on });
+  if (!VID.on) VID.sound = false;
+  showVideo();
+  if (VID.on) $('video-dlg').showModal();
+});
+// Klick neben das Popup schließt es
+$('video-dlg').addEventListener('click', e => {
+  const d = $('video-dlg'), r = d.getBoundingClientRect();
+  if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+});
+// Bildausschnitt: 1× → 1,5× → 2× → Breit (ganzes Bild mit Balken)
+const VID_ZOOMS = [['Zoom 1×', 1], ['Zoom 1,5×', 1.5], ['Zoom 2×', 2], ['Breit', 1]];
+let vidZoom = VID_ZOOMS[savedEnv.videoZoom] ? savedEnv.videoZoom : 0;
+function drawVidZoom(){
+  const [label, scale] = VID_ZOOMS[vidZoom];
+  $('btn-vid-zoom').textContent = label;
+  $('ride-video').style.setProperty('--vz', scale);
+  $('ride-video').classList.toggle('wide', label === 'Breit');
+}
+$('btn-vid-zoom').addEventListener('click', () => { vidZoom = (vidZoom + 1) % VID_ZOOMS.length; saveEnv({ videoZoom: vidZoom }); drawVidZoom(); });
+drawVidZoom();
+
+// Musik: roomrider-1.mp3, -2, -3 … bis eine Datei fehlt, dann wieder von vorn
+const MUSIC = { on: false, n: 1, el: new Audio() };
+function playTrack(n){
+  MUSIC.n = n; MUSIC.el.src = `roomrider-${n}.mp3`;
+  MUSIC.el.play().catch(e => { if (e.name === 'NotAllowedError') setMusic(false); });
+}
+function setMusic(on){
+  MUSIC.on = on; $('btn-music').setAttribute('aria-pressed', String(on));
+  if (on) playTrack(1); else MUSIC.el.pause();
+}
+MUSIC.el.addEventListener('ended', () => { if (MUSIC.on) playTrack(MUSIC.n + 1); });
+MUSIC.el.addEventListener('error', () => {
+  if (!MUSIC.on) return;
+  if (MUSIC.n > 1) playTrack(1);
+  else { setMusic(false); toast('roomrider-1.mp3 nicht gefunden'); }
+});
+$('btn-music').addEventListener('click', () => setMusic(!MUSIC.on));
 $('btn-vid-sound').addEventListener('click', () => { VID.sound = !VID.sound; videoCmd(VID.sound ? 'unMute' : 'mute'); drawVideo(); });
-$('btn-vid-off').addEventListener('click', () => { VID.on = false; saveEnv({ video: false }); $('video-dlg').close(); showVideo(); });
 $('btn-vid-link').addEventListener('click', () => {
   const id = $('vid-link').value.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
   if (!id){ $('vid-link').value = ''; $('vid-link').placeholder = 'Kein YouTube-Link, bitte prüfen'; return; }
@@ -6306,7 +6350,7 @@ function exitWorld(completedAll = false){
   }
   clearInterval(startCountdown._t); $('countdown').classList.add('hidden');
   $('world').classList.add('hidden');
-  VID.sound = false; $('video-dlg').close(); showVideo();
+  VID.sound = false; setMusic(false); $('video-dlg').close(); showVideo();
   $('start-screen').classList.remove('hidden');
   closeFly();
   stShown = 3; renderStats(); // Statistik wieder eingeklappt: nur 3 Fahrten
