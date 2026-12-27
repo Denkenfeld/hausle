@@ -5941,7 +5941,7 @@ function renderStats(){
     return top ? stBox(fmt(f(top)), `${label} · ${esc(top.date)}`) : '';
   };
   body.innerHTML = `<h4>${stDays < 0 ? 'Monatsstatistik' : 'Gesamtstatistik'}</h4><div class="st-g">${stBox(rows.length, 'Fahrten') + stBox(sum(rows, rideKm).toFixed(1), 'km') + stBox(fmtTotalDur(sum(rows, rideSec)), 'Zeit')
-      + stBox(Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBox((watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt')}</div>
+      + stBox(Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBox((watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt') + stBox((sum(rows, rideSec) ? (sum(rows.filter(r => rideSec(r) > 0), rideKm) / sum(rows, rideSec) * 3600).toFixed(1) : '0'), 'Ø km/h')}</div>
     <h4>Kilometer pro Woche${streak > 1 ? ` · 🔥 ${streak} Wochen in Folge` : ''}</h4>
     <div class="st-bars">${weeks.map(w => `<div><small>${Math.round(w.km)}</small><i style="height:${Math.round(w.km / max * 60) + 2}px"></i><small>${w.label}</small></div>`).join('')}</div>
     ${rows.length ? `<h4><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="15" r="6"/><path d="M8.5 10L5 3h5l2 5 2-5h5l-3.5 7M12 13v4"/></svg> Bestwerte</h4><div class="st-g">${record('Weiteste', rideKm, v => v.toFixed(1) + ' km') + record('Längste', rideSec, fmtTime) + record('Stärkste', r => +r.avgW || 0, v => v + ' W')}</div>` : ''}
