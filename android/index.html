@@ -954,7 +954,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-mchip button:disabled{opacity:.35}
 </style>
 <style>
-#start-screen #stats-card #st-range button[data-days]{background:#fff!important;color:#883420!important;border:2px solid #d9c3b4!important}
+#start-screen #stats-card #st-range button[data-days]{background:#fff!important;color:#883420!important;border:1px solid #d9c3b4!important}
 #start-screen #stats-card #st-range button[data-days][aria-pressed=true]{background:#f8e3d3!important;color:#6b2f16!important;border-color:#c9916f!important;font-weight:800;box-shadow:none}
 #start-screen #qt-page-reload{width:44px;padding:0;justify-content:center}
 .qt-all-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1114,10 +1114,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #start-screen #qt-current-card .qt-recent-acts button.is-start{background:#c8602f;color:#fff;border-color:#c8602f}
 #start-screen #qt-current-card .qt-recent-acts button.is-start:hover{background:#ae4f22;color:#fff}
 </style>
-<style>#start-screen .qt-recent-acts button.is-start,#start-screen #qt-current-card .qt-recent-acts button.is-start,#editor-modal .lib-acts .ed-btn.pri{background-image:linear-gradient(160deg,#ffffff70,#ffffff1f 50%,#00000014)!important}</style>
+<style>#start-screen .qt-recent-acts button.is-start,#start-screen #qt-current-card .qt-recent-acts button.is-start,#editor-modal .lib-acts .ed-btn.pri{background-image:linear-gradient(160deg,#ffffff70,#ffffff1f 50%,#00000014)!important}
+#start-screen .qt-recent-acts button.is-start{background-color:#c8602f;border-color:#c8602f}
+#start-screen .qt-recent-acts button.is-start:hover{background-color:#ae4f22}
+#start-screen #btn-manage-trainings{background:linear-gradient(160deg,#e08a58,#c8602f 60%,#bb5527)!important;border-color:#bb5527!important}
+</style>
 <style>#start-screen .qt-recent-card:not(#qt-current-card) .qt-recent-svg{border:0;background:transparent}</style>
 <style>#rs-left{display:none}
-#iv-val,#interval-hud .iv-rem{color:#ffb066!important;filter:brightness(.82) saturate(1.2)}</style>
+#iv-val,#interval-hud .iv-rem{color:#ffb066!important;filter:brightness(.82) saturate(1.2)}
+#start-screen #stats-card #st-range button[data-days="0"]{min-width:120px}
+@media(max-width:520px){#start-screen #stats-card #st-range button[data-days="0"]{flex:1;min-width:0}}
+#start-screen #backup-card .st-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#start-screen #apk-card #apk-link{box-sizing:border-box;width:calc(50% - 4px);justify-content:center;text-align:center}
+/* Nachts ein weiches Licht hinter der Restanzeige; --night kommt aus applyEnvironment */
+#interval-hud .iv-rem{position:relative;isolation:isolate}
+#interval-hud .iv-rem::before{content:"";position:absolute;z-index:-1;inset:-6px -12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,230,.95),rgba(255,246,230,.55) 55%,transparent);opacity:var(--night,0);pointer-events:none}
+#interval-hud .iv-rem{color:color-mix(in srgb,#8a3a05 calc(var(--night,0) * 100%),#ffb066)!important}
+</style>
 <style>.hud-power-row .gear-btns button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 <style>.hud-power-row .gear-btns button{border:0!important}
@@ -6349,6 +6362,7 @@ function applyEnvironment(){
   GFX.uSkyHorizon.value.setHex(t.horizon);
   GFX.uFogColor.value.setHex(t.fog);
   GFX.uNight.value = t.night;
+  document.documentElement.style.setProperty('--night', clamp(t.night, 0, 1).toFixed(2));
   GFX.uWetness.value = w.wet;
   sun.color.setHex(t.sunCol);
   sun.intensity = t.sunInt * (1 - 0.28 * w.k);
