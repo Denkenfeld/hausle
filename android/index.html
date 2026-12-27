@@ -914,7 +914,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-ride .st-g{margin:6px 0 10px}
 .st-bars{display:flex;gap:6px;align-items:flex-end}
 .st-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px}
-.st-bars i{width:100%;border-radius:5px 5px 0 0;background:#aa4930}
+.st-bars i{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#e59a78,#b8553a)}
 .bk-list label[hidden]{display:none}
 .bk-list label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 #start-screen .bk-list input{width:20px;height:20px;min-height:0;flex:0 0 20px;box-shadow:none;accent-color:#883420}
@@ -955,7 +955,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <style>
 #start-screen #stats-card #st-range button[data-days]{background:#fff!important;color:#883420!important;border:2px solid #d9c3b4!important}
-#start-screen #stats-card #st-range button[data-days][aria-pressed=true]{background:#883420!important;color:#fff!important;border-color:#883420!important;font-weight:800;box-shadow:0 0 0 3px #88342040}
+#start-screen #stats-card #st-range button[data-days][aria-pressed=true]{background:#f8e3d3!important;color:#6b2f16!important;border-color:#c9916f!important;font-weight:800;box-shadow:none}
 #start-screen #qt-page-reload{width:44px;padding:0;justify-content:center}
 .qt-all-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .qt-pager{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
@@ -1328,7 +1328,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <label><input type="checkbox" value="leaderboard" checked> Statistiken</label>
     <label><input type="checkbox" value="templates" checked> Alle gespeicherten Trainingspläne</label>
     <label id="bk-plan"><input type="checkbox" value="plan" checked> <span>Aktuelles Training</span></label>
-    <label><input type="checkbox" value="rider" checked> Fahrerdaten (Name, Farbe, FTP, Gruppencode)</label>
+    <label><input type="checkbox" value="rider" checked> Deine Einstellungen (Fahrerdaten)</label>
   </div>
   <div class="st-chips"><button class="lb-exp" id="backup-export" type="button">Backup erstellen</button><button class="lb-exp" id="backup-restore" type="button">Wiederherstellen</button></div>
   <input id="backup-file" type="file" accept=".json,application/json" hidden>
@@ -5806,7 +5806,7 @@ $('backup-file').addEventListener('change', async e => {
         writes.push([LB_KEY, JSON.stringify(rows)]);
       }
     }
-    const scope = found.map(f => ({leaderboard: 'Statistiken', templates: 'Gespeicherte Trainingspläne', plan: 'Aktuelles Training', rider: 'Fahrerdaten'})[f]).join(', ');
+    const scope = found.map(f => ({leaderboard: 'Statistiken', templates: 'Gespeicherte Trainingspläne', plan: 'Aktuelles Training', rider: 'Deine Einstellungen (Fahrerdaten)'})[f]).join(', ');
     if (!confirm('Wiederherstellen? Der ausgewählte lokale Bereich wird ersetzt: ' + scope + '.')) return;
     const before = writes.map(([key]) => localStorage.getItem(key));
     let written = 0;
