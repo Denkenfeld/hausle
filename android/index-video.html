@@ -320,10 +320,24 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 #watt-box{flex:1.35}
 /* Grafik-Update */
 #c3{filter:saturate(1.14) contrast(1.05)}
-#ride-video{display:none;position:absolute;inset:0;background:#000}
-#ride-video iframe{width:100%;height:100%;border:0;display:block}
+#ride-video{display:none;position:absolute;inset:0;background:#000;overflow:hidden;container-type:size}
+/* 16:9 so weit vergrößern, dass kein schwarzer Rand bleibt */
+#ride-video iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100vw;height:100vh;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);border:0;pointer-events:none}
+#ride-video.blocked iframe{pointer-events:auto}
 #world.video #ride-video{display:block}
-#hud-menu .vid-opt:not([hidden]){display:flex;flex-direction:column;gap:2px}
+#vid-bar{position:absolute;left:10px;right:10px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(255,245,236,.92);color:#4f3d33;font-size:12px;font-weight:700}
+#vid-bar[hidden]{display:none}
+#vid-seek{flex:1;min-width:0;height:32px;accent-color:#c8602f}
+#video-dlg{margin:auto;width:min(560px,calc(100% - 16px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:14px;border:1px solid #deccbd;border-radius:16px;background:#fffaf6;color:#4f3d33}
+#video-dlg::backdrop{background:#0007}
+#video-dlg h3{margin:0 0 10px;font-size:18px}
+#video-dlg .vid-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#video-dlg .vid-grid button{padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:#e9d3bf;aspect-ratio:16/9;min-height:0}
+#video-dlg .vid-grid button[aria-pressed=true]{border-color:#c8602f}
+#video-dlg .vid-grid img{width:100%;height:100%;object-fit:cover;display:block}
+#video-dlg .vid-row{display:flex;gap:8px;margin-top:8px}
+#video-dlg .vid-row button,#video-dlg input{flex:1;min-width:0;min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#f8ede3;color:inherit;font:inherit;font-size:14px;padding:6px 10px}
+#video-dlg input{flex:2;background:#fff;font-size:16px}
 .pill,.act-btn,.stat,.corner-stat,.fr-row,.av-btn,#interval-hud,.gear-btns button{background:linear-gradient(160deg,rgba(30,44,68,.72),rgba(8,12,22,.72));border-color:rgba(190,225,255,.2);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.25)}
 .stat .v,.corner-stat .v{font-style:italic;letter-spacing:-.5px}
 #countdown:not(.hidden){animation:cdPulse .9s ease-out infinite}
@@ -796,6 +810,11 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #qt-home-visible[aria-checked=true] i::after{left:21px}
 /* iPhone im Querformat: Safari/Bluefy darf die Schrift nicht selbst vergrößern */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+#qt-share .hud-glb-row{margin-top:8px}
+#qt-share .hud-glb-row .act-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0;padding:0 14px}
+#qt-share .hud-glb-row #btn-glb-upload{flex:0 0 48px;width:48px;padding:0;justify-content:center}
+#qt-share .hud-glb-row svg{width:18px;height:18px;flex:none}
 </style>
 <style>
 #start-screen #qt-home{min-width:0;max-width:100%}
@@ -1382,6 +1401,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="world" class="hidden">
   <canvas id="c3"></canvas>
   <div id="ride-video"></div>
+  <div id="vid-bar" hidden><span id="vid-cur">0:00</span><input type="range" id="vid-seek" min="0" max="100" value="0" aria-label="Videoposition"><span id="vid-dur">0:00</span></div>
   <div class="hud-top">
     <div class="pill-group">
       <div class="hud-lap-clock" role="group" aria-label="Runde und Zeit"><span id="h-lap" aria-label="Runde">1</span><span id="h-time" aria-label="Zeit">0:00</span></div>
@@ -1405,9 +1425,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         </div>
         <div class="hud-wx-row hud-snd-row"><button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button><button class="act-btn" id="btn-tacho" type="button" aria-pressed="false" title="Tacho-Ansicht: 3D steht still und spart Akku"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/></svg><span class="hud-menu-label">Tacho</span></button></div>
         <button class="act-btn" id="btn-video" type="button" aria-pressed="false">▶ Video: Aus</button>
-        <div class="vid-opt" hidden><button class="act-btn" id="btn-vid-next" type="button">⏭ Nächstes Video</button><button class="act-btn" id="btn-vid-sound" type="button">♪ Video-Ton: Aus</button><button class="act-btn" id="btn-vid-link" type="button">⌘ Eigener YouTube-Link</button></div>
         <div class="hud-wx-row"><button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button><button class="act-btn" id="btn-wx" type="button" title="Wetter wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z"/></svg><span class="hud-menu-label">Klar</span></button></div>
-        <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Zwischen 3D-Modell und Standard-Fahrer wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">Standard-Fahrer</span></button><button class="act-btn" id="btn-glb-upload" type="button" title="Eigenes 3D-Modell (.glb) hochladen" aria-label="Eigenes 3D-Modell hochladen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg></button></div>
         <input type="file" id="glb-file" accept=".glb,.gltf" style="display:none">
 
         <button class="act-btn" id="btn-ride-bt" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span class="hud-menu-label">Bluetooth</span></button>
@@ -1600,6 +1618,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <h3 id="backup-dlg-title">Backup erstellen</h3>
   <div><button type="button" id="backup-send">↗ An Freunde senden (.json)</button><button type="button" id="backup-download">↓ Backup herunterladen (.json)</button><button type="button" id="backup-close">Abbrechen</button></div>
 </dialog>
+<dialog id="video-dlg" aria-labelledby="video-dlg-title">
+  <h3 id="video-dlg-title">Video wählen</h3>
+  <div class="vid-grid" id="vid-grid"></div>
+  <div class="vid-row"><button type="button" id="btn-vid-sound">♪ Ton: Aus</button><button type="button" id="btn-vid-off">3D-Welt zeigen</button></div>
+  <div class="vid-row"><input type="url" id="vid-link" placeholder="YouTube-Link" aria-label="Eigener YouTube-Link" enterkeyhint="go"><button type="button" id="btn-vid-link">Abspielen</button></div>
+  <div class="vid-row"><button type="button" id="btn-vid-close">Schließen</button></div>
+</dialog>
 <dialog id="share-dlg" aria-labelledby="share-dlg-title">
   <h3 id="share-dlg-title">Training teilen</h3>
   <div><button type="button" id="share-send">↗ An Freunde senden</button><button type="button" id="share-copy">🔗 Link kopieren</button><button type="button" id="ed-download">↓ Training herunterladen (.json)</button><button type="button" id="share-close">Abbrechen</button></div>
@@ -1624,6 +1649,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <button class="act-btn" id="btn-tempo" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 14l4-4"/></svg><span class="hud-menu-label"></span></button>
  <button class="act-btn" id="btn-share" type="button">↗ Training teilen</button>
  <div id="qt-online-list" aria-label="Online-Routen"></div>
+        <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Zwischen 3D-Modell und Standard-Fahrer wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">Standard-Fahrer</span></button><button class="act-btn" id="btn-glb-upload" type="button" title="Eigenes 3D-Modell (.glb) hochladen" aria-label="Eigenes 3D-Modell hochladen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg></button></div>
 </dialog>
 <script type="module">
 import { deflateSync, inflateSync, strToU8, strFromU8 } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
@@ -1763,7 +1789,7 @@ const ZONES = [[.55,'Z1 Erholung','#94a3b8'],[.76,'Z2 Ausdauer','#38bdf8'],[.91,
   const bar = document.querySelector('.hud-actions');
   const b = $('btn-menu');
   b.addEventListener('click', e => { e.stopPropagation(); bar.classList.toggle('open'); });
-  document.addEventListener('click', e => { if (!bar.contains(e.target)) bar.classList.remove('open'); });
+  document.addEventListener('pointerdown', e => { if (!bar.contains(e.target)) bar.classList.remove('open'); }, true);
 }
 let camZoom = 1.25; // 0 = Ich-Perspektive, 2.75 = weiteste Stufe
 function updateZoomLbl(){
@@ -5747,40 +5773,77 @@ function startCountdown(){
 }
 
 // YouTube-Video anstelle der 3D-Welt; Training und Anzeigen laufen unverändert weiter
-const VIDEO_IDS = ['AjDJWi1mwjo', 'MaU5WnWxGW4', '1u9oWAmh-X0'];
-const VID = { on: savedEnv.video === true, idx: 0, own: savedEnv.videoId || '', sound: false };
-function videoCmd(func){ $('ride-video').querySelector('iframe')?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); }
+const VIDEO_IDS = ['sOpm6E1lnpc', '-0uprVkMFHg', 'mJM_7U2h_Fk', 'PH-kqdzTgqE', 'gvqh6tZgMjg', 'GlHBHD5wbdU', 'hHnyiYjVTHA', '-S_mg6ow3Lg'];
+const VID = { on: savedEnv.video === true, id: savedEnv.videoId || VIDEO_IDS[0], sound: false, state: -1, dur: 0, drag: false, hello: 0, hide: 0, block: 0 };
+const vidFrame = () => $('ride-video').querySelector('iframe');
+function videoMsg(msg){ vidFrame()?.contentWindow?.postMessage(JSON.stringify(msg), 'https://www.youtube-nocookie.com'); }
+function videoCmd(func, ...args){ videoMsg({ event: 'command', func, args }); }
+const vidTime = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function drawVideo(){
   $('btn-video').textContent = VID.on ? '▶ Video: An' : '▶ Video: Aus';
-  $('btn-video').setAttribute('aria-pressed', VID.on);
-  $('btn-vid-sound').textContent = VID.sound ? '♪ Video-Ton: An' : '♪ Video-Ton: Aus';
-  document.querySelector('#hud-menu .vid-opt').hidden = !VID.on;
+  $('btn-vid-sound').textContent = VID.sound ? '♪ Ton: An' : '♪ Ton: Aus';
+  $('vid-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', VID.on && b.dataset.id === VID.id));
 }
 function showVideo(){
   const box = $('ride-video'), show = VID.on && !$('world').classList.contains('hidden');
-  box.textContent = ''; VID.sound = false;
+  clearInterval(VID.hello); clearTimeout(VID.block);
+  box.textContent = ''; box.classList.remove('blocked'); $('vid-bar').hidden = true; VID.state = -1; VID.dur = 0;
   $('world').classList.toggle('video', show);
   if (show){
-    const id = VID.own || VIDEO_IDS[VID.idx % VIDEO_IDS.length], f = document.createElement('iframe');
+    const f = document.createElement('iframe');
     f.title = 'Fahrrad-Video';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture';
+    f.allow = 'autoplay; encrypted-media';
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     // stumm starten, sonst blockieren Handybrowser das automatische Abspielen
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${id}&rel=0&enablejsapi=1`;
+    f.src = `https://www.youtube-nocookie.com/embed/${VID.id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${VID.id}&rel=0&enablejsapi=1`;
+    f.addEventListener('load', () => { let n = 0; VID.hello = setInterval(() => { videoMsg({ event: 'listening', id: 'ride', channel: 'widget' }); if (++n > 20) clearInterval(VID.hello); }, 500); });
     box.appendChild(f);
+    // Läuft es nach 6 s nicht (z. B. Stromsparmodus), darf man das Video direkt antippen
+    VID.block = setTimeout(() => { if (VID.state !== 1) box.classList.add('blocked'); }, 6000);
   }
   drawVideo();
 }
-$('btn-video').addEventListener('click', () => { VID.on = !VID.on; saveEnv({ video: VID.on }); showVideo(); });
-$('btn-vid-next').addEventListener('click', () => { if (VID.own){ VID.own = ''; saveEnv({ videoId: '' }); } else VID.idx++; showVideo(); });
-$('btn-vid-sound').addEventListener('click', () => { VID.sound = !VID.sound; videoCmd(VID.sound ? 'unMute' : 'mute'); drawVideo(); });
-$('btn-vid-link').addEventListener('click', () => {
-  const link = prompt('YouTube-Link einfügen:');
-  if (!link) return;
-  const id = link.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
-  if (!id) return toast('Das ist kein YouTube-Link.');
-  VID.own = id; saveEnv({ videoId: id }); showVideo();
+window.addEventListener('message', e => {
+  if (!vidFrame() || e.source !== vidFrame().contentWindow) return;
+  let d; try { d = JSON.parse(e.data); } catch { return; }
+  const info = d.info; if (!info || typeof info !== 'object') return;
+  clearInterval(VID.hello);
+  if (info.duration) VID.dur = info.duration;
+  if (info.playerState !== undefined){
+    if (info.playerState === 1){ $('ride-video').classList.remove('blocked'); if (VID.state !== 1 && VID.sound) videoCmd('unMute'); }
+    VID.state = info.playerState;
+  }
+  if (info.currentTime !== undefined && !VID.drag && VID.dur){
+    $('vid-seek').value = info.currentTime / VID.dur * 100;
+    $('vid-cur').textContent = vidTime(info.currentTime); $('vid-dur').textContent = vidTime(VID.dur);
+  }
 });
+function showVidBar(){
+  const row = document.querySelector('#world .hud-power-row');
+  $('vid-bar').style.bottom = ($('world').getBoundingClientRect().bottom - row.getBoundingClientRect().top + 8) + 'px';
+  $('vid-bar').hidden = false;
+  clearTimeout(VID.hide); VID.hide = setTimeout(() => { $('vid-bar').hidden = true; }, 5000);
+}
+$('ride-video').addEventListener('click', () => { if (VID.state !== 1) videoCmd('playVideo'); showVidBar(); });
+$('vid-seek').addEventListener('input', e => { VID.drag = true; $('vid-cur').textContent = vidTime(e.target.value / 100 * VID.dur); showVidBar(); });
+$('vid-seek').addEventListener('change', e => { if (VID.dur) videoCmd('seekTo', e.target.value / 100 * VID.dur, true); VID.drag = false; });
+function playVideo(id){ VID.on = true; VID.id = id; saveEnv({ video: true, videoId: id }); $('video-dlg').close(); showVideo(); }
+for (const id of VIDEO_IDS){
+  const b = document.createElement('button'), img = document.createElement('img');
+  b.type = 'button'; b.dataset.id = id; b.setAttribute('aria-label', 'Video ' + (VIDEO_IDS.indexOf(id) + 1));
+  img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; img.alt = ''; img.loading = 'lazy';
+  b.appendChild(img); b.addEventListener('click', () => playVideo(id)); $('vid-grid').appendChild(b);
+}
+$('btn-video').addEventListener('click', () => { document.querySelector('.hud-actions').classList.remove('open'); drawVideo(); $('video-dlg').showModal(); });
+$('btn-vid-sound').addEventListener('click', () => { VID.sound = !VID.sound; videoCmd(VID.sound ? 'unMute' : 'mute'); drawVideo(); });
+$('btn-vid-off').addEventListener('click', () => { VID.on = false; saveEnv({ video: false }); $('video-dlg').close(); showVideo(); });
+$('btn-vid-link').addEventListener('click', () => {
+  const id = $('vid-link').value.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
+  if (!id){ $('vid-link').value = ''; $('vid-link').placeholder = 'Kein YouTube-Link, bitte prüfen'; return; }
+  playVideo(id);
+});
+$('vid-link').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('btn-vid-link').click(); } });
+$('btn-vid-close').addEventListener('click', () => $('video-dlg').close());
 drawVideo();
 
 function enterWorld(){
@@ -6243,7 +6306,7 @@ function exitWorld(completedAll = false){
   }
   clearInterval(startCountdown._t); $('countdown').classList.add('hidden');
   $('world').classList.add('hidden');
-  showVideo();
+  VID.sound = false; $('video-dlg').close(); showVideo();
   $('start-screen').classList.remove('hidden');
   closeFly();
   stShown = 3; renderStats(); // Statistik wieder eingeklappt: nur 3 Fahrten
