@@ -494,7 +494,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 
 #start-screen .ed-menu-grid .ed-share-menu{grid-column:2;margin:0;height:auto;min-width:74px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;border-radius:12px}
 #editor-modal .ed-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#eedbcc;border:1px solid var(--border)}
-#editor-modal .ed-tab{border:0;background:transparent;color:var(--text);font:700 14px/1 inherit;padding:9px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+#editor-modal .ed-tab{border:0;background:transparent;color:var(--text);font-family:inherit;font-weight:700;font-size:16px;line-height:1;padding:9px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
 #editor-modal .ed-tab[aria-selected="true"]{background:#fffaf4;color:#773313;box-shadow:0 1px 3px #38241920}
 #editor-modal .ed-tab-cnt{font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--qt-tint);color:#773313}
 #editor-modal .ed-pane[hidden]{display:none}
@@ -1182,6 +1182,44 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #hud-menu #btn-tacho[aria-pressed=true]{background:#e9d3bf!important;border-color:#a9866c!important}
 #hud-menu .hud-wx-row #btn-tod,#hud-menu #btn-snd{position:relative}
 #hud-menu .hud-wx-row #btn-tod::after,#hud-menu #btn-snd::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:#b3927a}
+#editor-modal .seg-mini{width:44px;height:30px;align-self:center;flex:none}
+#editor-modal .seg-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+#editor-modal .seg-grid>.seg-cell{grid-column:span 2;min-width:0}
+#editor-modal .seg-grid>.seg-cell:nth-child(-n+2){grid-column:span 3}
+@media(max-width:520px){#editor-modal .seg-grid>.seg-cell{grid-column:span 3}#editor-modal .seg-grid>.seg-verlauf{grid-column:1/-1}}
+#editor-modal .seg-cell :is(select,input){height:44px;min-height:44px;box-sizing:border-box}
+#editor-modal .seg-cell input[hidden],.seg-wheel[hidden]{display:none}
+.seg-wheel{height:44px;box-sizing:border-box;width:100%;min-width:0;flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--border);border-radius:var(--r-ctl,10px);background:linear-gradient(#f1e6dc,#fff 30%,#fff 70%,#f1e6dc);color:#34261d;text-align:center;font-weight:700;font-size:16px}
+.seg-wheel::-webkit-scrollbar{display:none}
+.seg-wheel>div{height:20px;line-height:20px;scroll-snap-align:center}
+.seg-wheel::before,.seg-wheel::after{content:"";display:block;height:11px}
+#editor-modal .ed-preview-head>span{font-size:16px;font-weight:700}
+#editor-modal .ed-preview-stats{font-size:14px}
+#editor-modal .seg-top{flex-wrap:nowrap}
+#editor-modal .seg-name{flex:none;width:calc(50% - 47px);min-width:0}
+#editor-modal .seg-acts{flex:1;min-width:0}
+#editor-modal .seg-acts button{flex:none}
+#editor-modal .seg-mini{flex:1;width:auto;min-width:0;height:44px}
+@media(max-width:520px){#editor-modal .seg-top{flex-wrap:wrap}#editor-modal .seg-name{flex:1;width:auto}#editor-modal .seg-acts{flex:none;width:100%}}
+@media(max-width:520px){#editor-modal .seg-mini{flex:none;width:calc(50% - 5px)}#editor-modal .seg-acts button{flex:1;min-width:0;padding:4px 0}}
+#editor-modal .seg-mini{background:#faf4ee;border-radius:8px}
+#editor-modal .ed-btn.active{background:#773313;color:#fff;border-color:#773313}
+#scale-dlg{margin:auto;width:min(360px,calc(100% - 24px));box-sizing:border-box;padding:16px;border:1px solid #deccbd;border-radius:14px;background:#fff8ef;color:#34261d}
+#scale-dlg h3{margin:0 0 10px;font-size:18px}
+#scale-dlg input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 14px;padding:8px 10px;font-size:18px;border:1px solid #deccbd;border-radius:10px;background:#fff;color:#34261d}
+#scale-dlg div{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#scale-dlg button{min-height:44px;padding:8px 12px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#34261d;font-weight:700;cursor:pointer}
+#scale-dlg #scale-reset{margin-right:auto}
+#scale-dlg #scale-ok{background:#773313;color:#fff}
+#editor-modal .ed-top-bar .ed-field{grid-column:auto;flex-wrap:nowrap}
+#editor-modal .ed-field label{flex:none;width:72px}
+#editor-modal .ed-field :is(input,.seg-wheel){height:44px;min-height:44px;box-sizing:border-box}
+#editor-modal .ed-field .seg-wheel{flex:none;width:90px}
+#editor-modal #ed-laps{width:90px}
+#editor-modal .ed-field input[hidden]{display:none}
+@media(max-width:520px){#editor-modal .ed-top-bar .ed-field{grid-column:1/-1}}
+#editor-modal .ed-preview-stats svg{width:1.1em;height:1.1em;margin-right:.2em!important}
+@media(max-width:520px){#editor-modal .ed-preview-stats{width:100%;min-width:0;display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:space-between;gap:.4em;overflow:hidden}}
 </style>
 </head>
 <body>
@@ -1494,6 +1532,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="sum-close sum-pause" id="sum-pause" type="button" hidden>Fahrt pausieren</button>
   </div>
 </div>
+
+<dialog id="scale-dlg" aria-labelledby="scale-title">
+  <h3 id="scale-title">Watt skalieren</h3>
+  <label>Alle Watt-Werte dieses Trainings in %<input id="scale-val" type="number" min="11" max="300" step="1" inputmode="numeric"></label>
+  <div><button type="button" id="scale-reset">Zurücksetzen</button><button type="button" id="scale-cancel">Abbrechen</button><button type="button" id="scale-ok">Anwenden</button></div>
+</dialog>
 
 <dialog id="qt-share" aria-labelledby="qt-share-title">
  <header><h2 id="qt-share-title">Route teilen</h2><button id="qt-share-close" type="button" aria-label="Schließen">×</button></header>
@@ -2147,6 +2191,17 @@ const PRESETS = {
 
 function cloneCfg(c){ return JSON.parse(JSON.stringify(c)); }
 function sanitizeCfg(c){
+  const out = sanitizeBase(c), scale = Math.round(Number(c && c.scale));
+  if (scale > 10 && scale <= 300 && scale !== 100 && Array.isArray(c.segments) && c.segments.length){
+    out.scale = scale;
+    out.segments.forEach((s, i) => {
+      const b = c.segments[i].base;
+      if (Array.isArray(b) && b.every(Number.isFinite)) s.base = [b[0], b[1]];
+    });
+  }
+  return out;
+}
+function sanitizeBase(c){
   if (!c || !Array.isArray(c.segments) || !c.segments.length) return cloneCfg(PRESETS.standard);
   return {
     name: String(c.name || 'Eigenes Training').slice(0, 32),
@@ -2173,8 +2228,9 @@ function encodeCfg(cfg){
   const compact = {
     n: cfg.name,
     l: cfg.laps,
-    s: cfg.segments.map(x => [x.name, x.mode === 'time' ? 1 : 0, x.amount, x.targetType === 'watt' ? 1 : 0, x.profile === 'ramp' ? 1 : 0, x.startVal, x.endVal])
+    s: cfg.segments.map(x => [x.name, x.mode === 'time' ? 1 : 0, x.amount, x.targetType === 'watt' ? 1 : 0, x.profile === 'ramp' ? 1 : 0, x.startVal, x.endVal, ...(cfg.scale && x.base ? x.base : [])])
   };
+  if (cfg.scale) compact.p = cfg.scale;
   const b64 = btoa(strFromU8(deflateSync(strToU8(JSON.stringify(compact)), { level: 9 }), true));
   return 'z.' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');  // z. = komprimiert
 }
@@ -2190,10 +2246,11 @@ function decodeCfg(str){
     return sanitizeCfg({
       name: obj.n,
       laps: obj.l,
+      scale: obj.p,
       segments: obj.s.map(a => ({
         name: a[0], mode: a[1] ? 'time' : 'dist', amount: a[2],
         targetType: a[3] ? 'watt' : 'grade', profile: a[4] ? 'ramp' : 'linear',
-        startVal: a[5], endVal: a[6]
+        startVal: a[5], endVal: a[6], base: a.length > 8 ? [a[7], a[8]] : undefined
       }))
     });
   } catch { return null; }
@@ -2235,6 +2292,14 @@ function updateStartBadge(){
   $('ed-summary-badge').textContent = `${n} ${n === 1 ? 'Abschnitt' : 'Abschnitte'} · ${lapTxt}`;
 }
 
+const ED_ICONS = {
+  time: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  dist: '<path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/>',
+  elev: '<path d="M3 19l6-11 4 6 3-4 5 9z"/>',
+  kcal: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z"/>'
+};
+const edIco = k => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true">${ED_ICONS[k]}</svg>`;
+
 function renderEditorChart(){
   const svg = $('ed-chart');
   const segs = edDraft.segments;
@@ -2243,11 +2308,13 @@ function renderEditorChart(){
   // Estimate duration & distance per segment for proportional width
   const weights = segs.map(s => s.mode === 'time' ? s.amount : Math.max(15, s.amount / 8.5));
   const totalW = weights.reduce((a, b) => a + b, 0) || 1;
-  let estSec = 0, estDist = 0, estElev = 0;
+  let estSec = 0, estDist = 0, estElev = 0, estKcal = 0;
   segs.forEach((s, i) => {
     const sec = s.mode === 'time' ? s.amount : s.amount / 8.5;
     const dist = s.mode === 'dist' ? s.amount : s.amount * 8.5;
     estSec += sec; estDist += dist;
+    const mid = s.profile === 'ramp' ? (s.startVal + s.endVal) / 2 : s.startVal;
+    estKcal += (s.targetType === 'watt' ? mid : clamp(150 + 18 * mid, 60, 350)) * sec / 1000;
     if (s.targetType === 'grade'){
       const avgG = s.profile === 'ramp' ? (s.startVal + s.endVal) / 2 : s.startVal;
       if (avgG > 0) estElev += dist * (avgG / 100);
@@ -2255,10 +2322,15 @@ function renderEditorChart(){
   });
   const mult = edDraft.laps > 0 ? edDraft.laps : 1;
   const lapTag = edDraft.laps > 0 ? `×${edDraft.laps} Rd` : 'pro Rd';
-  $('ed-stats').innerHTML = `<span>⏱ ~${fmtTime(estSec * mult)}</span><span>📏 ${(estDist * mult / 1000).toFixed(2)} km</span><span>⛰ +${Math.round(estElev * mult)} hm</span><span>(${lapTag})</span>`;
+  $('ed-stats').innerHTML = `<span>${edIco('time')}~${fmtTime(estSec * mult)}</span><span>${edIco('dist')}${(estDist * mult / 1000).toFixed(2)} km</span><span>${edIco('elev')}+${Math.round(estElev * mult)} hm</span><span>${edIco('kcal')}~${Math.round(estKcal * mult)} kcal</span><span>(${lapTag})</span>`;
+  // Am Handy: Schrift so weit verkleinern, dass alles in eine Zeile passt
+  const st = $('ed-stats');
+  st.style.fontSize = '';
+  for (let px = 14; st.clientWidth && st.scrollWidth > st.clientWidth && px > 8; px -= 0.5) st.style.fontSize = (px - 0.5) + 'px';
 
   const W = 600, H = 96;
   let x = 0, out = '';
+  const sx = (svg.clientWidth || W) / W, sy = (svg.clientHeight || H) / H;
   segs.forEach((s, i) => {
     const w = (weights[i] / totalW) * W;
     const isW = s.targetType === 'watt';
@@ -2271,10 +2343,45 @@ function renderEditorChart(){
       const lbl = isW ? (s.profile === 'ramp' ? `${s.startVal}→${s.endVal}W` : `${s.startVal}W`) : (s.profile === 'ramp' ? `${s.startVal}→${s.endVal}%` : `${s.startVal}%`);
       out += `<text x="${(x + w/2).toFixed(1)}" y="${Math.max(14, Math.min(y1, y2) - 4).toFixed(1)}" fill="#38291f" font-size="12" font-weight="700" text-anchor="middle">${lbl}</text>`;
     }
+    // Nummer nur, wenn sie in den Abschnitt passt (in Bildschirm-Pixeln)
+    if (w * sx >= String(i + 1).length * 6 + 6){
+      out += `<text transform="translate(${(x + w/2).toFixed(1)} ${H - 3}) scale(${(1/sx).toFixed(3)} ${(1/sy).toFixed(3)})" fill="#38291f" fill-opacity="0.65" font-size="10" font-weight="600" text-anchor="middle">${i + 1}</text>`;
+    }
+    drawMini(segs, weights, i);
     x += w;
   });
   svg.innerHTML = out;
 }
+// Abschnitt wie in der Gesamtgrafik (nur gestaucht), zentriert; Nachbarn als auslaufende Linie
+function drawMini(segs, weights, i){
+  const mini = document.querySelector(`#ed-list .seg-row[data-i="${i}"] .seg-mini`);
+  if (!mini) return;
+  const W = mini.clientWidth || 120, H = mini.clientHeight || 44, STUB = 18, MIN = 12;
+  mini.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const full = Math.max(MIN, W - 2 * STUB), longest = Math.max(...weights);
+  const width = k => Math.max(MIN, weights[k] / longest * full);
+  const look = k => {
+    const s = segs[k], isW = s.targetType === 'watt', end = s.profile === 'ramp' ? s.endVal : s.startVal;
+    const y = v => H - ((isW ? clamp((v - 50) / 380, 0.08, 0.95) : clamp((v + 5) / 18, 0.08, 0.95))  * 80 + 6) / 82 * (H - 2);
+    return { a: y(s.startVal), b: y(end), col: isW ? '#bd571e' : (s.startVal > 0.5 || (s.profile === 'ramp' && end > 0.5) ? '#345c8c' : '#347455') };
+  };
+  const c = look(i), x0 = (W - width(i)) / 2, x1 = x0 + width(i);
+  let out = `<polygon points="${x0},${H} ${x0},${c.a} ${x1},${c.b} ${x1},${H}" fill="${c.col}" fill-opacity="0.32" stroke="${c.col}" stroke-width="1.5"/>`;
+  const stub = (k, from, dir) => {
+    if (k < 0 || k >= segs.length) return;
+    const n = look(k), len = Math.min(STUB, width(k)), slope = (n.b - n.a) / width(k);
+    const y0 = dir < 0 ? n.b : n.a, to = from + dir * len, id = `mg${i}_${k}`;
+    out += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${from}" x2="${to}" y1="0" y2="0"><stop offset="0" stop-color="${n.col}" stop-opacity="0.65"/><stop offset="1" stop-color="${n.col}" stop-opacity="0"/></linearGradient><line x1="${from}" y1="${y0}" x2="${to}" y2="${y0 + dir * slope * len}" stroke="url(#${id})" stroke-width="2"/>`;
+    // Nachbar höher: senkrechte Kante von unserer Höhe hinauf zu seiner
+    const own = dir < 0 ? c.a : c.b;
+    if (y0 < own - 0.5) out += `<line x1="${from}" x2="${from}" y1="${own}" y2="${y0}" stroke="${n.col}" stroke-opacity="0.65" stroke-width="2"/>`;
+  };
+  stub(i - 1, x0, -1);
+  stub(i + 1, x1, 1);
+  mini.innerHTML = out;
+}
+// Neu zeichnen, sobald die Grafik sichtbar wird oder sich die Breite ändert
+new ResizeObserver(() => { if ($('ed-chart').clientWidth) renderEditorChart(); }).observe($('ed-chart'));
 
 function renderEditorList(){
   $('ed-route-name').value = edDraft.name;
@@ -2289,6 +2396,7 @@ function renderEditorList(){
         <span class="seg-idx">${i + 1}</span>
         <input class="seg-name" data-f="name" value="${s.name.replace(/"/g, '&quot;')}" placeholder="Abschnitt ${i + 1}">
         <div class="seg-acts">
+          <svg class="seg-mini" viewBox="0 0 44 30" preserveAspectRatio="none" aria-hidden="true"></svg>
           <button type="button" data-act="up" title="Nach oben">↑</button>
           <button type="button" data-act="dn" title="Nach unten">↓</button>
           <button type="button" data-act="dup" title="Duplizieren">⧉</button>
@@ -2315,23 +2423,66 @@ function renderEditorList(){
           </select>
         </div>
         <div class="seg-cell">
-          <label>Verlauf</label>
-          <select data-f="profile">
-            <option value="linear"${s.profile === 'linear' ? ' selected' : ''}>Linear (konstant)</option>
-            <option value="ramp"${s.profile === 'ramp' ? ' selected' : ''}>Zunehmend (Rampe)</option>
-          </select>
-        </div>
-        <div class="seg-cell">
           <label>${s.profile === 'ramp' ? `Start → Ende (${tUnit})` : `Wert (${tUnit})`}</label>
           ${s.profile === 'ramp'
             ? `<div class="seg-val-pair"><input type="number" step="${step}" data-f="startVal" value="${s.startVal}"><span>→</span><input type="number" step="${step}" data-f="endVal" value="${s.endVal}"></div>`
             : `<input type="number" step="${step}" data-f="startVal" value="${s.startVal}">`
           }
         </div>
+        <div class="seg-cell seg-verlauf">
+          <label>Verlauf</label>
+          <select data-f="profile">
+            <option value="linear"${s.profile === 'linear' ? ' selected' : ''}>Linear (konstant)</option>
+            <option value="ramp"${s.profile === 'ramp' ? ' selected' : ''}>Zunehmend (Rampe)</option>
+          </select>
+        </div>
       </div>
     </div>`;
   }).join('');
+  addWheels();
+  updateScaleButton();
   renderEditorChart();
+}
+
+// Handy: Zahlen mit einem Drehrad einstellen (Antippen = eintippen)
+function addWheels(){
+  if (!matchMedia('(pointer:coarse) and (max-width:700px), (pointer:coarse) and (max-height:500px)').matches) return;
+  const laps = $('ed-laps');
+  if (laps.syncWheel) laps.syncWheel();
+  [...(laps.syncWheel ? [] : [laps]), ...$('ed-list').querySelectorAll('input[type=number]')].forEach(inp => {
+    const seg = inp === laps ? null : edDraft.segments[inp.closest('.seg-row').dataset.i], f = inp.dataset.f;
+    const [min, max, step] = !seg ? [0, 99, 1] : f === 'amount' ? (seg.mode === 'time' ? [5, 3600, 5] : [50, 20000, 50])
+      : seg.targetType === 'watt' ? [50, 600, 5] : [-10, 20, 0.5];
+    const vals = [];
+    for (let v = min; v <= max; v += step) vals.push(v);
+    const wheel = document.createElement('div');
+    wheel.className = 'seg-wheel';
+    wheel.setAttribute('aria-label', 'Wert drehen oder antippen');
+    const sync = () => {
+      const v = Number(inp.value);
+      if (!vals.includes(v)){ vals.push(v); vals.sort((a, b) => a - b); }
+      wheel.innerHTML = vals.map(x => `<div>${inp.id === 'ed-laps' && x === 0 ? '∞' : x}</div>`).join('');
+      wheel.scrollTop = vals.indexOf(v) * 20;
+    };
+    let t;
+    wheel.addEventListener('scroll', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const v = vals[clamp(Math.round(wheel.scrollTop / 20), 0, vals.length - 1)];
+        if (!wheel.clientHeight || v === Number(inp.value)) return;
+        inp.value = v;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }, 120);
+    });
+    wheel.addEventListener('click', () => { wheel.hidden = true; inp.hidden = false; inp.focus(); });
+    inp.addEventListener('blur', () => { inp.hidden = true; wheel.hidden = false; sync(); });
+    inp.syncWheel = sync;
+    inp.hidden = true;
+    inp.after(wheel);
+    sync();
+    // erst wenn sichtbar, lässt sich die Position setzen
+    new ResizeObserver(() => { if (wheel.clientHeight) wheel.scrollTop = vals.indexOf(Number(inp.value)) * 20; }).observe(wheel);
+  });
 }
 
 const PRESET_KEY = 'qt_custom_presets_v1';
@@ -2789,20 +2940,41 @@ $('ed-tool-mirror').addEventListener('click', () => {
   renderEditorList();
   toast('Abschnitte als Pyramide gespiegelt!');
 });
-$('ed-tool-scale').addEventListener('click', () => {
-  const pct = Number(prompt('Alle Watt-Werte skalieren (z. B. 110 für +10%, 90 für -10%):', '105'));
-  if (!Number.isFinite(pct) || pct <= 10 || pct > 300) return;
-  let changed = 0;
+function setWattScale(pct){
+  const old = edDraft.scale || 100;
   edDraft.segments.forEach(s => {
-    if (s.targetType === 'watt'){
-      s.startVal = Math.round(s.startVal * pct / 100);
-      s.endVal = Math.round(s.endVal * pct / 100);
-      changed++;
-    }
+    if (s.targetType !== 'watt') return;
+    // Ausgangswert: gemerkt, oder nach Handänderung zurückgerechnet
+    const base = [s.startVal, s.endVal].map((v, k) =>
+      !s.base ? v : Math.round(s.base[k] * old / 100) === v ? s.base[k] : v * 100 / old);
+    s.startVal = Math.round(base[0] * pct / 100);
+    s.endVal = Math.round(base[1] * pct / 100);
+    if (pct === 100) delete s.base; else s.base = base;
   });
+  if (pct === 100){ delete edDraft.scale; edDraft.segments.forEach(s => delete s.base); }
+  else edDraft.scale = pct;
   renderEditorList();
-  toast(changed ? `${changed} Watt-Abschnitte auf ${pct}% skaliert` : 'Keine Watt-Abschnitte vorhanden');
+  edCheckDirty();
+}
+function updateScaleButton(){
+  const btn = $('ed-tool-scale'), on = !!edDraft.scale;
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.textContent = on ? `Watt skalieren · ${edDraft.scale} %` : 'Watt skalieren';
+}
+$('ed-tool-scale').addEventListener('click', () => {
+  if (!edDraft.segments.some(s => s.targetType === 'watt')) return toast('Keine Watt-Abschnitte vorhanden');
+  $('scale-val').value = edDraft.scale || 100;
+  $('scale-dlg').showModal();
 });
+$('scale-ok').addEventListener('click', () => {
+  const pct = Math.round(Number($('scale-val').value));
+  if (!(pct > 10 && pct <= 300)) return toast('Bitte einen Wert von 11 bis 300 % eingeben');
+  setWattScale(pct);
+  $('scale-dlg').close();
+});
+$('scale-reset').addEventListener('click', () => { setWattScale(100); $('scale-dlg').close(); });
+$('scale-cancel').addEventListener('click', () => $('scale-dlg').close());
 $('ed-tool-cool').addEventListener('click', () => {
   edDraft.segments.push({ name: 'Cooldown', mode: 'time', amount: 120, targetType: 'watt', profile: 'ramp', startVal: 140, endVal: 95 });
   renderEditorList();
