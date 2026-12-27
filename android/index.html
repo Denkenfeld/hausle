@@ -328,6 +328,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 #world.video #ride-video{display:block}
 #vid-bar{position:absolute;left:10px;right:10px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(255,245,236,.92);color:#4f3d33;font-size:12px;font-weight:700}
 #vid-bar[hidden]{display:none}
+#vid-fabs{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;flex-direction:column;gap:10px}
+#vid-fabs button{width:48px;height:48px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,245,236,.92);color:#4f3d33;cursor:pointer}
 #vid-seek{flex:1;min-width:0;height:32px;accent-color:#c8602f}
 #video-dlg{margin:auto;width:min(560px,calc(100% - 16px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:14px;border:1px solid #deccbd;border-radius:16px;background:#fffaf6;color:#4f3d33}
 #video-dlg::backdrop{background:#0007}
@@ -1408,7 +1410,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="world" class="hidden">
   <canvas id="c3"></canvas>
   <div id="ride-video"></div>
-  <div id="vid-bar" hidden><span id="vid-cur">0:00</span><input type="range" id="vid-seek" min="0" max="100" value="0" aria-label="Videoposition"><span id="vid-dur">0:00</span></div>
+  <div id="vid-bar" hidden><div id="vid-fabs"><button type="button" id="btn-vid-exit" aria-label="Video beenden"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="btn-vid-menu" aria-label="Video wählen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><span id="vid-cur">0:00</span><input type="range" id="vid-seek" min="0" max="100" value="0" aria-label="Videoposition"><span id="vid-dur">0:00</span></div>
   <div class="hud-top">
     <div class="pill-group">
       <div class="hud-lap-clock" role="group" aria-label="Runde und Zeit"><span id="h-lap" aria-label="Runde">1</span><span id="h-time" aria-label="Zeit">0:00</span></div>
@@ -5846,6 +5848,8 @@ $('btn-video').addEventListener('click', () => {
   showVideo();
   if (VID.on) $('video-dlg').showModal();
 });
+$('btn-vid-menu').addEventListener('click', () => { $('vid-bar').hidden = true; drawVideo(); $('video-dlg').showModal(); });
+$('btn-vid-exit').addEventListener('click', () => { VID.on = VID.sound = false; saveEnv({ video: false }); showVideo(); });
 // Klick neben das Popup schließt es
 $('video-dlg').addEventListener('click', e => {
   const d = $('video-dlg'), r = d.getBoundingClientRect();
