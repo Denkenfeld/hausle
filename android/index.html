@@ -328,6 +328,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 #world.video #ride-video{display:block}
 #vid-bar{position:absolute;left:10px;right:10px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(255,245,236,.92);color:#4f3d33;font-size:12px;font-weight:700}
 #vid-bar[hidden]{display:none}
+#vid-fabs button:not([data-on]) .i-on,#vid-fabs button[data-on] .i-off{display:none}
+@media (max-height:500px){#vid-fabs{gap:6px!important}#vid-fabs button{width:40px!important;height:40px!important}}
 #vid-fabs{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;flex-direction:column;gap:10px}
 #vid-fabs button{width:48px;height:48px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,245,236,.92);color:#4f3d33;cursor:pointer}
 #vid-seek{flex:1;min-width:0;height:32px;accent-color:#c8602f}
@@ -1410,7 +1412,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="world" class="hidden">
   <canvas id="c3"></canvas>
   <div id="ride-video"></div>
-  <div id="vid-bar" hidden><div id="vid-fabs"><button type="button" id="btn-vid-exit" aria-label="Video beenden"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="btn-vid-menu" aria-label="Video wählen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><span id="vid-cur">0:00</span><input type="range" id="vid-seek" min="0" max="100" value="0" aria-label="Videoposition"><span id="vid-dur">0:00</span></div>
+  <div id="vid-bar" hidden><div id="vid-fabs"><button type="button" id="btn-vid-exit" aria-label="Video beenden"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="btn-vid-pause" aria-label="Video pausieren"><svg class="i-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button type="button" id="btn-vid-mute" aria-label="Video-Ton an"><svg class="i-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg><svg class="i-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button><button type="button" id="btn-vid-menu" aria-label="Video wählen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><span id="vid-cur">0:00</span><input type="range" id="vid-seek" min="0" max="100" value="0" aria-label="Videoposition"><span id="vid-dur">0:00</span></div>
   <div class="hud-top">
     <div class="pill-group">
       <div class="hud-lap-clock" role="group" aria-label="Runde und Zeit"><span id="h-lap" aria-label="Runde">1</span><span id="h-time" aria-label="Zeit">0:00</span></div>
@@ -5789,9 +5791,17 @@ const vidTime = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padSt
 function drawVideo(){
   $('btn-video').setAttribute('aria-pressed', String(VID.on));
   $('btn-vid-sound').textContent = VID.sound ? '♪ Ton: An' : '♪ Ton: Aus';
+  $('btn-vid-mute').toggleAttribute('data-on', VID.sound);
+  $('btn-vid-mute').setAttribute('aria-label', VID.sound ? 'Video-Ton aus' : 'Video-Ton an');
+  drawVidPause();
   $('vid-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', VID.on && b.dataset.id === VID.id));
 }
+function drawVidPause(){
+  $('btn-vid-pause').toggleAttribute('data-on', !!VID.paused);
+  $('btn-vid-pause').setAttribute('aria-label', VID.paused ? 'Video weiterspielen' : 'Video pausieren');
+}
 function showVideo(){
+  VID.paused = false;
   const box = $('ride-video'), show = VID.on && !$('world').classList.contains('hidden');
   clearInterval(VID.hello); clearTimeout(VID.block);
   box.textContent = ''; box.classList.remove('blocked'); $('vid-bar').hidden = true; VID.state = -1; VID.dur = 0;
@@ -5819,6 +5829,7 @@ window.addEventListener('message', e => {
   if (info.playerState !== undefined){
     if (info.playerState === 1){ $('ride-video').classList.remove('blocked'); if (VID.state !== 1 && VID.sound) videoCmd('unMute'); }
     VID.state = info.playerState;
+    if (info.playerState === 1 || info.playerState === 2){ VID.paused = info.playerState === 2; drawVidPause(); }
   }
   if (info.currentTime !== undefined && !VID.drag && VID.dur){
     $('vid-seek').value = info.currentTime / VID.dur * 100;
@@ -5831,7 +5842,7 @@ function showVidBar(){
   $('vid-bar').hidden = false;
   clearTimeout(VID.hide); VID.hide = setTimeout(() => { $('vid-bar').hidden = true; }, 5000);
 }
-$('ride-video').addEventListener('click', () => { if (VID.state !== 1) videoCmd('playVideo'); showVidBar(); });
+$('ride-video').addEventListener('click', () => { if (VID.state !== 1 && !VID.paused) videoCmd('playVideo'); showVidBar(); });
 $('vid-seek').addEventListener('input', e => { VID.drag = true; $('vid-cur').textContent = vidTime(e.target.value / 100 * VID.dur); showVidBar(); });
 $('vid-seek').addEventListener('change', e => { if (VID.dur) videoCmd('seekTo', e.target.value / 100 * VID.dur, true); VID.drag = false; });
 function playVideo(id){ VID.on = true; VID.id = id; saveEnv({ video: true, videoId: id }); $('video-dlg').close(); showVideo(); }
@@ -5850,6 +5861,8 @@ $('btn-video').addEventListener('click', () => {
 });
 $('btn-vid-menu').addEventListener('click', () => { $('vid-bar').hidden = true; drawVideo(); $('video-dlg').showModal(); });
 $('btn-vid-exit').addEventListener('click', () => { VID.on = VID.sound = false; saveEnv({ video: false }); showVideo(); });
+$('btn-vid-pause').addEventListener('click', () => { VID.paused = !VID.paused; videoCmd(VID.paused ? 'pauseVideo' : 'playVideo'); drawVidPause(); showVidBar(); });
+$('btn-vid-mute').addEventListener('click', () => { VID.sound = !VID.sound; videoCmd(VID.sound ? 'unMute' : 'mute'); drawVideo(); showVidBar(); });
 // Klick neben das Popup schließt es
 $('video-dlg').addEventListener('click', e => {
   const d = $('video-dlg'), r = d.getBoundingClientRect();
