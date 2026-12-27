@@ -967,6 +967,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:420px){#editor-modal .ed-tab{padding-left:8px;padding-right:8px;gap:5px}}
 #editor-modal #ed-add{width:100%;margin-top:10px;min-height:48px}
 #editor-modal .ed-savebar #ed-save{min-height:44px}
+@media(max-width:520px){#editor-modal .ed-savebar-acts{display:grid;grid-template-columns:1fr 1fr;width:100%}#editor-modal .ed-savebar #ed-save{grid-column:1/-1}}
 #editor-modal #ed-keepbar.dirty{animation:ed-pulse 1.4s ease-in-out infinite}
 @keyframes ed-pulse{0%,100%{border-color:#deccbd;box-shadow:0 0 0 0 #c8602f00}50%{border-color:#c8602f;box-shadow:0 0 0 4px #c8602f59}}
 @media(prefers-reduced-motion:reduce){#editor-modal #ed-keepbar.dirty{animation:none;border-color:#c8602f;box-shadow:0 0 0 3px #c8602f59}}
@@ -1494,9 +1495,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="ed-pane" id="ed-pane-edit" role="tabpanel">
         <div class="ed-savebar" id="ed-keepbar">
           <div class="ed-savebar-acts">
+            <button class="ed-btn" id="ed-save-preset" type="button">Als neue Vorlage speichern</button>
             <button class="ed-btn" id="ed-share" type="button">↗ Teilen</button>
-            <button class="ed-btn" id="ed-save-preset" type="button">Als neue Vorlage</button>
-            <button class="ed-btn pri" id="ed-save" type="button">✓ Übernehmen</button>
+            <button class="ed-btn pri" id="ed-save" type="button">✓ Änderungen am Training übernehmen</button>
           </div>
         </div>
 
@@ -1518,7 +1519,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
               <option value="ed-tool-scale">ϟ  Watt skalieren</option>
               <option value="ed-tool-cool">▽  Cooldown +2m</option>
               <option value="ed-tool-rev">⇄  Umkehren</option>
-              <option value="undo">↶  Einen Schritt zurück</option>
+              <option value="undo">↶  Rückgängig</option>
             </select>
             <button class="ed-btn" id="ed-tool-ok" type="button" hidden>→ OK</button>
             <button class="ed-btn" id="ed-scale-chip" type="button" hidden></button>
