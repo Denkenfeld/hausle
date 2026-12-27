@@ -1188,11 +1188,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #editor-modal .seg-grid>.seg-cell:nth-child(-n+2){grid-column:span 3}
 @media(max-width:520px){#editor-modal .seg-grid>.seg-cell{grid-column:span 3}#editor-modal .seg-grid>.seg-verlauf{grid-column:1/-1}}
 #editor-modal .seg-cell :is(select,input){height:44px;min-height:44px;box-sizing:border-box}
-#editor-modal .seg-cell input[hidden],.seg-wheel[hidden]{display:none}
-.seg-wheel{height:44px;box-sizing:border-box;width:100%;min-width:0;flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--border);border-radius:var(--r-ctl,10px);background:linear-gradient(#f1e6dc,#fff 30%,#fff 70%,#f1e6dc);color:#34261d;text-align:center;font-weight:700;font-size:16px}
-.seg-wheel::-webkit-scrollbar{display:none}
-.seg-wheel>div{height:20px;line-height:20px;scroll-snap-align:center}
-.seg-wheel::before,.seg-wheel::after{content:"";display:block;height:11px}
 #editor-modal .ed-preview-head>span{font-size:16px;font-weight:700}
 #editor-modal .ed-preview-stats{font-size:14px}
 #editor-modal .seg-top{flex-wrap:nowrap}
@@ -1213,13 +1208,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #scale-dlg #scale-ok{background:#773313;color:#fff}
 #editor-modal .ed-top-bar .ed-field{grid-column:auto;flex-wrap:nowrap}
 #editor-modal .ed-field label{flex:none;width:72px}
-#editor-modal .ed-field :is(input,.seg-wheel){height:44px;min-height:44px;box-sizing:border-box}
-#editor-modal .ed-field .seg-wheel{flex:none;width:90px}
+#editor-modal .ed-field input{height:44px;min-height:44px;box-sizing:border-box}
 #editor-modal #ed-laps{width:90px}
-#editor-modal .ed-field input[hidden]{display:none}
 @media(max-width:520px){#editor-modal .ed-top-bar .ed-field{grid-column:1/-1}}
 #editor-modal .ed-preview-stats svg{width:1.1em;height:1.1em;margin-right:.2em!important}
 @media(max-width:520px){#editor-modal .ed-preview-stats{width:100%;min-width:0;display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:space-between;gap:.4em;overflow:hidden}}
+#editor-modal .num-step{position:relative;display:flex;flex:1;min-width:0;width:100%}
+#editor-modal .num-step input{width:100%!important;padding-right:32px}
+#editor-modal .num-step>span{position:absolute;top:1px;bottom:1px;right:1px;width:30px;display:flex;flex-direction:column}
+#editor-modal .num-step button{flex:1;min-height:0;padding:0;border:0;border-left:1px solid var(--border);background:#f8ede3;color:#773313;font-size:10px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#editor-modal .num-step button+button{border-top:1px solid var(--border)}
+#editor-modal .ed-field .num-step{flex:none;width:110px}
 </style>
 </head>
 <body>
@@ -2444,44 +2443,31 @@ function renderEditorList(){
   renderEditorChart();
 }
 
-// Handy: Zahlen mit einem Drehrad einstellen (Antippen = eintippen)
+// Touch-Geräte zeigen keine Pfeile im Zahlenfeld (iPhone): eigene ▲▼ rechts im Feld
 function addWheels(){
-  if (!matchMedia('(pointer:coarse) and (max-width:700px), (pointer:coarse) and (max-height:500px)').matches) return;
-  const laps = $('ed-laps');
-  if (laps.syncWheel) laps.syncWheel();
-  [...(laps.syncWheel ? [] : [laps]), ...$('ed-list').querySelectorAll('input[type=number]')].forEach(inp => {
-    const seg = inp === laps ? null : edDraft.segments[inp.closest('.seg-row').dataset.i], f = inp.dataset.f;
-    const [min, max, step] = !seg ? [0, 99, 1] : f === 'amount' ? (seg.mode === 'time' ? [5, 3600, 5] : [50, 20000, 50])
-      : seg.targetType === 'watt' ? [50, 600, 5] : [-10, 20, 0.5];
-    const vals = [];
-    for (let v = min; v <= max; v += step) vals.push(v);
-    const wheel = document.createElement('div');
-    wheel.className = 'seg-wheel';
-    wheel.setAttribute('aria-label', 'Wert drehen oder antippen');
-    const sync = () => {
-      const v = Number(inp.value);
-      if (!vals.includes(v)){ vals.push(v); vals.sort((a, b) => a - b); }
-      wheel.innerHTML = vals.map(x => `<div>${inp.id === 'ed-laps' && x === 0 ? '∞' : x}</div>`).join('');
-      wheel.scrollTop = vals.indexOf(v) * 20;
-    };
-    let t;
-    wheel.addEventListener('scroll', () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        const v = vals[clamp(Math.round(wheel.scrollTop / 20), 0, vals.length - 1)];
-        if (!wheel.clientHeight || v === Number(inp.value)) return;
-        inp.value = v;
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  [$('ed-laps'), ...$('ed-list').querySelectorAll('input[type=number]')].forEach(inp => {
+    if (inp.parentElement.classList.contains('num-step')) return;
+    const box = document.createElement('span'), arrows = document.createElement('span');
+    box.className = 'num-step';
+    inp.before(box);
+    box.append(inp, arrows);
+    [['▲', 1, 'Mehr'], ['▼', -1, 'Weniger']].forEach(([sign, dir, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = sign; b.setAttribute('aria-label', label);
+      let wait, rep;
+      const change = () => {
+        dir > 0 ? inp.stepUp() : inp.stepDown();
         inp.dispatchEvent(new Event('input', { bubbles: true }));
-      }, 120);
+      };
+      const stop = () => { clearTimeout(wait); clearInterval(rep); };
+      // gedrückt halten zählt weiter
+      b.addEventListener('pointerdown', () => { stop(); wait = setTimeout(() => { rep = setInterval(change, 90); }, 450); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
+      b.addEventListener('click', change);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      arrows.append(b);
     });
-    wheel.addEventListener('click', () => { wheel.hidden = true; inp.hidden = false; inp.focus(); });
-    inp.addEventListener('blur', () => { inp.hidden = true; wheel.hidden = false; sync(); });
-    inp.syncWheel = sync;
-    inp.hidden = true;
-    inp.after(wheel);
-    sync();
-    // erst wenn sichtbar, lässt sich die Position setzen
-    new ResizeObserver(() => { if (wheel.clientHeight) wheel.scrollTop = vals.indexOf(Number(inp.value)) * 20; }).observe(wheel);
   });
 }
 
