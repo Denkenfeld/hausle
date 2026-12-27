@@ -1216,9 +1216,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #editor-modal .num-step{position:relative;display:flex;flex:1;min-width:0;width:100%}
 #editor-modal .num-step input{width:100%!important;padding-right:32px}
 #editor-modal .num-step>span{position:absolute;top:1px;bottom:1px;right:1px;width:30px;display:flex;flex-direction:column}
-#editor-modal .num-step button{flex:1;min-height:0;padding:0;border:0;border-left:1px solid var(--border);background:#f8ede3;color:#773313;font-size:10px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#editor-modal .num-step button+button{border-top:1px solid var(--border)}
+#editor-modal .num-step button{flex:1;min-height:0;padding:0;border:0;background:transparent;color:#773313;font-size:10px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #editor-modal .ed-field .num-step{flex:none;width:110px}
+#editor-modal .num-step input{appearance:textfield;-moz-appearance:textfield}
+#editor-modal .num-step input::-webkit-inner-spin-button,#editor-modal .num-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Handy: rechte Felder beginnen bündig mit dem ▲-Knopf, Grafik endet mit Einheit */
+@media(max-width:520px){
+#editor-modal .seg-grid{grid-template-columns:calc(50% - 8px) minmax(0,1fr);column-gap:6px}
+#editor-modal .seg-grid>.seg-cell:nth-child(n){grid-column:auto}
+#editor-modal .seg-grid>.seg-verlauf:nth-child(n){grid-column:1/-1}
+#editor-modal .seg-acts{gap:6px}
+#editor-modal .seg-mini{width:calc(50% - 8px)}
+}
 </style>
 </head>
 <body>
@@ -2443,9 +2452,8 @@ function renderEditorList(){
   renderEditorChart();
 }
 
-// Touch-Geräte zeigen keine Pfeile im Zahlenfeld (iPhone): eigene ▲▼ rechts im Feld
+// Eigene ▲▼ rechts im Zahlenfeld (überall gleich, auch am iPhone)
 function addWheels(){
-  if (!matchMedia('(pointer:coarse)').matches) return;
   [$('ed-laps'), ...$('ed-list').querySelectorAll('input[type=number]')].forEach(inp => {
     if (inp.parentElement.classList.contains('num-step')) return;
     const box = document.createElement('span'), arrows = document.createElement('span');
