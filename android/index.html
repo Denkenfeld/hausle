@@ -1318,6 +1318,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #hud-menu #btn-exit::before{content:"";position:absolute;left:8px;right:8px;top:-6px;height:1px;background:#b3927a80;pointer-events:none}</style>
 <style>#hud-menu #btn-wx:disabled{opacity:.45;cursor:default}</style>
 <style>#avatar-rail .av-meta{display:none!important}</style>
+<style>#scn-btn{grid-column:1/-1;flex:1 0 100%;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;margin-top:8px;padding:6px 12px;border:1px solid #deccbd;border-radius:12px;background:#f5e8dc;color:#4f3d33;font:inherit;text-align:left;cursor:pointer}
+#scn-btn small{display:block;opacity:.75}#scn-mini{width:120px;height:34px;flex:none}
+#scn-dlg{margin:auto;width:min(380px,calc(100% - 20px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:14px;border:0;border-radius:18px;background:#fff5ec;color:#4f3d33}
+#scn-dlg svg{display:block;width:100%;margin:4px 0 10px;background:#f5e8dc;border-radius:10px}
+#scn-dlg button{min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#4f3d33;font:inherit;font-size:13px;cursor:pointer}
+#scn-dlg [aria-pressed=true],#scn-dlg #scn-ok{background:#883420;border-color:#883420;color:#fff}
+.scn-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#scn-x{width:44px}
+.scn-seg{display:flex;gap:6px;margin-top:8px}.scn-seg button{flex:1;padding:4px}</style>
 </head>
 <body>
 
@@ -1602,6 +1610,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
             <button class="ed-btn" id="ed-tool-ok" type="button" hidden>→ OK</button>
             <button class="ed-btn" id="ed-scale-chip" type="button" hidden></button>
           </div>
+          <button type="button" id="scn-btn"><span><b>Landschaft</b><small id="scn-txt"></small></span><svg id="scn-mini" viewBox="0 0 120 34" aria-hidden="true"></svg></button>
         </div>
 
         <div class="ed-tools" hidden>
@@ -1642,6 +1651,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </div>
   </div>
 </div>
+
+<dialog id="scn-dlg" aria-label="Landschaft">
+  <div class="scn-head"><b>Landschaft</b><button type="button" id="scn-x" aria-label="Schließen">×</button></div>
+  <small>Verlauf der ersten 2 km</small><svg id="scn-big" viewBox="0 0 300 90" role="img" aria-label="Strecke von oben"></svg>
+  <small id="scn-hlbl"></small><svg id="scn-prof" viewBox="0 0 300 40" aria-hidden="true"></svg>
+  <div class="scn-seg" data-i="0"><button type="button">Automatisch</button><button type="button">Rundkurs</button><button type="button">A nach B</button><button type="button">Klassik</button></div>
+  <div class="scn-seg" data-i="1"><button type="button">Wie Training</button><button type="button">Flach</button><button type="button">Hügelig</button><button type="button">Berge</button></div>
+  <div class="scn-seg"><button type="button" id="scn-dice">Neu würfeln</button><button type="button" id="scn-ok">Übernehmen</button></div>
+</dialog>
 
 <dialog id="backup-dlg" aria-labelledby="backup-dlg-title">
   <h3 id="backup-dlg-title">Backup erstellen</h3>
@@ -2326,6 +2344,7 @@ const PRESETS = {
 function cloneCfg(c){ return JSON.parse(JSON.stringify(c)); }
 function sanitizeCfg(c){
   const out = sanitizeBase(c), scale = Math.round(Number(c && c.scale));
+  if (Array.isArray(c?.scn) && c.scn.length === 3 && c.scn.every(Number.isFinite)) out.scn = c.scn.map(Math.round);
   if (scale > 10 && scale <= 300 && scale !== 100 && Array.isArray(c.segments) && c.segments.length){
     out.scale = scale;
     out.segments.forEach((s, i) => {
@@ -2365,6 +2384,7 @@ function encodeCfg(cfg){
     s: cfg.segments.map(x => [x.name, x.mode === 'time' ? 1 : 0, x.amount, x.targetType === 'watt' ? 1 : 0, x.profile === 'ramp' ? 1 : 0, x.startVal, x.endVal, ...(cfg.scale && x.base ? x.base : [])])
   };
   if (cfg.scale) compact.p = cfg.scale;
+  if (cfg.scn) compact.w = cfg.scn;
   const b64 = btoa(strFromU8(deflateSync(strToU8(JSON.stringify(compact)), { level: 9 }), true));
   return 'z.' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');  // z. = komprimiert
 }
@@ -2381,6 +2401,7 @@ function decodeCfg(str){
       name: obj.n,
       laps: obj.l,
       scale: obj.p,
+      scn: obj.w,
       segments: obj.s.map(a => ({
         name: a[0], mode: a[1] ? 'time' : 'dist', amount: a[2],
         targetType: a[3] ? 'watt' : 'grade', profile: a[4] ? 'ramp' : 'linear',
@@ -2523,7 +2544,41 @@ function drawMini(segs, weights, i){
 // Neu zeichnen, sobald die Grafik sichtbar wird oder sich die Breite ändert
 new ResizeObserver(() => { if ($('ed-chart').clientWidth) renderEditorChart(); }).observe($('ed-chart'));
 
+function scnLine(F, w, h, gain){
+  let d = '';
+  for (let i = 0; i <= 100; i++) d += (i ? 'L' : 'M') + (i / 100 * w).toFixed(1) + ' ' + (h / 2 - F(i * 20) * gain).toFixed(1);
+  return d;
+}
+function scnPath(sc, w, h){
+  if (sc.classic) return trackPts.map((q, i) => (i ? 'L' : 'M') + (w / 2 + q.x * h / 780).toFixed(1) + ' ' + (h / 2 + q.z * h / 780).toFixed(1)).join('') + 'Z';
+  if (!sc.loop) return scnLine(sc.W, w, h, h / 90);
+  let d = '';
+  for (let i = 0; i <= 120; i++){ const a = i / 120 * 2 * Math.PI, r = h * .34 + sc.W(i / 120 * LAP_M) * h / 260; d += (i ? 'L' : 'M') + (w / 2 + Math.cos(a) * r * 1.6).toFixed(1) + ' ' + (h / 2 + Math.sin(a) * r).toFixed(1); }
+  return d + 'Z';
+}
+const scnSvg = d => `<path d="${d}" fill="none" stroke="#a63d1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SCN_GEL = ['Wie Training', 'Flach', 'Hügelig', 'Berge'];
+function scnDraw(){
+  const sc = scnMake(edDraft);
+  $('scn-mini').innerHTML = scnSvg(scnPath(sc, 120, 34));
+  $('scn-txt').textContent = (sc.classic ? 'Klassik' : sc.loop ? 'Rundkurs' : 'A nach B') + ', ' + SCN_GEL[sc.gel];
+}
+let scnEdit = null;
+function scnShow(){
+  const cfg = { ...edDraft, scn: scnEdit }, sc = scnMake(cfg);
+  $('scn-big').innerHTML = scnSvg(scnPath(sc, 300, 90));
+  $('scn-prof').innerHTML = sc.gel > 1 ? scnSvg(scnLine(sc.H, 300, 40, 1.2)) : sc.gel === 1 ? scnSvg('M0 20H300') : '';
+  $('scn-hlbl').textContent = sc.gel ? 'Höhenprofil' : 'Höhen folgen deinem Training';
+  document.querySelectorAll('.scn-seg[data-i]').forEach(row => [...row.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === scnEdit[row.dataset.i]))));
+}
+$('scn-btn').addEventListener('click', () => { scnEdit = [...scnOf(edDraft)]; scnShow(); $('scn-dlg').showModal(); });
+document.querySelectorAll('.scn-seg[data-i]').forEach(row => [...row.children].forEach((b, i) => b.addEventListener('click', () => { scnEdit[row.dataset.i] = i; scnShow(); })));
+$('scn-dice').addEventListener('click', () => { scnEdit[2] = Math.floor(Math.random() * 100000); scnShow(); });
+$('scn-x').addEventListener('click', () => $('scn-dlg').close());
+$('scn-ok').addEventListener('click', () => { edDraft.scn = [...scnEdit]; $('scn-dlg').close(); scnDraw(); edCheckSoon(); });
+
 function renderEditorList(){
+  scnDraw();
   $('ed-route-name').value = edDraft.name;
   $('ed-laps').value = edDraft.laps;
   const list = $('ed-list');
@@ -3576,12 +3631,15 @@ function currentGrade(){ return activeGrade; }
 /* ================= 3D SCENE (MOBILE-FIRST NEXT-GEN: THREE.JS + SDF + PHYSICAL SKY + PBR + WATER + FOLIAGE) ================= */
 const isMobileGPU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || innerWidth < 900;
 /* ===== 3D Speed: 1 = normale Welt, 10 = Lichtgeschwindigkeit. Rein optisch: km, Watt und Abschnitte bleiben echt. ===== */
-const Q3 = { lvl: 1, k: 1, tempo: 1, width: 1, off: 0, lean: 0, bend: new Float32Array(36), rider: new Float32Array(4) };
-const Q3_GLSL = `uniform vec2 uBend[18]; uniform vec4 uQ3;
+const Q3 = { lvl: 1, k: 1, tempo: 1, width: 1, off: 0, lean: 0, bend: new Float32Array(68), rider: new Float32Array(4) };
+const Q3_GLSL = `uniform vec2 uBend[34]; uniform vec4 uQ3;
 vec3 qtDelta(vec3 w){
-  float t = clamp((dot(w.xz - uQ3.xy, uQ3.zw) + 16.0) / 16.0, 0.0, 16.999);
+  float t = clamp(dot(w.xz - uQ3.xy, uQ3.zw) / 8.0 + 3.0, 1.0, 31.999);
   int i = int(t);
-  vec2 b = mix(uBend[i], uBend[i + 1], t - float(i));
+  float f = t - float(i);
+  // Catmull-Rom: weiche Kurve ohne Ecken an den Stützpunkten
+  vec2 p0 = uBend[i - 1], p1 = uBend[i], p2 = uBend[i + 1], p3 = uBend[i + 2];
+  vec2 b = p1 + 0.5 * f * (p2 - p0 + f * (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 + f * (3.0 * (p1 - p2) + p3 - p0)));
   return vec3(-uQ3.w * b.x, b.y, uQ3.z * b.x);
 }
 `;
@@ -6778,38 +6836,49 @@ function q3Set(lvl){
   Q3.width = Math.max(.3, 1 - (Q3.lvl - 1) * .175);
   if (Q3.lvl === 1){ Q3.off = 0; Q3.lean = 0; }
   GFX.uNarrow.value = Q3.width;
-  terrMeshQ3.position.y = -.12 * a; // verhindert, dass Gelände durch die Straße sticht
+  terrMeshQ3.position.y = -.25 - .12 * a; // verhindert, dass Gelände durch die Straße sticht
   scene.traverse(o => {
     if (!o.isMesh && !o.isSprite) return;
-    o.userData.q3Cull ??= o.frustumCulled;
-    o.frustumCulled = Q3.lvl === 1 && o.userData.q3Cull;
+    o.frustumCulled = false; // die Strecke wird im Shader verbogen
   });
   $('q3-lbl').textContent = '3D Speed ' + Q3.lvl;
   $('q3-down').disabled = Q3.lvl === 1; $('q3-up').disabled = Q3.lvl === 10;
   saveEnv({ speed3d: Q3.lvl });
 }
+// Strecke je Training: [Art 0=auto 1=Rundkurs 2=A nach B, Gelände 0=Training 1=flach 2=hügelig 3=Berge, Zufallswert]
+const scnOf = cfg => cfg.scn || [0, 0, [...String(cfg.name)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 100000];
+function scnMake(cfg){
+  const [art, gel, seed] = scnOf(cfg), loop = art === 1 || (art === 0 && cfg.laps > 1);
+  let t = seed + 1;
+  const rnd = () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ t >>> 15, 1 | t); x ^= x + Math.imul(x ^ x >>> 7, 61 | x); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  const sum = parts => {
+    const w = parts.map(([amp, len]) => { const L = len * (.75 + rnd() * .5); return [amp * (.7 + rnd() * .6), 2 * Math.PI / (loop ? LAP_M / Math.max(1, Math.round(LAP_M / L)) : L), rnd() * 6.283]; });
+    return s => w.reduce((v, [amp, f, ph]) => v + amp * Math.sin(f * s + ph), 0);
+  };
+  return { loop: loop || art === 3, classic: art === 3, gel, W: sum([[20, 420], [9, 260]]), H: sum(gel === 3 ? [[11, 420], [3, 170]] : gel === 2 ? [[4, 230], [1.5, 110]] : [[0, 500]]) };
+}
+let scnKey = '', scn;
 // Verbiegung und Schräglage für die aktuelle Position
 function q3Update(m, v, dt){
-  const c = sampleAt(m), a = Q3.k - 1, p0 = c.p, fx = c.tan.x, fz = c.tan.z, l = Math.hypot(fx, fz) || 1;
-  const f = [fx / l, fz / l], slope = c.tan.y / l;
+  const key = JSON.stringify([routeCfg.name, routeCfg.laps, routeCfg.scn]);
+  if (key !== scnKey){ scnKey = key; scn = scnMake(routeCfg); }
+  const c = sampleAt(m), a = Q3.k - 1, p0 = c.p, l = Math.hypot(c.tan.x, c.tan.z) || 1;
+  const f = [c.tan.x / l, c.tan.z / l], slope = c.tan.y / l;
   Q3.rider.set([p0.x, p0.z, f[0], f[1]]);
-  const wave = x => Math.sin(x / 27), turn = x => Math.sin(x / 41 + 1);
-  for (let i = 0; i < 18; i++){
-    const d = (i - 1) * 16;
-    let x = 0, y = 0;
-    if (a > 0){
-      const p = sampleAt(m + d).p;
-      x = a * ((p.x - p0.x) * -f[1] + (p.z - p0.z) * f[0] + 1.3 * (turn(m + d) - turn(m) - Math.cos(m / 41 + 1) * d / 41 * Math.exp(-Math.abs(d) / 70)));
-      y = a * (p.y - p0.y - slope * d + 1.1 * (wave(m + d) - wave(m)));
-      x = 60 * Math.tanh(x / 60); y = 40 * Math.tanh(y / 40);
-    }
-    Q3.bend[i * 2] = x; Q3.bend[i * 2 + 1] = y;
+  const wave = x => Math.sin(x / 27);
+  const rel = (F, d) => F(m + d) - F(m) - (F(m + 1) - F(m - 1)) / 2 * d * Math.exp(-Math.abs(d) / 70);
+  for (let i = 0; i < 34; i++){
+    const d = (i - 3) * 8, p = sampleAt(m + d).p;
+    const lat = (p.x - p0.x) * -f[1] + (p.z - p0.z) * f[0]; // Kurve des alten Ovals, wird herausgerechnet
+    const up = p.y - p0.y - slope * d;
+    const y = (scn.gel === 1 ? -up : a * up) + Q3.k * rel(scn.H, d) + a * 1.1 * (wave(m + d) - wave(m));
+    Q3.bend[i * 2] = scn.classic ? 60 * Math.tanh(a * lat / 60) : 60 * Math.tanh(Q3.k * rel(scn.W, d) / 60) - lat;
+    Q3.bend[i * 2 + 1] = 40 * Math.tanh(y / 40);
   }
-  // Fahrer legt sich in die Kurve: Krümmung voraus aus Strecke plus Verbiegung
-  const n = sampleAt(m + 24).tan;
-  const turnNow = Math.atan2(n.x * -f[1] + n.z * f[0], n.x * f[0] + n.z * f[1]) / 24;
-  const extra = (Q3.bend[8] - 2 * Q3.bend[5] + Q3.bend[2]) / (48 * 48);
-  const want = a > 0 ? clamp(Math.atan(Math.min(v * Math.sqrt(Q3.tempo), 22) ** 2 * (turnNow + extra) / 9.81), -.65, .65) : 0;
+  terrMeshQ3.position.y = (scn.classic ? 0 : -.25) - .12 * a;
+  const nt = sampleAt(m + 24).tan;
+  const kappa = Q3.k * (scn.classic ? Math.atan2(nt.x * -f[1] + nt.z * f[0], nt.x * f[0] + nt.z * f[1]) / 24 : (scn.W(m + 24) - 2 * scn.W(m + 12) + scn.W(m)) / 144);
+  const want = clamp(Math.atan(Math.min(v * Math.sqrt(Q3.tempo), 22) ** 2 * kappa / 9.81), -.65, .65);
   Q3.lean += (want - Q3.lean) * Math.min(1, dt * 4);
 }
 $('q3-down').addEventListener('click', () => q3Set(Q3.lvl - 1));
@@ -7913,11 +7982,11 @@ function loop(ts){
   const q3Rise = isFP ? 0 : Math.max(0, Q3.lvl - 3) * .3;
   camTarget.y += q3Rise; look.y += q3Rise * .25;
   cam.position.lerp(camTarget, isFP ? 1 : (1 - Math.pow(0.84, dt * 60)));
-  if (Q3.lvl > 1){
+  {
     const back = clamp((cur.p.x - cam.position.x) * cur.tan.x + (cur.p.z - cam.position.z) * cur.tan.z, 0, 16);
     for (const part of [1, .66, .33]){
       const d = back * part;
-      const road = sampleAt(totalM + Q3.off - d).p.y + Q3.bend[1] * d / 16; // Straßenhöhe inkl. Verbiegung
+      const road = sampleAt(totalM + Q3.off - d).p.y + Q3.bend[3] * d / 16; // Straßenhöhe inkl. Verbiegung
       const need = road + .5 + part * (.9 + q3Rise * .5);
       if (cam.position.y < need) cam.position.y = need;
     }
