@@ -1302,6 +1302,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #share-dlg div,#backup-dlg div{display:flex;flex-direction:column;gap:8px}
 #share-dlg button,#backup-dlg button{min-height:44px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#34261d;font-weight:700;font-size:15px;cursor:pointer}
 </style>
+<style>.hud-top:has(.hud-actions.open){z-index:59!important}
+#qt-share #btn-ride-bt{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;margin:8px 0 0;padding:0 14px;font-size:15px;font-weight:650;border-radius:12px}
+#qt-share #btn-ride-bt[hidden]{display:none}
+#qt-share #btn-ride-bt svg{width:18px;height:18px;flex:none}
+#hud-menu .hud-step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;padding-inline:14px}
+#hud-menu .hud-step .act-btn{width:44px;min-height:44px;padding:0;justify-content:center;font-size:24px;font-weight:700;line-height:1}
+#hud-menu .hud-step .hud-step-mid{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud-menu .hud-step #zoom-lbl{font-size:13px;min-width:0}
+#hud-menu .hud-step .hud-step-mid svg{width:16px;height:16px;flex:none}</style>
+<style>#hud-menu #btn-tacho,#hud-menu #btn-snd{padding-left:10px!important;padding-right:10px!important}</style>
+<style>#summary-modal .sum-row{display:flex;gap:8px;width:100%}
+#summary-modal .sum-row .sum-pause{flex:1;min-width:0}</style>
+<style>#hud-menu #btn-exit{position:relative;margin-top:9px}
+#hud-menu #btn-exit::before{content:"";position:absolute;left:8px;right:8px;top:-6px;height:1px;background:#b3927a80;pointer-events:none}</style>
+<style>#hud-menu #btn-wx:disabled{opacity:.45;cursor:default}</style>
+<style>#avatar-rail .av-meta{display:none!important}</style>
 </head>
 <body>
 
@@ -1424,24 +1440,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <button class="act-btn" id="qt-share-open" type="button" aria-haspopup="dialog" aria-label="Route teilen">↗</button>
       <button class="act-btn" id="btn-menu" type="button" title="Mehr Optionen">⋯</button>
       <div class="hud-menu" id="hud-menu">
-        <div class="hud-zoom-row">
-          <button class="act-btn" id="btn-zoom-out" type="button" title="Weiter rauszoomen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg><span class="hud-menu-label">Zoom</span></button>
-          <span id="zoom-lbl">100%</span>
-          <button class="act-btn" id="btn-zoom-in" type="button" title="Näher ran bis Ich-Perspektive"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg><span class="hud-menu-label">Zoom</span></button>
+        <div class="hud-zoom-row hud-step">
+          <button class="act-btn" id="btn-zoom-out" type="button" title="Weiter rauszoomen">−</button>
+          <span class="hud-step-mid"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span id="zoom-lbl">100%</span></span>
+          <button class="act-btn" id="btn-zoom-in" type="button" title="Näher ran bis Ich-Perspektive">+</button>
         </div>
-        <div class="hud-zoom-row" role="group" aria-label="Magnetisch fahren">
-          <button class="act-btn" id="btn-magnet-down" type="button" aria-label="Magnet schwächer"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
-          <span id="magnet-lbl" title="Magnetisch fahren"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><b></b></span>
-          <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg></button>
+        <div class="hud-zoom-row hud-step" role="group" aria-label="Magnetisch fahren">
+          <button class="act-btn" id="btn-magnet-down" type="button" aria-label="Magnet schwächer">−</button>
+          <span class="hud-step-mid" id="magnet-lbl" title="Magnetisch fahren"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/></svg><b></b></span>
+          <button class="act-btn" id="btn-magnet-up" type="button" aria-label="Magnet stärker">+</button>
         </div>
+        <div class="hud-zoom-row hud-step" id="q3-row" role="group" aria-label="3D Speed"><button class="act-btn" id="q3-down" type="button" aria-label="3D Speed weniger">−</button><span class="hud-step-mid" id="q3-lbl" aria-live="polite">3D Speed 1</span><button class="act-btn" id="q3-up" type="button" aria-label="3D Speed mehr">+</button></div>
         <div class="hud-wx-row"><button class="act-btn" id="btn-tacho" type="button" aria-pressed="false" title="Tacho-Ansicht: 3D steht still und spart Akku"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/></svg><span class="hud-menu-label">Tacho</span></button><button class="act-btn" id="btn-video" type="button" aria-pressed="false"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="hud-menu-label">Video</span></button></div>
         <div class="hud-wx-row hud-snd-row"><button class="act-btn" id="btn-snd" type="button" title="Sound an/aus"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><span class="hud-menu-label">Sound</span></button><button class="act-btn" id="btn-music" type="button" aria-pressed="false"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="hud-menu-label">Musik</span></button></div>
         <div class="hud-wx-row"><button class="act-btn" id="btn-tod" type="button" title="Tageszeit wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 6l2 2m14-2-2 2"/></svg><span class="hud-menu-label">Golden</span></button><button class="act-btn" id="btn-wx" type="button" title="Wetter wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z"/></svg><span class="hud-menu-label">Klar</span></button></div>
         <input type="file" id="glb-file" accept=".glb,.gltf" style="display:none">
 
-        <button class="act-btn" id="btn-ride-bt" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span class="hud-menu-label">Bluetooth</span></button>
-        <button class="act-btn" id="btn-restart" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg><span class="hud-menu-label">Restart</span></button>
-        <button class="act-btn danger" id="btn-exit" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h8v4M5 4v16h8v-4m-3-4h11m-4-4 4 4-4 4"/></svg><span class="hud-menu-label">Beenden</span></button>
+        <button class="act-btn danger" id="btn-exit" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h8v4M5 4v16h8v-4m-3-4h11m-4-4 4 4-4 4"/></svg><span class="hud-menu-label">Training pausieren</span></button>
       </div>
     </div>
   </div>
@@ -1461,7 +1476,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </form>
   </section>
 
-  <div id="avatar-rail"></div>
+  <div id="avatar-rail" class="compact"></div>
   <div id="interval-hud">
     <div class="iv-row">
       <div class="iv-title" id="iv-title">Flach</div>
@@ -1621,7 +1636,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sum-note" id="sum-pct"></p>
     <div class="sum-grid" id="sum-grid"></div>
     <button class="sum-close" id="sum-close" type="button">Beenden</button>
-    <button class="sum-close sum-pause" id="sum-pause" type="button" hidden>Fahrt pausieren</button>
+    <div class="sum-row">
+      <button class="sum-close sum-pause" id="sum-pause" type="button" hidden>Pause</button>
+      <button class="sum-close sum-pause" id="sum-restart" type="button">Neustart</button>
+    </div>
   </div>
 </div>
 
@@ -1659,6 +1677,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <button class="act-btn" id="btn-share" type="button">↗ Training teilen</button>
  <div id="qt-online-list" aria-label="Online-Routen"></div>
         <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Zwischen 3D-Modell und Standard-Fahrer wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">Standard-Fahrer</span></button><button class="act-btn" id="btn-glb-upload" type="button" title="Eigenes 3D-Modell (.glb) hochladen" aria-label="Eigenes 3D-Modell hochladen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg></button></div>
+        <button class="act-btn" id="btn-ride-bt" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span class="hud-menu-label">Bluetooth</span></button>
 </dialog>
 <script type="module">
 import { deflateSync, inflateSync, strToU8, strFromU8 } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
@@ -2208,10 +2227,12 @@ $('qt-bt-reset').addEventListener('click', () => {
   };
   const close = () => { box.hidden = true; clearInterval(timer); };
   box.querySelector('.rb-x').onclick = close;
+  new MutationObserver(() => { $('btn-ride-bt').hidden = !S.running; }).observe($('qt-share'), { attributes: true, attributeFilter: ['open'] });
   box.querySelector('.rb-add').onclick = () => $('btn-other-trainer').click(); // direkt im Tipp, sonst blockiert der Browser die Gerätesuche
   box.querySelector('.rb-reset').onclick = () => { $('qt-bt-reset').click(); draw(); };
   $('btn-ride-bt').addEventListener('click', () => {
     document.querySelector('.hud-actions').classList.remove('open');
+    $('qt-share').close();
     box.hidden = false; draw(); clearInterval(timer); timer = setInterval(draw, 400);
   });
 }
@@ -3554,6 +3575,25 @@ function currentGrade(){ return activeGrade; }
 
 /* ================= 3D SCENE (MOBILE-FIRST NEXT-GEN: THREE.JS + SDF + PHYSICAL SKY + PBR + WATER + FOLIAGE) ================= */
 const isMobileGPU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || innerWidth < 900;
+/* ===== 3D Speed: 1 = normale Welt, 10 = Lichtgeschwindigkeit. Rein optisch: km, Watt und Abschnitte bleiben echt. ===== */
+const Q3 = { lvl: 1, k: 1, tempo: 1, width: 1, off: 0, lean: 0, bend: new Float32Array(36), rider: new Float32Array(4) };
+const Q3_GLSL = `uniform vec2 uBend[18]; uniform vec4 uQ3;
+vec3 qtDelta(vec3 w){
+  float t = clamp((dot(w.xz - uQ3.xy, uQ3.zw) + 16.0) / 16.0, 0.0, 16.999);
+  int i = int(t);
+  vec2 b = mix(uBend[i], uBend[i + 1], t - float(i));
+  return vec3(-uQ3.w * b.x, b.y, uQ3.z * b.x);
+}
+`;
+const q3Uniforms = () => ({ uBend: { value: Q3.bend }, uQ3: { value: Q3.rider } });
+for (const lib of Object.values(THREE.ShaderLib)) Object.assign(lib.uniforms, q3Uniforms()); // typisierte Arrays werden geteilt, nicht kopiert
+THREE.ShaderChunk.common += '\n#ifndef Q3_DEF\n#define Q3_DEF\n' + Q3_GLSL + '#endif\n';
+THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;',
+  'vec3 q3d = qtDelta((modelMatrix * mvPosition).xyz);\nmvPosition = modelViewMatrix * mvPosition;\nmvPosition.xyz += mat3(viewMatrix) * q3d;');
+THREE.ShaderChunk.worldpos_vertex = THREE.ShaderChunk.worldpos_vertex.replace(/#endif\s*$/, 'worldPosition.xyz += qtDelta(worldPosition.xyz);\n#endif');
+THREE.ShaderLib.sprite.vertexShader = THREE.ShaderLib.sprite.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;',
+  'mvPosition.xyz += mat3(viewMatrix) * qtDelta(modelMatrix[3].xyz);\ngl_Position = projectionMatrix * mvPosition;');
+
 const renderer = new THREE.WebGLRenderer({
   canvas: $('c3'),
   antialias: false,
@@ -3747,6 +3787,7 @@ function nearestTrack(x, z){
   return { d: Math.sqrt(bestD2), y: bestY };
 }
 
+let terrMeshQ3;
 function terrainHeight(x, z){
   const nt = nearestTrack(x, z);
   const distFromCenter = Math.hypot(x, z);
@@ -3866,7 +3907,7 @@ function terrainHeight(x, z){
       `);
   };
   window._terrGeo = geo;
-  const terrMesh = new THREE.Mesh(geo, terrMat);
+  const terrMesh = terrMeshQ3 = new THREE.Mesh(geo, terrMat);
   terrMesh.receiveShadow = true;
   scene.add(terrMesh);
 
@@ -3977,6 +4018,10 @@ function terrainHeight(x, z){
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
+  const side = [];
+  for (let i = 0; i <= N; i++){ const k = i * 6; const x = (pos[k] - pos[k + 3]) / 2, z = (pos[k + 2] - pos[k + 5]) / 2; side.push(x, z, -x, -z); }
+  geo.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 2));
+  GFX.uNarrow = { value: 1 };
 
   const roadMat = new THREE.MeshStandardMaterial({
     map: rTex,
@@ -3987,13 +4032,18 @@ function terrainHeight(x, z){
   // Analytical SDF Contact AO under the rider + subtle wet-asphalt specular sheen
   roadMat.onBeforeCompile = (shader) => {
     shader.uniforms.uRiderPos = GFX.uRiderPos;
+    shader.uniforms.uNarrow = GFX.uNarrow;
     shader.uniforms.uWetness = GFX.uWetness;
     shader.uniforms.uTime = GFX.uTime;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vRoadWorld;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+      .replace('#include <common>', `#include <common>\nvarying vec3 vRoadWorld;\nattribute vec2 aSide;\nuniform float uNarrow;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.xz -= aSide * (1.0 - uNarrow);\nvRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform vec3 uRiderPos;\nuniform float uWetness, uTime;\nvarying vec3 vRoadWorld;\nfloat rHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rNoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), u.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), u.x), u.y); }`)
+      .replace('#include <common>', `#include <common>\nuniform float uNarrow;`)
+      .replace('#include <map_fragment>', `vec2 q3uv = vMapUv;
+        if (uNarrow < 0.999 && abs(q3uv.x - 0.5) < 0.03) q3uv.x += 0.07;
+        diffuseColor *= texture2D(map, q3uv);`)
       .replace('#include <dithering_fragment>', `
         // Dezentes Reifen-Kontakt-AO (kein großer Fake-Fleck / kein Doppelschatten)
         vec2 dR = vRoadWorld.xz - uRiderPos.xz;
@@ -5266,7 +5316,7 @@ function positionIntervalHUD(){
   iv.style.top = Math.round(r.bottom + 8) + 'px';
   const notices = $('ride-notices');
   notices.style.top = Math.ceil(iv.getBoundingClientRect().bottom + 7) + 'px';
-  document.querySelector('.hud-top').style.setProperty('--ride-menu-top', Math.ceil(notices.getBoundingClientRect().bottom + 8) + 'px');
+  topHud.style.setProperty('--ride-menu-top', Math.ceil(Math.max($('btn-menu').getBoundingClientRect().bottom, iv.getBoundingClientRect().bottom) + 8) + 'px');
 }
 const rideHudLayout = new ResizeObserver(positionIntervalHUD);
 for (const el of [document.querySelector('.hud-top'), $('interval-hud'), $('ride-notices')]) rideHudLayout.observe(el);
@@ -5552,15 +5602,26 @@ function jumpToFriend(id){
 let _avTimer = null;
 function wakeAvatarRail(){
   const rail = $('avatar-rail'); if (!rail) return;
-  rail.classList.remove('compact');
-  clearTimeout(_avTimer);
-  _avTimer = setTimeout(() => rail.classList.add('compact'), 4000);
+  rail.classList.add('compact');
 }
 $('avatar-rail').addEventListener('mouseenter', wakeAvatarRail);
 let flyId = '';
 const fly = document.body.appendChild(document.createElement('div'));
 fly.id = 'rider-fly'; fly.hidden = true;
-function closeFly(){ fly.hidden = true; flyId = ''; }
+let flyTimer = 0;
+function closeFly(){ clearTimeout(flyTimer); fly.hidden = true; flyId = ''; }
+function armFly(){ clearTimeout(flyTimer); flyTimer = setTimeout(closeFly, 15000); }
+const FLY_ICONS = {
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+  offline: '<path d="M3 3l18 18M10.6 6.1A9 9 0 0 1 21 12a9 9 0 0 1-1.2 3M6.3 7.3A9 9 0 0 0 3 12a9 9 0 0 0 12.5 8.3"/>',
+  online: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+};
+function flyIcon(b, key){
+  b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px';
+  b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FLY_ICONS[key]}</svg>`);
+  return b;
+}
 function openFly(id, anchor){
   const o = onlineRiders().get(id);
   if (!o) return;
@@ -5575,9 +5636,10 @@ function openFly(id, anchor){
   fly.replaceChildren(title,
     add('Mitfahren · Training übernehmen', now => { const snap = qtHostSnapshot(now.entry); if (snap) qtSwitchRideRoom(now.room, snap); else toast('Training gerade nicht verfügbar.'); }, !qtHostSnapshot(o.entry)),
     add('Als Gast · eigenes Training', now => qtSwitchRideRoom(now.room, null), o.room === roomId),
-    add('💬 Nachricht', () => setRoomChatOpen(true)),
-    add('📞 Anrufen', () => void voiceStart([id])));
+    flyIcon(add('Nachricht', () => setRoomChatOpen(true)), 'chat'),
+    flyIcon(add('Anrufen', () => void voiceStart([id])), 'call'));
   fly.hidden = false;
+  armFly();
   const r = anchor.getBoundingClientRect();
   fly.style.left = r.right + 8 + 'px';
   fly.style.top = Math.max(8, Math.min(r.top, innerHeight - fly.offsetHeight - 8)) + 'px';
@@ -5593,8 +5655,9 @@ function openMyFly(anchor){
     return b;
   };
   fly.replaceChildren(title,
-    add(qtPublicRide || roomId ? '🙈 Offline gehen (allein fahren)' : '🌍 Online gehen', () => $('qt-share-toggle').onclick()));
+    flyIcon(add(qtPublicRide || roomId ? 'Offline gehen (allein fahren)' : 'Online gehen', () => $('qt-share-toggle').onclick()), qtPublicRide || roomId ? 'offline' : 'online'));
   fly.hidden = false;
+  armFly();
   const r = anchor.getBoundingClientRect();
   fly.style.left = r.right + 8 + 'px';
   fly.style.top = Math.max(8, Math.min(r.top, innerHeight - fly.offsetHeight - 8)) + 'px';
@@ -5605,10 +5668,7 @@ $('avatar-rail').addEventListener('click', e => {
   if (remote){ wakeAvatarRail(); openFly(remote.dataset.remote, remote); return; }
   const me = e.target.closest('.av-btn.me');
   if (me){ wakeAvatarRail(); openMyFly(me); return; }
-  const rail = $('avatar-rail');
-  const wasCompact = rail.classList.contains('compact');
   wakeAvatarRail();
-  if (wasCompact) return;
   const btn = e.target.closest('button[data-jump]');
   if (btn) jumpToFriend(btn.dataset.jump);
 });
@@ -5727,7 +5787,7 @@ function updateGhosts(dt, ts){
     const d = lapRec.start + ghostDist(g.s, lapTime);
     const v = dt > 0 ? clamp((d - (g.d ?? d)) / dt, 0, 24) : 0;
     g.d = d; g.gap = d - totalM;
-    const at = sampleAt(d), lane = [-1.2, 1.2, -2.1, 2.1][i % 4];
+    const at = sampleAt(d + Q3.off), lane = [-1.2, 1.2, -2.1, 2.1][i % 4] * Q3.width;
     m.position.set(at.p.x - at.tan.z * lane, at.p.y, at.p.z + at.tan.x * lane);
     m.lookAt(m.position.x + at.tan.x, m.position.y + at.tan.y, m.position.z + at.tan.z);
     if (v > .2){
@@ -6339,6 +6399,7 @@ function askExit(){
   const saved = !qtJoinedMidTraining && S.totalTime >= MIN_RIDE_SEC;
   fillSummary(false, laps, saved, routeCfg.free ? null : rideProg(routeCfg, lap, segIdx, segProg));
   $('sum-pause').hidden = !canResume();
+  $('sum-restart').hidden = false;
 }
 function backToRide(){
   if (!sumOpen) return;
@@ -6396,6 +6457,7 @@ function exitWorld(completedAll = false){
   if (!completedAll) return; // Auswertung wurde schon vor dem Beenden gezeigt
   fillSummary(true, completedLaps, saved, prog);
   $('sum-pause').hidden = true;
+  $('sum-restart').hidden = true; // Ziel erreicht: Welt ist schon verlassen
 }
 
 function drawPauseButton(){
@@ -6404,7 +6466,11 @@ function drawPauseButton(){
   btn.title = btn.ariaLabel = S.paused ? 'Weiter' : 'Pause';
 }
 $('btn-pause').addEventListener('click', () => { S.paused = !S.paused; drawPauseButton(); });
-$('btn-restart').addEventListener('click', resetTour);
+$('sum-restart').addEventListener('click', () => {
+  sumOpen = null;
+  $('summary-modal').classList.add('hidden');
+  resetTour();
+});
 $('btn-exit').addEventListener('click', askExit);
 $('sum-x').addEventListener('click', backToRide);
 
@@ -6512,7 +6578,7 @@ const isCycle = () => TOD_PRESETS[todIdx].id === 'cycle';
 const curLight = () => isCycle() ? dayLight(dayHour) : TOD_PRESETS[todIdx];
 function curWeather(){
   // Selbst gewählter Regen oder Schnee hat Vorrang
-  if (wxIdx) return { ...WX_PRESETS[wxIdx], k: 1, amount: 1 };
+  if (wxIdx && !isCycle()) return { ...WX_PRESETS[wxIdx], k: 1, amount: 1 };
   const k = isCycle() ? shower.k : 0;
   if (!k) return { ...WX_PRESETS[0], k: 0, amount: 1 };
   const w = WX_PRESETS[shower.wx];
@@ -6525,7 +6591,7 @@ function tickDay(dt){
     shower.t += dt;
     shower.k = clamp(Math.min(shower.t, shower.dur - shower.t) / 8, 0, 1); // sanft ein- und ausblenden
     if (shower.t >= shower.dur){ shower.dur = 0; shower.k = 0; shower.wait = rand(420, 660); }
-  } else if (!wxIdx && (shower.wait -= dt) <= 0){
+  } else if ((shower.wait -= dt) <= 0){
     shower.dur = rand(35, 55); shower.t = 0;
     shower.wx = Math.random() < .65 ? 1 : 2; // meist Regen, manchmal Schnee
   }
@@ -6572,7 +6638,10 @@ function applyEnvironment(){
   wxGeo.setDrawRange(0, Math.round(WX_COUNT * w.amount));
   const bTod = $('btn-tod'), bWx = $('btn-wx');
   if (bTod) bTod.querySelector('.hud-menu-label').textContent = TOD_PRESETS[todIdx].label.replace(/^[^\p{L}\p{N}]+/u,'');
-  if (bWx) bWx.querySelector('.hud-menu-label').textContent = WX_PRESETS[wxIdx].label.replace(/^[^\p{L}\p{N}]+/u,'');
+  if (bWx){
+    bWx.querySelector('.hud-menu-label').textContent = isCycle() ? 'Auto' : WX_PRESETS[wxIdx].label.replace(/^[^\p{L}\p{N}]+/u,'');
+    bWx.disabled = isCycle(); // im Tagesverlauf kommt das Wetter von selbst
+  }
 }
 applyEnvironment();
 if ($('btn-tod')) $('btn-tod').addEventListener('click', () => { todIdx = (todIdx + 1) % TOD_PRESETS.length; saveEnv({ tod: TOD_PRESETS[todIdx].id }); applyEnvironment(); });
@@ -6674,7 +6743,7 @@ function prepareRideRelief(){
   const segs = routeCfg.segments, len = g => Math.max(40, g.mode === 'time' ? g.amount * 8 : g.amount);
   const effort = g => { const v = evalSegmentTarget(g, .5); return g.targetType === 'watt' ? v / ftp : .65 + v * .05; };
   const cur = segIdx % segs.length;
-  const start = totalM - (segs[cur].mode === 'time' ? segProg * 8 : segProg);
+  const start = totalM + Q3.off - (segs[cur].mode === 'time' ? segProg * 8 : segProg);
   const slope = new Array(N);
   let k = cur, end = len(segs[cur]);
   for (let n = 0; n < N; n++){
@@ -6694,6 +6763,58 @@ function prepareRideRelief(){
 }
 initRelief();
 qtCarveRoad();
+scene.traverse(o => {
+  const m = o.material, line = 'gl_Position = projectionMatrix * viewMatrix * wp;';
+  if (!m?.isShaderMaterial || !m.vertexShader.includes(line)) return;
+  Object.assign(m.uniforms, q3Uniforms());
+  m.vertexShader = '#ifndef Q3_DEF\n#define Q3_DEF\n' + Q3_GLSL + '#endif\n' + m.vertexShader.replace(line, 'wp.xyz += qtDelta(wp.xyz);\n' + line);
+  m.needsUpdate = true;
+});
+function q3Set(lvl){
+  Q3.lvl = clamp(Math.round(lvl) || 1, 1, 10);
+  const a = Math.min(Q3.lvl - 1, 4) + Math.max(0, Q3.lvl - 5) * .6; // bis 5 linear, danach gebremst, damit es fahrbar bleibt
+  Q3.k = 1 + a;
+  Q3.tempo = Q3.lvl;
+  Q3.width = Math.max(.3, 1 - (Q3.lvl - 1) * .175);
+  if (Q3.lvl === 1){ Q3.off = 0; Q3.lean = 0; }
+  GFX.uNarrow.value = Q3.width;
+  terrMeshQ3.position.y = -.12 * a; // verhindert, dass Gelände durch die Straße sticht
+  scene.traverse(o => {
+    if (!o.isMesh && !o.isSprite) return;
+    o.userData.q3Cull ??= o.frustumCulled;
+    o.frustumCulled = Q3.lvl === 1 && o.userData.q3Cull;
+  });
+  $('q3-lbl').textContent = '3D Speed ' + Q3.lvl;
+  $('q3-down').disabled = Q3.lvl === 1; $('q3-up').disabled = Q3.lvl === 10;
+  saveEnv({ speed3d: Q3.lvl });
+}
+// Verbiegung und Schräglage für die aktuelle Position
+function q3Update(m, v, dt){
+  const c = sampleAt(m), a = Q3.k - 1, p0 = c.p, fx = c.tan.x, fz = c.tan.z, l = Math.hypot(fx, fz) || 1;
+  const f = [fx / l, fz / l], slope = c.tan.y / l;
+  Q3.rider.set([p0.x, p0.z, f[0], f[1]]);
+  const wave = x => Math.sin(x / 27), turn = x => Math.sin(x / 41 + 1);
+  for (let i = 0; i < 18; i++){
+    const d = (i - 1) * 16;
+    let x = 0, y = 0;
+    if (a > 0){
+      const p = sampleAt(m + d).p;
+      x = a * ((p.x - p0.x) * -f[1] + (p.z - p0.z) * f[0] + 1.3 * (turn(m + d) - turn(m) - Math.cos(m / 41 + 1) * d / 41 * Math.exp(-Math.abs(d) / 70)));
+      y = a * (p.y - p0.y - slope * d + 1.1 * (wave(m + d) - wave(m)));
+      x = 60 * Math.tanh(x / 60); y = 40 * Math.tanh(y / 40);
+    }
+    Q3.bend[i * 2] = x; Q3.bend[i * 2 + 1] = y;
+  }
+  // Fahrer legt sich in die Kurve: Krümmung voraus aus Strecke plus Verbiegung
+  const n = sampleAt(m + 24).tan;
+  const turnNow = Math.atan2(n.x * -f[1] + n.z * f[0], n.x * f[0] + n.z * f[1]) / 24;
+  const extra = (Q3.bend[8] - 2 * Q3.bend[5] + Q3.bend[2]) / (48 * 48);
+  const want = a > 0 ? clamp(Math.atan(Math.min(v * Math.sqrt(Q3.tempo), 22) ** 2 * (turnNow + extra) / 9.81), -.65, .65) : 0;
+  Q3.lean += (want - Q3.lean) * Math.min(1, dt * 4);
+}
+$('q3-down').addEventListener('click', () => q3Set(Q3.lvl - 1));
+$('q3-up').addEventListener('click', () => q3Set(Q3.lvl + 1));
+q3Set(savedEnv.speed3d || 1);
 
 const hazeSeed = Math.random() * 6.28;
 function updateDecor(t, center){
@@ -7447,11 +7568,11 @@ const qtRender = (() => {
   rt.texture.colorSpace = THREE.SRGBColorSpace;
   sunFlare.material.depthWrite = false;
   const U = { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, sunUv: { value: new THREE.Vector2() },
-    nf: { value: new THREE.Vector2() }, ray: { value: 0 }, tint: { value: new THREE.Color() } };
+    nf: { value: new THREE.Vector2() }, ray: { value: 0 }, fx: { value: 0 }, time: GFX.uTime, tint: { value: new THREE.Color() } };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
-      varying vec2 v; uniform sampler2D tC, tD; uniform vec2 px, sunUv, nf; uniform float ray; uniform vec3 tint;
+      varying vec2 v; uniform sampler2D tC, tD; uniform vec2 px, sunUv, nf; uniform float ray, fx, time; uniform vec3 tint;
       float dist(vec2 u){ return nf.x * nf.y / (nf.y - texture2D(tD, u).x * (nf.y - nf.x)); }
       float lum(vec3 c){ return dot(c, vec3(.299, .587, .114)); }
       vec3 mip(vec2 u, float l){ return texture2D(tC, u).rgb; }
@@ -7474,6 +7595,17 @@ const qtRender = (() => {
           }
           c += tint * acc / 11. * ray * exp(-length((v - sunUv) * vec2(px.y / px.x, 1.)) * 1.5);
         }
+        if (fx > 0.){
+          // weicher Lichtgeschwindigkeits-Zug: Mitte mit Fahrer bleibt scharf
+          vec2 r = v - vec2(.5, .48);
+          float edge = smoothstep(.1, .55, length(r * vec2(1., 1.15)));
+          vec3 sum = c;
+          for (int i = 1; i < 14; i++) sum += texture2D(tC, v - r * (float(i) / 13.) * fx * edge * .55).rgb;
+          c = mix(c, sum / 14., edge);
+          float a = atan(r.y, r.x) * 38., h = fract(sin(floor(a) * 91.7) * 4375.5);
+          float streak = step(.72, h) * pow(1. - abs(fract(a) - .5) * 2., 3.) * smoothstep(.75, 1., fract(length(r) * 1.6 - time * (1.5 + h * 2.) + h));
+          c += vec3(.75, .88, 1.) * streak * edge * fx * fx * .8;
+        }
         c = clamp(c, 0., 1.);
         c = mix(c, c * c * (3. - 2. * c), .3);
         c = mix(vec3(lum(c)), c, 1.12);
@@ -7492,6 +7624,7 @@ const qtRender = (() => {
     U.sunUv.value.set(p.x * .5 + .5, p.y * .5 + .5);
     U.ray.value = THREE.MathUtils.smoothstep(cam.getWorldDirection(f).dot(L), .15, .75) * (1 - GFX.uNight.value) * (1 - .8 * GFX.uWetness.value) * .9;
     U.tint.value.copy(sun.color);
+    U.fx.value = Q3.fx || 0;
     if (!(VID.on)){ renderer.setRenderTarget(rt); renderer.render(scene, cam);
     renderer.setRenderTarget(null); renderer.render(qs, qc); }
   };
@@ -7710,10 +7843,13 @@ function loop(ts){
   }
 
   // Eigenes Fahrrad & Kamera positionieren
-  const cur = sampleAt(totalM);
+  if (!S.paused && !S.counting) Q3.off += vel * (Q3.tempo - 1) * dt;
+  q3Update(totalM + Q3.off, vel, dt);
+  const cur = sampleAt(totalM + Q3.off);
   myMesh.position.copy(cur.p);
   placeBubble(ts);
   myMesh.lookAt(cur.p.x + cur.tan.x, cur.p.y + cur.tan.y, cur.p.z + cur.tan.z);
+  myMesh.rotateZ(Q3.lean);
   const aL = pedalPhase, aR = pedalPhase + Math.PI;
   qtPedal(myMesh, aL);
   if (gltfMixer){
@@ -7774,7 +7910,18 @@ function loop(ts){
       look.lerp(cur.p.clone().add(new THREE.Vector3(0,1.35,0)),clamp((Math.abs(yaw)+Math.abs(pitch))*2,0,1));
     }
   }
+  const q3Rise = isFP ? 0 : Math.max(0, Q3.lvl - 3) * .3;
+  camTarget.y += q3Rise; look.y += q3Rise * .25;
   cam.position.lerp(camTarget, isFP ? 1 : (1 - Math.pow(0.84, dt * 60)));
+  if (Q3.lvl > 1){
+    const back = clamp((cur.p.x - cam.position.x) * cur.tan.x + (cur.p.z - cam.position.z) * cur.tan.z, 0, 16);
+    for (const part of [1, .66, .33]){
+      const d = back * part;
+      const road = sampleAt(totalM + Q3.off - d).p.y + Q3.bend[1] * d / 16; // Straßenhöhe inkl. Verbiegung
+      const need = road + .5 + part * (.9 + q3Rise * .5);
+      if (cam.position.y < need) cam.position.y = need;
+    }
+  }
   const frameGoal = chatBox.hidden ? 0 : 1;
   if (chatFrame !== frameGoal){
     chatFrame += (frameGoal - chatFrame) * (1 - Math.exp(-dt * 7));
@@ -7824,7 +7971,7 @@ function loop(ts){
       f.smoothD += (targetD - f.smoothD) * Math.min(1, dt * 4.5);
     }
     const fDist = f.smoothD;
-    const fs = sampleAt(fDist);
+    const fs = sampleAt(fDist + Q3.off);
     let m = friendMeshes.get(id);
     if (m && m.userData.col !== f.c){ m.userData.setColor(f.c); m.userData.col = f.c; m.userData.labelKey = null; }
     if (!m){
@@ -7849,7 +7996,7 @@ function loop(ts){
     }
     updateNameTag(m, Number.isFinite(pace?.g) ? Math.round(pace.g) : null, Number.isFinite(pace?.w) ? Math.round(pace.w) : null, ts);
     const n = new THREE.Vector3(-fs.tan.z, 0, fs.tan.x).normalize();
-    const slot = m.userData.slot, lane = [1.2, -1.2, 2.4, -2.4][slot % 4];
+    const slot = m.userData.slot, lane = [1.2, -1.2, 2.4, -2.4][slot % 4] * Q3.width;
     const back = Math.floor(slot / 4) * 2.4; // ab dem 6. Fahrer: eine Reihe dahinter
     const tx = fs.p.x + n.x * lane - fs.tan.x * back, ty = fs.p.y - fs.tan.y * back, tz = fs.p.z + n.z * lane - fs.tan.z * back;
     if (m.userData._init){
@@ -7925,7 +8072,7 @@ function loop(ts){
   }
   if (gateNear){
     segGateDist = totalM + (curSeg.mode === 'dist' ? remUnit : remUnit * segGateVel);
-    updateDynamicGate(segGate, segGateDist, gateTitle, gateCol, gateSub);
+    updateDynamicGate(segGate, totalM + Q3.off + (segGateDist - totalM) * Q3.tempo, gateTitle, gateCol, gateSub);
     segGate.visible = true;
   } else {
     // gerade erreichtes Tor stehen lassen, bis man durchgefahren ist
@@ -8043,7 +8190,7 @@ function loop(ts){
   }
 
   // Subtle Speed-Driven Dynamic FOV
-  const targetFov = 58 + clamp((vel - 6) * 0.65, 0, 10);
+  const targetFov = Math.min(105, 58 + clamp((vel - 6) * 0.65, 0, 10) + (Q3.lvl - 1) * 2.5 + Math.max(0, Q3.lvl - 5) * 3);
   if (Math.abs(cam.fov - targetFov) > 0.05){
     cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 4);
     cam.updateProjectionMatrix();
@@ -8067,7 +8214,9 @@ function loop(ts){
   updateAudio(ts, S.paused || S.counting ? 0 : vel, pw);
   if (tachoOn){ updateTacho(); if (!$('tacho').style.top) layoutTacho(); }
   if (tachoOn && !$('tacho-bg').getAnimations().length) return; // 3D steht
+  cam.rotateZ(-Q3.lean * .3);
   updateDecor(ts * 0.001, cur.p);
+  Q3.fx = clamp((Q3.lvl - 4) / 6, 0, 1) * (S.paused || S.counting ? 0 : clamp(vel / 6, 0, 1));
   qtRender();
 }
 </script>
