@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Straßentest 3D</title>
+<script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.132.0/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.132.0/Build/Cesium/Cesium.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.132.0/Build/Cesium/Widgets/widgets.css">
+<style>
+html,body,#view{margin:0;width:100%;height:100%;overflow:hidden;background:#10202b}
+body{font:15px system-ui,sans-serif;color:#fff}
+.box{position:fixed;background:#10202be6;padding:14px 16px;z-index:5}
+#setup{top:16px;left:16px;width:min(340px,calc(100% - 64px));border-top:4px solid #ffd21f}
+#hud{top:16px;right:16px;text-align:right;font-variant-numeric:tabular-nums;border-top:4px solid #ffd21f}
+#spd{font-size:52px;font-weight:700;line-height:1}
+input,button{font:inherit;width:100%;box-sizing:border-box;margin:4px 0 10px}
+button{background:#ffd21f;color:#10202b;border:0;padding:10px;font-weight:700;cursor:pointer}
+label{display:block}
+#msg{color:#ffd21f}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="setup" class="box">
+  <label>Cesium-ion-Token (oder Google-Key außerhalb des EWR)<input id="token" type="password"></label>
+  <button id="go">3D-Welt laden</button>
+  <label>Eigene Strecke (GPX)<input id="gpx" type="file" accept=".gpx"></label>
+  <label>Tempo<input id="speed" type="range" min="0" max="60" value="25"></label>
+  <label>Kamerahöhe<input id="cam" type="range" min="2" max="40" value="7"></label>
+  <label>Detail (rechts = schärfer, mehr Last)<input id="detail" type="range" min="0" max="28" value="16"></label>
+  <label><input id="fog" type="checkbox" style="width:auto"> Nebel und Atmosphäre</label>
+  <label>Nebelstärke<input id="fogd" type="range" min="5" max="60" value="20"></label>
+  <div id="msg">Demo: Champs-Élysées, Paris</div>
+</div>
+<div id="hud" class="box"><div id="spd">0</div>km/h<div id="dist">0.00 km</div><div id="fps">– fps</div></div>
+<script>
+const $=id=>document.getElementById(id), C=Cesium;
+let viewer, tileset, route=[], total=0, dist=0, kmh=25, ground=null, running=false;
+
+function setRoute(pts){            // pts: [[lat,lon],...]
+  if(pts.length<2) throw new Error('Strecke braucht mindestens 2 Punkte');
+  total=0;
+  route=pts.map(([lat,lon],i)=>{
+    const c=C.Cartographic.fromDegrees(lon,lat);
+    if(i) total+=new C.EllipsoidGeodesic(route_prev,c).surfaceDistance;
+    route_prev=c; return {c,d:total};
+  });
+  dist=0; ground=null;
+}
+let route_prev;
+setRoute([[48.87368,2.29546],[48.86950,2.30970],[48.86620,2.31880]]);
+
+function at(d){
+  d=Math.max(0,Math.min(total,d));
+  let i=1; while(i<route.length-1 && route[i].d<d) i++;
+  const a=route[i-1], b=route[i], t=(d-a.d)/((b.d-a.d)||1);
+  return {lat:C.Math.lerp(a.c.latitude,b.c.latitude,t), lon:C.Math.lerp(a.c.longitude,b.c.longitude,t)};
+}
+function heading(a,b){
+  const dl=b.lon-a.lon;
+  return Math.atan2(Math.sin(dl)*Math.cos(b.lat),
+    Math.cos(a.lat)*Math.sin(b.lat)-Math.sin(a.lat)*Math.cos(b.lat)*Math.cos(dl));
+}
+async function findGround(){
+  const p=at(dist), c=new C.Cartographic(p.lon,p.lat);
+  const [r]=await viewer.scene.sampleHeightMostDetailed([c]);
+  if(r && r.height!==undefined) ground=r.height;
+}
+
+function applyFog(){
+  if(!viewer) return;
+  const s=viewer.scene, on=$('fog').checked;
+  s.fog.enabled=on;
+  s.fog.density=Number($('fogd').value)/10000;   // Cesium-Standard ist viel schwächer
+  s.atmosphere.dynamicLighting=on?C.DynamicAtmosphereLightingType.SUNLIGHT:C.DynamicAtmosphereLightingType.NONE;
+}
+$('fog').onchange=$('fogd').oninput=applyFog;
+
+async function start(token){
+  if(running) return;
+  token=(token||'').trim();
+  if(!token){ $('msg').textContent='Bitte zuerst einen Token eingeben.'; return; }
+  $('msg').textContent='Lade 3D-Kacheln …';
+  try{
+    if(!viewer) viewer=new C.Viewer('view',{globe:false,baseLayer:false,baseLayerPicker:false,geocoder:false,
+      homeButton:false,sceneModePicker:false,navigationHelpButton:false,animation:false,timeline:false,
+      fullscreenButton:false,infoBox:false,selectionIndicator:false,skyAtmosphere:new C.SkyAtmosphere()});
+    viewer.clock.currentTime=C.JulianDate.fromIso8601('2026-06-21T11:00:00Z'); // Mittagssonne, sonst nachts dunkel
+    applyFog();
+    const opts={showCreditsOnScreen:true};
+    if(token.startsWith('AIza')){
+      tileset=await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(token),opts);
+    }else{
+      C.Ion.defaultAccessToken=token;
+      tileset=await C.Cesium3DTileset.fromIonAssetId(2275207,opts);
+    }
+    viewer.scene.primitives.add(tileset);
+    look(80);
+    await findGround();
+    running=true; $('msg').textContent='Fährt.';
+    let last=performance.now(), frames=0, t0=last, tick=0;
+    viewer.scene.preRender.addEventListener(()=>{
+      const now=performance.now(), dt=Math.min((now-last)/1000,0.1); last=now;
+      dist+=kmh/3.6*dt; if(dist>=total){ dist=0; findGround(); }
+      tileset.maximumScreenSpaceError=32-Number($('detail').value);
+      if(++tick%6===0){
+        const p=at(dist), h=viewer.scene.sampleHeight(new C.Cartographic(p.lon,p.lat));
+        if(h!==undefined) ground = ground===null ? h : ground+C.Math.clamp(h-ground,-0.6,0.6);
+      }
+      look(ground??80);
+      frames++;
+      if(now-t0>500){
+        $('fps').textContent=Math.round(frames*1000/(now-t0))+' fps';
+        $('spd').textContent=Math.round(kmh);
+        $('dist').textContent=(dist/1000).toFixed(2)+' km';
+        frames=0; t0=now;
+      }
+    });
+  }catch(e){
+    console.error(e);
+    $('msg').textContent='Laden fehlgeschlagen: '+(e.statusCode===403?'Zugriff verweigert (403). Aus Deutschland bitte einen Cesium-ion-Token nehmen.':(e.message||'Token und Netzwerk prüfen.'));
+  }
+}
+function look(h){
+  const p=at(dist), q=at(dist+30), o=at(Math.max(0,Math.min(dist,total-30)));
+  viewer.camera.setView({
+    destination:C.Cartesian3.fromRadians(p.lon,p.lat,h+Number($('cam').value)),
+    orientation:{heading:heading(o,q),pitch:C.Math.toRadians(-7),roll:0}
+  });
+}
+
+$('go').onclick=()=>start($('token').value);
+$('speed').oninput=e=>kmh=Number(e.target.value);
+$('gpx').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const x=new DOMParser().parseFromString(await f.text(),'application/xml');
+    const pts=[...x.querySelectorAll('trkpt,rtept')].map(n=>[+n.getAttribute('lat'),+n.getAttribute('lon')]);
+    setRoute(pts);
+    if(running) await findGround();
+    $('msg').textContent='Strecke geladen: '+(total/1000).toFixed(1)+' km';
+  }catch(err){ $('msg').textContent=err.message; }
+};
+
+// Schnittstelle für deine App (direkt oder per postMessage aus dem Eltern-Frame)
+window.RideView={start, setRoute, setSpeed:v=>{kmh=Math.max(0,Number(v)||0); $('speed').value=kmh;}};
+addEventListener('message',e=>{
+  if(e.source!==window.parent || !e.data) return;
+  const {type,value}=e.data;
+  if(Object.hasOwn(window.RideView,type)) window.RideView[type](value);
+});
+</script>
+</body>
+</html>

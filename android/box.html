@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Straßentest Mapbox</title>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.37.0/mapbox-gl.js"></script>
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.37.0/mapbox-gl.css">
+<style>
+html,body,#view{margin:0;width:100%;height:100%;overflow:hidden;background:#173126}
+body{font:15px system-ui,sans-serif;color:#fff}
+.box{position:fixed;background:#173126e6;padding:14px 16px;z-index:5;border-top:4px solid #ff8a3d}
+#setup{top:16px;left:16px;width:min(320px,calc(100% - 64px))}
+#hud{top:16px;right:16px;text-align:right;font-variant-numeric:tabular-nums}
+#spd{font-size:52px;font-weight:700;line-height:1}
+input,button{font:inherit;width:100%;box-sizing:border-box;margin:4px 0 10px}
+button{background:#ff8a3d;color:#173126;border:0;padding:10px;font-weight:700;cursor:pointer}
+label{display:block}
+#msg{color:#ffb98a}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="setup" class="box">
+  <label>Mapbox-Token (pk.…)<input id="token" type="password"></label>
+  <button id="go">Strecke laden</button>
+  <label>Eigene Strecke (GPX)<input id="gpx" type="file" accept=".gpx"></label>
+  <label>Tempo<input id="speed" type="range" min="0" max="60" value="25"></label>
+  <label>Kamerahöhe<input id="cam" type="range" min="3" max="60" value="9"></label>
+  <div id="msg">Demo: Anstieg nach Alpe d’Huez</div>
+</div>
+<div id="hud" class="box"><div id="spd">0</div>km/h<div id="dist">0.00 km</div><div id="grade">0 %</div><div id="fps">– fps</div></div>
+<script>
+const $=id=>document.getElementById(id), M=111320, STEP=4;
+let map, pts=null, total=0, dist=0, kmh=25, built=-1e9, alt=null, grade=0, running=false;
+
+const off=(p,brg,m)=>[p[0]+Math.sin(brg)*m/(M*Math.cos(p[1]*Math.PI/180)), p[1]+Math.cos(brg)*m/M];
+const vec=(a,b)=>[(b[0]-a[0])*M*Math.cos(a[1]*Math.PI/180),(b[1]-a[1])*M];
+const len=(a,b)=>Math.hypot(...vec(a,b));
+const bearing=(a,b)=>Math.atan2(...vec(a,b));
+
+// Strecke [[lat,lon],...] alle 4 m neu abtasten und glätten
+function setRoute(latlon){
+  if(latlon.length<2) throw new Error('Strecke braucht mindestens 2 Punkte');
+  const raw=latlon.map(([a,o])=>[o,a]); let out=[raw[0]], rest=0;
+  for(let i=1;i<raw.length;i++){
+    const a=raw[i-1], b=raw[i], l=len(a,b); let s=STEP-rest;
+    for(;s<=l;s+=STEP) out.push([a[0]+(b[0]-a[0])*s/l, a[1]+(b[1]-a[1])*s/l]);
+    rest=l-(s-STEP);
+  }
+  for(let k=0;k<3;k++) out=out.map((p,i)=>i&&i<out.length-1?[(out[i-1][0]+p[0]*2+out[i+1][0])/4,(out[i-1][1]+p[1]*2+out[i+1][1])/4]:p);
+  if(out.length<3) throw new Error('Strecke ist zu kurz');
+  pts=out; total=(out.length-1)*STEP; dist=0; built=-1e9; alt=null;
+}
+function at(d){
+  const x=Math.max(0,Math.min(total,d))/STEP, i=Math.min(pts.length-2,Math.floor(x)), t=x-i, a=pts[i], b=pts[i+1];
+  return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+}
+
+const fc=f=>({type:'FeatureCollection',features:f});
+const poly=(ring,props)=>({type:'Feature',properties:props,geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}});
+const rnd=n=>{const x=Math.sin(n*91.7)*43758.5; return x-Math.floor(x);};
+
+// Nur 200 m hinter und 2 km vor dem Fahrer erzeugen
+function build(){
+  const i0=Math.max(0,Math.floor((dist-200)/STEP)), i1=Math.min(pts.length-1,Math.ceil((dist+2000)/STEP));
+  const road=[], trees=[];
+  for(let i=i0;i<i1;i++){
+    const a=pts[i], b=pts[i+1], h=bearing(a,b);
+    const hb=i+2<pts.length?bearing(b,pts[i+2]):h, ha=i?bearing(pts[i-1],a):h;
+    const s0=Math.atan2(Math.sin(h)+Math.sin(ha),Math.cos(h)+Math.cos(ha));
+    const s1=Math.atan2(Math.sin(h)+Math.sin(hb),Math.cos(h)+Math.cos(hb));
+    const strip=(k,l,r)=>road.push(poly([off(a,s0+Math.PI/2,l),off(a,s0+Math.PI/2,r),off(b,s1+Math.PI/2,r),off(b,s1+Math.PI/2,l)],{k}));
+    strip('rand',-5,5); strip('asphalt',-4,4);
+    strip('linie',-3.6,-3.4); strip('linie',3.4,3.6);
+    if(i%3===0) strip('linie',-0.1,0.1);
+  }
+  for(let i=i0;i<i1;i+=4) for(const side of [-1,1]){
+    const n=i*2+(side>0); if(rnd(n)<0.3) continue;
+    const c=off(pts[i],bearing(pts[i],pts[i+1])+side*Math.PI/2,9+rnd(n+1)*9);
+    let frei=true;
+    for(let j=i0;j<i1;j+=2) if(len(c,pts[j])<8){frei=false;break;}
+    if(!frei) continue;
+    const g=0.8+rnd(n+2)*0.7, col=rnd(n+3)<0.5?'#2f6b3a':'#3f7f45';
+    const ring=r=>[0,1,2,3,4,5,6].map(q=>off(c,q*Math.PI*2/7,r*g));
+    const teil=(r,base,top,color)=>trees.push(poly(ring(r),{base:base*g,top:top*g,color}));
+    teil(0.3,0,2,'#5b4330'); teil(2.2,2,4,col); teil(1.5,4,5.8,col); teil(0.7,5.8,7.2,col);
+  }
+  map.getSource('road').setData(fc(road));
+  map.getSource('trees').setData(fc(trees));
+  built=dist;
+}
+
+async function demo(token){
+  const u='https://api.mapbox.com/directions/v5/mapbox/cycling/6.0302,45.0553;6.0687,45.0908?geometries=geojson&overview=full&access_token='+encodeURIComponent(token);
+  const r=await fetch(u);
+  if(!r.ok) throw new Error('Mapbox-Antwort '+r.status+'. Token prüfen.');
+  const j=await r.json();
+  setRoute(j.routes[0].geometry.coordinates.map(([o,a])=>[a,o]));
+}
+
+async function start(token){
+  if(running) return;
+  token=(token||'').trim();
+  if(!token){ $('msg').textContent='Bitte zuerst einen Token eingeben.'; return; }
+  running=true; $('msg').textContent='Lade …';
+  try{
+    mapboxgl.accessToken=token;
+    if(!pts) await demo(token);
+    map=new mapboxgl.Map({container:'view',style:'mapbox://styles/mapbox/satellite-v9',projection:'mercator',
+      center:pts[0],zoom:17,pitch:75,interactive:false,antialias:true});
+    map.on('error',e=>{ $('msg').textContent='Kartenfehler: '+(e.error&&e.error.message); });
+    await new Promise(ok=>map.once('load',ok));
+    map.addSource('dem',{type:'raster-dem',url:'mapbox://mapbox.mapbox-terrain-dem-v1',tileSize:512,maxzoom:14});
+    map.setTerrain({source:'dem',exaggeration:1});
+    map.setFog({range:[1,12],color:'#cfe0ec','high-color':'#5b93d6','horizon-blend':0.08,'star-intensity':0});
+    map.addSource('road',{type:'geojson',data:fc([])});
+    map.addSource('trees',{type:'geojson',data:fc([])});
+    for(const [k,color] of [['rand','#b9ae98'],['asphalt','#3b3e43'],['linie','#f4f4ee']])
+      map.addLayer({id:k,type:'fill',source:'road',filter:['==',['get','k'],k],paint:{'fill-color':color}});
+    map.addLayer({id:'trees',type:'fill-extrusion',source:'trees',paint:{'fill-extrusion-color':['get','color'],
+      'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top']}});
+    $('msg').textContent='Fährt.';
+    requestAnimationFrame(tick);
+  }catch(e){ running=false; $('msg').textContent=e.message; }
+}
+
+let last=0, frames=0, t0=0;
+function tick(now){
+  const dt=Math.min((now-(last||now))/1000,0.1); last=now;
+  dist+=kmh/3.6*dt; if(dist>=total){ dist=0; alt=null; built=-1e9; }
+  if(Math.abs(dist-built)>150) build();
+  const behind=at(dist-25), ahead=at(dist+30), me=at(dist);
+  const h=p=>map.queryTerrainElevation(p,{exaggerated:true});
+  const ground=h(me);
+  if(ground!==null){
+    // am Start liegt "behind" auf dem Fahrer: nach hinten verlängern
+    const eye=dist<25?off(pts[0],bearing(pts[0],at(30))+Math.PI,25-dist):behind;
+    const want=Math.max(ground,h(eye)??ground)+Number($('cam').value);
+    alt=alt===null?want:alt+(want-alt)*Math.min(1,dt*3);
+    const cam=map.getFreeCameraOptions();
+    cam.position=mapboxgl.MercatorCoordinate.fromLngLat(eye,alt);
+    cam.lookAtPoint(ahead);
+    map.setFreeCameraOptions(cam);
+    const a=h(at(dist-25)), b=h(at(dist+25)), run=Math.min(total,dist+25)-Math.max(0,dist-25);
+    if(a!==null&&b!==null) grade+=((b-a)/run*100-grade)*Math.min(1,dt*2);
+  }
+  frames++;
+  if(now-t0>500){
+    $('fps').textContent=Math.round(frames*1000/(now-t0))+' fps';
+    $('spd').textContent=Math.round(kmh);
+    $('dist').textContent=(dist/1000).toFixed(2)+' km';
+    $('grade').textContent=grade.toFixed(1)+' %';
+    if(window.parent!==window) window.parent.postMessage({type:'grade',value:grade},'*');
+    frames=0; t0=now;
+  }
+  requestAnimationFrame(tick);
+}
+
+$('go').onclick=()=>start($('token').value);
+$('speed').oninput=e=>kmh=Number(e.target.value);
+$('gpx').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const x=new DOMParser().parseFromString(await f.text(),'application/xml');
+    setRoute([...x.querySelectorAll('trkpt,rtept')].map(n=>[+n.getAttribute('lat'),+n.getAttribute('lon')]));
+    $('msg').textContent='Strecke geladen: '+(total/1000).toFixed(1)+' km';
+  }catch(err){ $('msg').textContent=err.message; }
+};
+
+window.RideView={start,setRoute,setSpeed:v=>{kmh=Math.max(0,Number(v)||0); $('speed').value=kmh;}};
+addEventListener('message',e=>{
+  if(e.source!==window.parent||!e.data) return;
+  if(Object.hasOwn(window.RideView,e.data.type)) window.RideView[e.data.type](e.data.value);
+});
+</script>
+</body>
+</html>
