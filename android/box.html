@@ -107,9 +107,18 @@ async function start(token){
   try{
     mapboxgl.accessToken=token;
     if(!pts) await demo(token);
-    map=new mapboxgl.Map({container:'view',style:'mapbox://styles/mapbox/satellite-v9',projection:'mercator',
+    map=new mapboxgl.Map({container:'view',style:{version:8,
+      sources:{sat:{type:'raster',url:'mapbox://mapbox.satellite',tileSize:512,maxzoom:17}},
+      layers:[{id:'bg',type:'background',paint:{'background-color':'#6a7458'}},
+        {id:'sat',type:'raster',source:'sat'}]},
+    maxTileCacheSize:600,projection:'mercator',
       center:pts[0],zoom:17,pitch:75,interactive:false,antialias:true});
-    map.on('error',e=>{ $('msg').textContent='Kartenfehler: '+(e.error&&e.error.message); });
+    map.on('error',e=>{
+      if(e.error&&e.error.status===429){
+        pause=performance.now()+30000;
+        $('msg').textContent='Mapbox drosselt (429). Fahrt pausiert 30 s.';
+      }else $('msg').textContent='Kartenfehler: '+(e.error&&e.error.message);
+    });
     await new Promise(ok=>map.once('load',ok));
     map.addSource('dem',{type:'raster-dem',url:'mapbox://mapbox.mapbox-terrain-dem-v1',tileSize:512,maxzoom:14});
     map.setTerrain({source:'dem',exaggeration:1});
@@ -125,10 +134,12 @@ async function start(token){
   }catch(e){ running=false; $('msg').textContent=e.message; }
 }
 
-let last=0, frames=0, t0=0;
+let last=0, frames=0, t0=0, pause=0;
 function tick(now){
   const dt=Math.min((now-(last||now))/1000,0.1); last=now;
-  dist+=kmh/3.6*dt; if(dist>=total){ dist=0; alt=null; built=-1e9; }
+  if(pause&&now>pause){ pause=0; $('msg').textContent='Fährt.'; }
+  if(!pause) dist+=kmh/3.6*dt;
+  if(dist>=total){ dist=0; alt=null; built=-1e9; }
   if(Math.abs(dist-built)>150) build();
   const behind=at(dist-25), ahead=at(dist+30), me=at(dist);
   const h=p=>map.queryTerrainElevation(p,{exaggerated:true});
