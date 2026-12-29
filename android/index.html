@@ -1455,7 +1455,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <input id="ftp" type="number" min="80" max="500" inputmode="numeric" style="width:100%;">
         </div>
         <div style="flex:1;min-width:0;">
-          <label>Fahrer</label>
+          <label id="gender-label">Fahrer</label>
           <div id="gender-toggle" class="scn-seg" role="group" aria-label="Fahrer">
             <button type="button" data-gender="m" title="Mann" aria-pressed="true"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></svg></button>
             <button type="button" data-gender="f" title="Frau" aria-pressed="false"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></svg></button>
@@ -5726,6 +5726,8 @@ function applyJerseyBustMorph(body, isFemale){
 function getGender(){ return localStorage.getItem('qt_gender') === 'f' ? 'f' : 'm'; }
 function updateGenderToggle(){
   const g = getGender();
+  const lbl = document.getElementById('gender-label');
+  if (lbl) lbl.textContent = g === 'f' ? 'Fahrerin' : 'Fahrer';
   const box = document.getElementById('gender-toggle');
   if (!box) return;
   box.querySelectorAll('button').forEach(btn => {
