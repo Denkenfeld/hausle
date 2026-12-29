@@ -1363,6 +1363,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #scn-dlg #scn-x,#key-dlg #key-x{flex:0 0 44px;width:44px;padding:0;border:0;background:#f4e1d3;font-size:26px;font-weight:400}
 .scn-seg{display:flex;gap:6px;margin-top:10px}.scn-seg button{flex:1 1 0;min-width:0;padding:4px}
 #scn-dlg .scn-seg [aria-pressed=true]{background:#efd6c1;border-color:#c4794a}
+#gender-toggle{gap:0;margin:0;padding:3px;border-radius:999px;background:#f2e0d3;box-sizing:border-box;height:46px}
+#gender-toggle button{border:0;border-radius:999px;background:transparent;color:#4a2b18;display:flex;align-items:center;justify-content:center;box-shadow:none}
+#gender-toggle [aria-pressed=true]{background:#fffcfa;box-shadow:0 2px 8px #6b341422;color:#2c1d13}
 .scn-art{gap:0;margin:0 0 12px;border-radius:999px;background:#f2e0d3}
 #scn-dlg .scn-art button{border:0}
 #scn-dlg .scn-art [aria-pressed=true]{background:#fffcfa;box-shadow:0 2px 8px #6b341422}
@@ -1446,8 +1449,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <input id="rider-name" type="text" maxlength="16" placeholder="Dein Name (für Freunde)">
     </div>
     <div class="prof-field">
-      <label for="ftp">Dein FTP in Watt (für Trainingszonen)</label>
-      <input id="ftp" type="number" min="80" max="500" inputmode="numeric">
+      <div style="display:flex;align-items:flex-end;gap:12px;">
+        <div style="flex:1;min-width:0;">
+          <label for="ftp">Dein FTP in Watt</label>
+          <input id="ftp" type="number" min="80" max="500" inputmode="numeric" style="width:100%;">
+        </div>
+        <div style="flex:1;min-width:0;">
+          <label>Fahrer</label>
+          <div id="gender-toggle" class="scn-seg" role="group" aria-label="Fahrer">
+            <button type="button" data-gender="m" title="Mann" aria-pressed="true"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></svg></button>
+            <button type="button" data-gender="f" title="Frau" aria-pressed="false"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></svg></button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 <div class="qt-colors" id="qt-colors" role="group" aria-label="Deine Fahrerfarbe"><span>Deine Fahrerfarbe</span></div>
@@ -5609,6 +5623,115 @@ function tintGlb(){
 }
 
 // Vom 24. bis 27. Dezember auch hier Nikolausmütze statt Helm
+function makePonytail(){
+  const g = new THREE.Group();
+  g.name = 'ponytail';
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.482, 0.428),
+    new THREE.Vector3(0, 0.455, 0.335),
+    new THREE.Vector3(0, 0.398, 0.255),
+    new THREE.Vector3(0, 0.320, 0.195),
+    new THREE.Vector3(0, 0.240, 0.165),
+  ]);
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.62, metalness: 0.05 });
+  const tubeGeo = new THREE.TubeGeometry(curve, 18, 0.032, 10, false);
+  const pos = tubeGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++){
+    const z = pos.getZ(i);
+    const t = Math.max(0, Math.min(1, (0.428 - z) / 0.263));
+    const scale = 1.0 - 0.68 * Math.pow(t, 1.3);
+    const c = curve.getPoint(t);
+    pos.setX(i, c.x + (pos.getX(i) - c.x) * scale);
+    pos.setY(i, c.y + (pos.getY(i) - c.y) * scale);
+  }
+  tubeGeo.computeVertexNormals();
+  const tail = new THREE.Mesh(tubeGeo, hairMat);
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(0.028, 0.010, 8, 16),
+    new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.35 })
+  );
+  band.position.set(0, 0.482, 0.428);
+  band.rotation.x = Math.PI * 0.45;
+  g.add(tail, band);
+  return g;
+}
+function applyJerseyBustMorph(body, isFemale){
+  body.traverse(o => {
+    if (!o.isMesh || !o.material || o.material.name !== 'Jersey') return;
+    // Nur Torso-Jersey (nicht die Arm-Meshes)
+    if (o.parent && (o.parent.name === 'ArmL' || o.parent.name === 'ArmR')) return;
+    const geo = o.geometry;
+    const pos = geo?.attributes?.position;
+    const nrm = geo?.attributes?.normal;
+    if (!pos || !nrm) return;
+    if (!geo.userData.baseXYZ){
+      const arr = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++){
+        arr[i*3] = pos.getX(i);
+        arr[i*3+1] = pos.getY(i);
+        arr[i*3+2] = pos.getZ(i);
+      }
+      geo.userData.baseXYZ = arr;
+      geo.computeBoundingBox();
+    }
+    if (geo.userData.bustApplied === isFemale) return;
+    const base = geo.userData.baseXYZ;
+    const bb = geo.boundingBox;
+    const size = new THREE.Vector3();
+    bb.getSize(size);
+
+    // Brust sauber unterhalb des Halsansatzes + natürlicher, nicht zu dünner Bauch
+    const cy = bb.min.y + size.y * 0.49;
+    const cz = bb.min.z + size.z * 0.71;
+    const sx = size.x * 0.30;
+    const syDown = size.y * 0.13;
+    const syUp = size.y * 0.075; // steiler Abfall Richtung Hals
+    const sz = size.z * 0.13;
+    const amp = size.z * 0.135;
+
+    const wy = bb.min.y + size.y * 0.28;
+    const wz = bb.min.z + size.z * 0.38;
+    const wsy = size.y * 0.16;
+    const wsz = size.z * 0.18;
+    const waistAmp = 0.0; // Bauch im Original belassen
+
+    for (let i = 0; i < pos.count; i++){
+      const bx = base[i*3], by = base[i*3+1], bz = base[i*3+2];
+      if (!isFemale){
+        pos.setXYZ(i, bx, by, bz);
+        continue;
+      }
+      const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
+      const frontFactor = Math.max(0, -ny * 0.75 + nz * 0.66);
+      if (frontFactor > 0.12){
+        const dx = bx / sx;
+        const dy = (by - cy) / (by > cy ? syUp : syDown);
+        const dz = (bz - cz) / sz;
+        const wBust = Math.exp(-0.5 * (dx*dx + dy*dy + dz*dz));
+
+        const wdy = (by - wy) / wsy;
+        const wdz = (bz - wz) / wsz;
+        const wWaist = Math.exp(-0.5 * (dx*dx * 0.7 + wdy*wdy + wdz*wdz));
+
+        const d = (amp * wBust + waistAmp * wWaist) * frontFactor;
+        pos.setXYZ(i, bx + nx * d * 0.20, by + ny * d, bz + nz * d);
+      } else {
+        pos.setXYZ(i, bx, by, bz);
+      }
+    }
+    pos.needsUpdate = true;
+    geo.userData.bustApplied = isFemale;
+  });
+}
+function getGender(){ return localStorage.getItem('qt_gender') === 'f' ? 'f' : 'm'; }
+function updateGenderToggle(){
+  const g = getGender();
+  const box = document.getElementById('gender-toggle');
+  if (!box) return;
+  box.querySelectorAll('button').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.gender === g));
+  });
+}
 function dressGlb(){
   if (!gltfRoot?.userData.tint) return;
   const xmas = isNikolausTime(), body = gltfRoot.getObjectByName('UpperBody');
@@ -5617,7 +5740,23 @@ function dressGlb(){
   if (xmas && !hat){ hat = makeSantaHat(); hat.position.set(0, .527, .535); body.add(hat); }
   if (hat) hat.visible = xmas;
   body.traverse(o => { if (o.isMesh && o.material.name.startsWith('Helmet')) o.visible = !xmas; });
+  const isFemale = getGender() === 'f';
+  let tail = body.getObjectByName('ponytail');
+  if (isFemale && !tail){ tail = makePonytail(); body.add(tail); }
+  if (tail) tail.visible = isFemale;
+  const oldBust = body.getObjectByName('femaleBust');
+  if (oldBust) oldBust.removeFromParent();
+  applyJerseyBustMorph(body, isFemale);
+  updateGenderToggle();
 }
+document.addEventListener('click', e => {
+  const btn = e.target.closest?.('#gender-toggle button[data-gender]');
+  if (!btn) return;
+  localStorage.setItem('qt_gender', btn.dataset.gender);
+  updateGenderToggle();
+  dressGlb();
+});
+setTimeout(updateGenderToggle, 0);
 
 // DU-Symbol, eingebauter Fahrer und GLB folgen Farbe und Name
 addEventListener('qt-look', () => { myMesh.userData.setColor(myColor); tintGlb(); });
