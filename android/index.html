@@ -5558,7 +5558,7 @@ function qtDrawLogo(ctx, tex, x, y, w){
 const myMesh = makeCyclist(myColor, null);
 
 // 10. Eigener Fahrer: cyclist_detailed.glb (Standard, liegt neben index.html), eingebauter Fahrer oder eigene .glb
-const STD_GLB = './cyclist_detailed.glb?v=4'; // ?v= hochzählen, wenn sich das Modell ändert
+const STD_GLB = './cyclist_detailed.glb?v=9'; // ?v= hochzählen, wenn sich das Modell ändert
 let gltfMixer = null, gltfRoot = null, glbSource = 'classic';
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
@@ -5627,19 +5627,19 @@ function makePonytail(){
   const g = new THREE.Group();
   g.name = 'ponytail';
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.482, 0.428),
-    new THREE.Vector3(0, 0.455, 0.335),
-    new THREE.Vector3(0, 0.398, 0.255),
-    new THREE.Vector3(0, 0.320, 0.195),
-    new THREE.Vector3(0, 0.240, 0.165),
+    new THREE.Vector3(0, 0.45, 0.49),
+    new THREE.Vector3(0, 0.41, 0.445),
+    new THREE.Vector3(0, 0.37, 0.4),
+    new THREE.Vector3(0, 0.354, 0.34),
+    new THREE.Vector3(0, 0.345, 0.27),
   ]);
   const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.62, metalness: 0.05 });
   const tubeGeo = new THREE.TubeGeometry(curve, 18, 0.032, 10, false);
   const pos = tubeGeo.attributes.position;
   for (let i = 0; i < pos.count; i++){
     const z = pos.getZ(i);
-    const t = Math.max(0, Math.min(1, (0.428 - z) / 0.263));
-    const scale = 1.0 - 0.68 * Math.pow(t, 1.3);
+    const t = Math.max(0, Math.min(1, (0.49 - z) / 0.22));
+    const scale = Math.max(0, 1.0 - Math.pow(t, 1.35));
     const c = curve.getPoint(t);
     pos.setX(i, c.x + (pos.getX(i) - c.x) * scale);
     pos.setY(i, c.y + (pos.getY(i) - c.y) * scale);
@@ -5650,16 +5650,17 @@ function makePonytail(){
     new THREE.TorusGeometry(0.028, 0.010, 8, 16),
     new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.35 })
   );
-  band.position.set(0, 0.482, 0.428);
+  band.position.set(0, 0.45, 0.49);
   band.rotation.x = Math.PI * 0.45;
   g.add(tail, band);
+  g.position.y = -0.025;
   return g;
 }
 function applyJerseyBustMorph(body, isFemale){
   body.traverse(o => {
     if (!o.isMesh || !o.material || o.material.name !== 'Jersey') return;
     // Nur Torso-Jersey (nicht die Arm-Meshes)
-    if (o.parent && (o.parent.name === 'ArmL' || o.parent.name === 'ArmR')) return;
+    for (let q = o.parent; q; q = q.parent) if (/^Arm[LR]$/.test(q.name)) return;
     const geo = o.geometry;
     const pos = geo?.attributes?.position;
     const nrm = geo?.attributes?.normal;
@@ -5739,7 +5740,7 @@ function dressGlb(){
   const xmas = isNikolausTime(), body = gltfRoot.getObjectByName('UpperBody');
   if (!body) return;
   let hat = body.getObjectByName('santa');
-  if (xmas && !hat){ hat = makeSantaHat(); hat.position.set(0, .527, .535); body.add(hat); }
+  if (xmas && !hat){ hat = makeSantaHat(); hat.position.set(0, .472, .59); body.add(hat); }
   if (hat) hat.visible = xmas;
   body.traverse(o => { if (o.isMesh && o.material.name.startsWith('Helmet')) o.visible = !xmas; });
   const isFemale = getGender() === 'f';
@@ -5749,6 +5750,101 @@ function dressGlb(){
   const oldBust = body.getObjectByName('femaleBust');
   if (oldBust) oldBust.removeFromParent();
   applyJerseyBustMorph(body, isFemale);
+  // Feinkorrektur für Mann- und Frau-Kopf (etwas zurück, etwas tiefer, leicht nach vorne/unten geneigt)
+  if (!body.getObjectByName('headPivot')){
+    const pivot = new THREE.Group();
+    pivot.name = 'headPivot';
+    pivot.position.set(0, 0.41, 0.59);
+    body.add(pivot);
+    body.updateMatrixWorld(true);
+    for (const n of ['Gesicht', 'Auge0', 'Auge1', 'GesichtF', 'Auge0F', 'Auge1F']){
+      const part = body.getObjectByName(n);
+      if (part) pivot.attach(part);
+    }
+    // Mann/Frau-Werte werden unten direkt je nach Geschlecht gesetzt
+    // Alte im UpperBody-Matte-Mesh verbliebene rote Lippen entfernen
+    body.traverse(o => {
+      if (!o.isMesh || o.material?.name !== 'Matte' || !o.geometry?.attributes?.color) return;
+      const col = o.geometry.attributes.color, idx = o.geometry.index;
+      const isLip = i => {
+        const r = col.getX(i), g = col.getY(i), b = col.getZ(i);
+        return r > 0.35 && r > g * 1.4 && r > b * 1.4;
+      };
+      if (idx){
+        const kept = [];
+        for (let i = 0; i < idx.count; i += 3){
+          const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+          if (!isLip(a) && !isLip(b) && !isLip(c)) kept.push(a, b, c);
+        }
+        if (kept.length !== idx.count) o.geometry.setIndex(kept);
+      }
+    });
+  }
+  // Eingestellte Kopfpositionen für Frau und Mann anwenden
+  const headPivot = body.getObjectByName('headPivot');
+  if (headPivot){
+    const cfg = isFemale ? { hy: -0.039, hz: -0.029, hp: 0.01 } : { hy: -0.047, hz: -0.029, hp: -0.03 };
+    headPivot.position.set(0, 0.41 + cfg.hy, 0.59 + cfg.hz);
+    headPivot.rotation.x = cfg.hp;
+  }
+  if (tail){ tail.position.y = -0.020; tail.position.z = 0; }
+  // Eingestellte Helm-, Brillen- und Kinnband-Werte für Frau und Mann anwenden
+  const gear = isFemale
+    ? { my: -0.037, mz: 0.005, mp: 0.01, gy: -0.033, gz: -0.01, sy: -0.06, sz: -0.05, ss: 0.85 }
+    : { my: -0.042, mz: 0.005, mp: 0.17, gy: -0.053, gz: -0.01, sy: -0.06, sz: -0.021, ss: 0.85 };
+  const cosP = Math.cos(gear.mp), sinP = Math.sin(gear.mp), hcy = 0.46, hcz = 0.56;
+  body.traverse(o => {
+    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    const mat = o.material?.name || '';
+    if (!['Helmet', 'HelmetDark', 'Metal', 'Matte'].includes(mat)) return;
+    const p = o.parent;
+    if (!p || (p !== body && p.parent !== body)) return;
+    if (/^(Hips|Torso|Arm|Fore|Elbow|Sleeve|Neck|Collar)/i.test(o.name) || /^(Hips|Torso|Arm|Fore|Elbow|Sleeve|Neck|Collar)/i.test(p.name)) return;
+    let pos = o.geometry.attributes.position;
+    if (!o.userData.origHeadPos){
+      const arr = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++){
+        arr[i*3] = pos.getX(i); arr[i*3+1] = pos.getY(i); arr[i*3+2] = pos.getZ(i);
+      }
+      o.userData.origHeadPos = new Float32Array(arr);
+      pos = new THREE.BufferAttribute(arr, 3);
+      o.geometry.setAttribute('position', pos);
+    }
+    const src = o.userData.origHeadPos, holder = (p === body) ? o : p;
+    const sx = holder.scale.x || 1, sy = holder.scale.y || 1, sz = holder.scale.z || 1;
+    const px = holder.position.x, py = holder.position.y, pz = holder.position.z;
+    for (let i = 0; i < pos.count; i++){
+      const ox = src[i*3], oy = src[i*3+1], oz = src[i*3+2];
+      const bx = ox * sx + px, by = oy * sy + py, bz = oz * sz + pz;
+      let nbx = bx, nby = by, nbz = bz;
+      const isHelmet = (mat === 'Helmet') || (mat === 'HelmetDark' && (by > 0.435 || bz < 0.52));
+      const isGlasses = (mat === 'Metal' && by > 0.37) || (mat === 'Matte' && by > 0.38 && bz > 0.56) || (mat === 'HelmetDark' && by > 0.38 && by <= 0.435 && bz > 0.61);
+      const isStrap = (mat === 'HelmetDark' && by <= 0.435 && bz >= 0.52 && !isGlasses) || (mat === 'Metal' && by <= 0.37);
+      if (isHelmet){
+        const dy = by - hcy, dz = bz - hcz;
+        nby = hcy + (dy * cosP - dz * sinP) + gear.my;
+        nbz = hcz + (dy * sinP + dz * cosP) + gear.mz;
+      } else if (isGlasses){
+        nby = by + gear.gy;
+        nbz = bz + gear.gz;
+      } else if (isStrap){
+        const scy = 0.35, scz = 0.57;
+        nbx = bx * gear.ss;
+        nby = scy + (by - scy) * gear.ss + gear.sy;
+        nbz = scz + (bz - scz) * gear.ss + gear.sz;
+      }
+      pos.setXYZ(i, (nbx - px) / sx, (nby - py) / sy, (nbz - pz) / sz);
+    }
+    pos.needsUpdate = true;
+  });
+  // Beide Köpfe stecken im Modell, je nach Einstellung ist einer sichtbar
+  for (const n of ['Gesicht', 'Auge0', 'Auge1', 'Neck']){
+    const m = body.getObjectByName(n), f = body.getObjectByName(n + 'F');
+    if (m) m.visible = !isFemale;
+    if (f) f.visible = isFemale;
+  }
+  // Hautton von Armen, Beinen und Hals an den jeweiligen Kopf anpassen
+  gltfRoot.traverse(o => { if (o.isMesh && o.material.name === 'Skin') o.material.color.setRGB(...(isFemale ? [1.223, 1.397, 1.543] : [1, 1, 1])); });
   updateGenderToggle();
 }
 document.addEventListener('click', e => {
@@ -5760,6 +5856,7 @@ document.addEventListener('click', e => {
 });
 setTimeout(updateGenderToggle, 0);
 
+
 // DU-Symbol, eingebauter Fahrer und GLB folgen Farbe und Name
 addEventListener('qt-look', () => { myMesh.userData.setColor(myColor); tintGlb(); });
 
@@ -5770,6 +5867,7 @@ function initStand(model, wrapper){
   const get = n => model.getObjectByName(n);
   const legs = ['L','R'].map(k => ({ hip:get('Hip'+k), knee:get('Knee'+k), ankle:get('Ankle'+k), pedal:get('Pedal'+k) }));
   const body = get('UpperBody'), arms = [['ArmL',-1], ['ArmR',1]].map(([n, side]) => ({ node:get(n), side }));
+  for (const a of arms) a.elbow = get('Elbow' + a.node?.name.slice(-1));
   if (!body || legs.some(l => Object.values(l).some(o => !o)) || arms.some(a => !a.node)) return null;
   const restPos = body.position.clone(), restQuat = body.quaternion.clone();
   for (const a of arms){
@@ -5791,7 +5889,7 @@ function stretchLegs(st, f){
 }
 /* Sporthaltung: ab 20 km/h leicht nach vorne, ab 30 km/h tief in den Unterlenker */
 const AERO_KMH = [20, 30];          // Schwellen
-const AERO_WINKEL = [0, .11, .24];  // Vorbeuge je Stufe (rad): normal, sportlich, sehr sportlich
+const AERO_WINKEL = [0, .08, .17];  // Vorbeuge je Stufe (rad): normal, sportlich, sehr sportlich
 function poseStand(dt, phase, on, kmh){
   const st = stand; if (!st) return;
   // 1 km/h Hysterese, damit die Haltung an der Schwelle nicht flattert
@@ -5801,7 +5899,7 @@ function poseStand(dt, phase, on, kmh){
   st.k += ((on ? 1 : 0) - st.k) * Math.min(1, dt * 3);
   const k = st.k < .002 ? 0 : st.k, s = Math.sin(phase);
   st.wrapper.rotation.z = .1 * k * s;
-  for (const a of st.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); }
+  for (const a of st.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); a.elbow?.quaternion.identity(); }
   stretchLegs(st, 1);
   const aero = st.aero * (1 - k); // im Wiegetritt aufrecht wie bisher
   if (!k && aero < .002) return;
@@ -5838,6 +5936,18 @@ function poseStand(dt, phase, on, kmh){
     const aim = a.grip.clone().sub(shoulder);
     aim.y -= .055 * drop; // Hände greifen tiefer (Unterlenker)
     aim.applyQuaternion(inv);
+    if (a.elbow){ // Zwei-Gelenk-IK: Ellbogen beugen statt den Arm zu strecken
+      const up = a.elbow.position, fore = a.rest.clone().sub(up), L1 = up.length(), L2 = fore.length();
+      const len = clamp(aim.length(), .1, L1 + L2 - .002), dir = aim.normalize();
+      const pole = new THREE.Vector3(.55 * Math.sign(a.node.position.x), -.6, -.55);
+      pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+      const x = (L1*L1 - L2*L2 + len*len) / (2 * len);
+      const elbow = dir.clone().multiplyScalar(x).addScaledVector(pole, Math.sqrt(Math.max(0, L1*L1 - x*x)));
+      a.node.quaternion.setFromUnitVectors(up.clone().normalize(), elbow.clone().normalize());
+      const rest = dir.clone().multiplyScalar(len).sub(elbow).applyQuaternion(a.node.quaternion.clone().invert());
+      a.elbow.quaternion.setFromUnitVectors(fore.normalize(), rest.normalize());
+      continue;
+    }
     a.node.scale.setScalar(clamp(aim.length() / a.rest.length(), .9, 1.12));
     a.node.quaternion.setFromUnitVectors(a.rest.clone().normalize(), aim.normalize());
   }
@@ -5889,7 +5999,7 @@ function mountCustomCyclistGLB(url, source, title, onError){
     const center = new THREE.Vector3(); box.getCenter(center);
 
     // Höhe auf ~1,68 m, X/Z zentrieren, Unterkante auf y=0
-    const scale = size.y > 0.01 ? (1.68 / size.y) : 1.0;
+    const scale = size.y > 0.01 ? (1.68 / (size.y + (model.userData.roomriderTint ? .055 : 0))) : 1.0;
     const wrapper = new THREE.Group();
     model.position.set(-center.x, -box.min.y, -center.z);
     wrapper.add(model);
@@ -5923,16 +6033,16 @@ function mountCustomCyclistGLB(url, source, title, onError){
     glbLabel(title);
   }, undefined, fail);
 }
-// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v4.js
+// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v9.js
 function loadStandardGlb(onError){
   const mount = url => mountCustomCyclistGLB(url, 'detailed', 'cyclist_detailed', onError);
   if (location.protocol.startsWith('http')) return mount(STD_GLB);
   const use = () => mount('data:model/gltf-binary;base64,' + window.QT_CYCLIST_GLB);
   if (window.QT_CYCLIST_GLB) return use();
   const version = ++glbLoadVersion, script = document.createElement('script');
-  script.src = './cyclist_detailed_v4.js';
+  script.src = './cyclist_detailed_v9.js';
   script.onload = () => { if (version === glbLoadVersion) use(); };
-  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v4.js fehlt neben der index.html.', 6000)))(); };
+  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v9.js fehlt neben der index.html.', 6000)))(); };
   document.head.append(script);
 }
 if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
@@ -5940,7 +6050,7 @@ if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
 $('btn-glb').addEventListener('click', () => {
   if (glbSource === 'classic'){
     localStorage.setItem('qt_model', 'detailed');
-    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v4.js wurde nicht gefunden.'));
+    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v9.js wurde nicht gefunden.'));
   } else {
     localStorage.setItem('qt_model', 'classic');
     showClassicCyclist();
@@ -9412,5 +9522,6 @@ function loop(ts){
   qtRender();
 }
 </script>
+
 </body>
 </html>
