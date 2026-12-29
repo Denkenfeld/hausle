@@ -1873,20 +1873,28 @@ const ZONES = [[.55,'Z1 Erholung','#94a3b8'],[.76,'Z2 Ausdauer','#38bdf8'],[.91,
   document.addEventListener('pointerdown', e => { if (!bar.contains(e.target)) bar.classList.remove('open'); }, true);
 }
 let camZoom = 1.25; // 0 = Ich-Perspektive, 2.75 = weiteste Stufe
+let cineLbl = false;
 function updateZoomLbl(){
   const el = $('zoom-lbl');
   if (!el) return;
-  el.textContent = camZoom <= 0.05 ? '👁 Ich' : Math.round(100 / camZoom) + '%';
+  const icon = el.parentElement.querySelector('.hud-menu-icon');
+  if (icon){
+    icon.dataset.zoom ??= icon.innerHTML;
+    icon.innerHTML = cineLbl ? '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>' : icon.dataset.zoom;
+  }
+  el.textContent = cineLbl ? 'Cinematik' : camZoom <= 0.05 ? '👁 Ich' : Math.round(100 / camZoom) + '%';
 }
 updateZoomLbl();
 $('btn-zoom-in').addEventListener('click', e => {
   e.stopPropagation();
+  if (CINE.on) return cineSet(false); // zurück zur weitesten Stufe
   camZoom = Math.max(0, Math.round((camZoom - 0.25) * 100) / 100);
   updateZoomLbl();
   if (camZoom === 0) toast('👁 Ich-Perspektive aktiv');
 });
 $('btn-zoom-out').addEventListener('click', e => {
   e.stopPropagation();
+  if (camZoom >= 2.75) return cineSet(true);
   camZoom = Math.min(2.75, Math.round((camZoom + 0.25) * 100) / 100);
   updateZoomLbl();
 });
@@ -8424,6 +8432,101 @@ const tachoLayout = new ResizeObserver(layoutTacho);
 for (const el of [document.querySelector('.hud-top'), $('interval-hud'), $('voice-box'), $('voice-picker')]) tachoLayout.observe(el);
 addEventListener('resize', () => requestAnimationFrame(layoutTacho));
 
+/* ===== Cinematik: eine Stufe hinter dem weitesten Zoom, die Kamera führt selbst Regie ===== */
+const CINE = { on:false, snap:false, start:0, shot:null, bag:[], last:'', head:new THREE.Vector3(0,0,1), ray:new THREE.Raycaster() };
+function cineSet(on){
+  if (CINE.on === on) return;
+  CINE.on = cineLbl = on; CINE.start = 0; CINE.shot = null; CINE.bag = []; CINE.snap = !on;
+  if (on) toast('Cinematik');
+  updateZoomLbl();
+}
+// bewegte Einstellungen: [Dauer s, Blickwinkel, Funktion(Zeit s, Seite ±1) → [vor, seitlich, hoch, Blick vor, Blick hoch]]
+const CINE_MOVE = {
+  kreisen:  [16, 52, (t,s) => { const a = Math.PI + s * t * .2; return [Math.cos(a) * 7, Math.sin(a) * 7, 2.4, 0, 1.1]; }],
+  vorneOben:[11, 50, (t,s) => [10 - t * .25, s * (3 - t * .3), 5.5, 0, 1]],
+  pedale:   [8, 38, (t,s) => [.9 - t * .14, s * 2.1, .65, 0, .55]],
+  gesicht:  [8, 34, (t,s) => [3.4 - t * .08, s * (1.1 - t * .08), 1.75, 0, 1.5]],
+  parallel: [12, 46, (t,s) => [-2.5 + t * .4, s * 6.5, 1.5, .5, 1]],
+  vogel:    [12, 55, (t,s) => [-7 + t * .5, s * (6 - t * .6), 30, 3, 0]],
+  verfolger:[10, 56, (t,s) => [-5 + t * .12, s * 1.2, 1.1, 8, 1.2]]
+};
+// feste Standorte: [Dauer s, Blickwinkel, max. Abstand zum Fahrer]
+const CINE_FIX = { zuschauer:[12, 42, 70], berg:[13, 36, 260], landschaft:[12, 54, 190] };
+const cineSolid = () => {
+  const list = [], skip = new Set([window._skyDome, myMesh, segGate, sunFlare, bubble, ...birds, ...friendMeshes.values()]);
+  const walk = o => {
+    if (skip.has(o) || !o.visible) return;
+    if (o.isMesh && o.material.side !== THREE.BackSide) list.push(o);
+    o.children.forEach(walk);
+  };
+  walk(endless ? endless.world : scene);
+  return list;
+};
+function cineGround(solid, x, z){
+  CINE.ray.set(new THREE.Vector3(x, 2000, z), new THREE.Vector3(0, -1, 0));
+  CINE.ray.far = 4000;
+  const hit = CINE.ray.intersectObjects(solid.filter(o => !o.isInstancedMesh), false)[0];
+  return hit ? hit.point.y : null;
+}
+function cineSees(solid, from, to){
+  const dir = to.clone().sub(from), dist = dir.length();
+  CINE.ray.set(from, dir.normalize()); CINE.ray.far = dist - 2.5;
+  return !CINE.ray.intersectObjects(solid, false).length;
+}
+// sucht einen festen Standort mit freier Sicht; null, wenn es hier keinen gibt
+function cineSpot(name, m){
+  const solid = cineSolid();
+  for (let tries = 0; tries < 6; tries++){
+    const s = Math.random() < .5 ? -1 : 1, rnd = Math.random();
+    const ahead = name === 'zuschauer' ? 8 + vel * 4 : name === 'berg' ? 40 + rnd * 60 : 25 + rnd * 40;
+    const side = name === 'zuschauer' ? 5.5 + rnd * 2 : name === 'berg' ? 60 + rnd * 80 : 35 + rnd * 40;
+    const a = sampleAt(m + ahead), x = a.p.x - a.tan.z * side * s, z = a.p.z + a.tan.x * side * s;
+    const g = cineGround(solid, x, z);
+    if (g == null) continue;
+    const pos = new THREE.Vector3(x, Math.max(g, a.p.y) + (name === 'zuschauer' ? 1.6 : name === 'berg' ? 14 : 5), z);
+    const mid = sampleAt(m + ahead * .5).p; mid.y += 1.2;
+    const now = sampleAt(m).p; now.y += 1.2;
+    if (cineSees(solid, pos, mid) && cineSees(solid, pos, now)) return pos;
+  }
+  return null;
+}
+function cineNext(ts, m){
+  if (!CINE.bag.length){
+    CINE.bag = [...Object.keys(CINE_MOVE), ...Object.keys(CINE_FIX)].sort(() => Math.random() - .5);
+    if (CINE.bag[CINE.bag.length - 1] === CINE.last) CINE.bag.reverse();
+  }
+  let name = CINE.shot ? CINE.bag.pop() : 'kreisen', pos = null;
+  if (CINE_FIX[name] && !(pos = cineSpot(name, m))) name = 'parallel';
+  CINE.last = name;
+  CINE.shot = { name, pos, t0: ts, side: Math.random() < .5 ? -1 : 1 };
+}
+function cineCam(ts, dt, cur, m){
+  if (!CINE.on) return false;
+  if (!CINE.start){ CINE.start = ts; CINE.head.copy(cur.tan); }
+  if (ts - CINE.start < 4000) return false; // erst bleibt die Ansicht noch kurz stehen
+  CINE.head.lerp(cur.tan, 1 - Math.exp(-dt * 1.5)).normalize(); // Kurven weich mitnehmen
+  let sh = CINE.shot;
+  const fix = sh && CINE_FIX[sh.name];
+  if (!sh || ts - sh.t0 > (fix || CINE_MOVE[sh.name])[0] * 1000 || (fix && sh.pos.distanceTo(cur.p) > fix[2])){
+    cineNext(ts, m); sh = CINE.shot;
+  }
+  const look = cur.p.clone();
+  let fov;
+  if (sh.pos){
+    fov = CINE_FIX[sh.name][1];
+    cam.position.copy(sh.pos); look.y += 1.1;
+  } else {
+    const move = CINE_MOVE[sh.name], [f, r, u, lf, lu] = move[2]((ts - sh.t0) / 1000, sh.side);
+    const h = CINE.head, len = Math.hypot(h.x, h.z) || 1, fx = h.x / len, fz = h.z / len;
+    fov = move[1];
+    cam.position.set(cur.p.x + fx * f - fz * r, cur.p.y + u + cur.tan.y * f, cur.p.z + fz * f + fx * r);
+    look.x += fx * lf; look.z += fz * lf; look.y += lu;
+  }
+  if (cam.fov !== fov){ cam.fov = fov; cam.updateProjectionMatrix(); }
+  cam.lookAt(look);
+  return true;
+}
+
 function loop(ts){
   if (!S.running) return;
   raf = requestAnimationFrame(loop);
@@ -8612,7 +8715,7 @@ function loop(ts){
   }
   const q3Rise = isFP ? 0 : Math.max(0, Q3.tempo - 3) * .3;
   camTarget.y += q3Rise; look.y += q3Rise * .25;
-  cam.position.lerp(camTarget, isFP ? 1 : (1 - Math.pow(0.84, dt * 60)));
+  cam.position.lerp(camTarget, isFP || CINE.snap ? 1 : (1 - Math.pow(0.84, dt * 60)));
   {
     const back = clamp((cur.p.x - cam.position.x) * cur.tan.x + (cur.p.z - cam.position.z) * cur.tan.z, 0, 16);
     for (const part of [1, .66, .33]){
@@ -8630,7 +8733,9 @@ function loop(ts){
   const chatZoom = 1 - chatFrame * (isFP ? .06 : .17);
   if (cam.zoom !== chatZoom){ cam.zoom = chatZoom; cam.updateProjectionMatrix(); }
   look.y -= chatFrame * (isFP ? .6 : 1.65);
-  cam.lookAt(look);
+  CINE.snap = false;
+  const cine = cineCam(ts, dt, cur, totalM + Q3.off);
+  if (!cine) cam.lookAt(look);
   sun.target.position.copy(cur.p);
 
   // Freunde publizieren & rendern
@@ -8891,7 +8996,7 @@ function loop(ts){
 
   // Subtle Speed-Driven Dynamic FOV
   const targetFov = Math.min(105, 58 + clamp((vel - 6) * 0.65, 0, 10) + (Q3.tempo - 1) * 2.5 + Math.max(0, Q3.tempo - 5) * 3);
-  if (Math.abs(cam.fov - targetFov) > 0.05){
+  if (!cine && Math.abs(cam.fov - targetFov) > 0.05){
     cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 4);
     cam.updateProjectionMatrix();
   }
@@ -8914,7 +9019,7 @@ function loop(ts){
   updateAudio(ts, S.paused || S.counting ? 0 : vel, pw);
   if (tachoOn){ updateTacho(); if (!$('tacho').style.top) layoutTacho(); }
   if (tachoOn && !$('tacho-bg').getAnimations().length) return; // 3D steht
-  cam.rotateZ(-Q3.lean * .3);
+  if (!cine) cam.rotateZ(-Q3.lean * .3);
   updateDecor(ts * 0.001, cur.p);
   Q3.fx = clamp((Q3.tempo - 4) / 6, 0, 1) * (S.paused || S.counting ? 0 : clamp(vel / 6, 0, 1));
   qtRender();
