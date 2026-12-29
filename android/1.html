@@ -5687,13 +5687,13 @@ function applyJerseyBustMorph(body, isFemale){
     const syDown = size.y * 0.13;
     const syUp = size.y * 0.075; // steiler Abfall Richtung Hals
     const sz = size.z * 0.13;
-    const amp = size.z * 0.185;
+    const amp = size.z * 0.135;
 
     const wy = bb.min.y + size.y * 0.28;
     const wz = bb.min.z + size.z * 0.38;
     const wsy = size.y * 0.16;
     const wsz = size.z * 0.18;
-    const waistAmp = -size.z * 0.032; // nur leicht eingezogen
+    const waistAmp = 0.0; // Bauch im Original belassen
 
     for (let i = 0; i < pos.count; i++){
       const bx = base[i*3], by = base[i*3+1], bz = base[i*3+2];
