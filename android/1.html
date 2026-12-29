@@ -1362,7 +1362,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .scn-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-left:6px;font-size:21px}
 #scn-dlg #scn-x,#key-dlg #key-x{flex:0 0 44px;width:44px;padding:0;border:0;background:#f4e1d3;font-size:26px;font-weight:400}
 .scn-seg{display:flex;gap:6px;margin-top:10px}.scn-seg button{flex:1 1 0;min-width:0;padding:4px}
-#scn-dlg .scn-seg [aria-pressed=true],#gender-toggle [aria-pressed=true]{background:#efd6c1;border-color:#c4794a;color:#2c1d13}
+#scn-dlg .scn-seg [aria-pressed=true]{background:#efd6c1;border-color:#c4794a}
+#gender-toggle{gap:0;margin:0;padding:3px;border-radius:999px;background:#f2e0d3;box-sizing:border-box;height:46px}
+#gender-toggle button{border:0;border-radius:999px;background:transparent;color:#4a2b18;display:flex;align-items:center;justify-content:center;box-shadow:none}
+#gender-toggle [aria-pressed=true]{background:#fffcfa;box-shadow:0 2px 8px #6b341422;color:#2c1d13}
 .scn-art{gap:0;margin:0 0 12px;border-radius:999px;background:#f2e0d3}
 #scn-dlg .scn-art button{border:0}
 #scn-dlg .scn-art [aria-pressed=true]{background:#fffcfa;box-shadow:0 2px 8px #6b341422}
@@ -1453,7 +1456,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         </div>
         <div style="flex:1;min-width:0;">
           <label>Fahrer</label>
-          <div id="gender-toggle" class="scn-seg scn-art" role="group" aria-label="Fahrer" style="margin-top:0;height:42px;">
+          <div id="gender-toggle" class="scn-seg" role="group" aria-label="Fahrer">
             <button type="button" data-gender="m" title="Mann" aria-pressed="true"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></svg></button>
             <button type="button" data-gender="f" title="Frau" aria-pressed="false"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></svg></button>
           </div>
@@ -5653,16 +5656,60 @@ function makePonytail(){
   return g;
 }
 function applyJerseyBustMorph(body, isFemale){
-  // Quantized GLB vertices break if computeVertexNormals() is run at runtime.
-  // Restore clean original Jersey mesh/normals so there are zero black artifacts.
   body.traverse(o => {
     if (!o.isMesh || !o.material || o.material.name !== 'Jersey') return;
     const geo = o.geometry;
-    if (geo?.userData?.basePos && geo.attributes?.position){
-      geo.attributes.position.array.set(geo.userData.basePos);
-      geo.attributes.position.needsUpdate = true;
-      delete geo.userData.bustApplied;
+    if (!geo?.attributes?.position) return;
+    const pos = geo.attributes.position;
+    if (!geo.userData.basePos){
+      geo.userData.basePos = new Float32Array(pos.array);
+      geo.computeBoundingBox();
     }
+    if (geo.userData.bustApplied === isFemale) return;
+    const base = geo.userData.basePos;
+    const bb = geo.boundingBox;
+    const size = new THREE.Vector3();
+    bb.getSize(size);
+    const center = new THREE.Vector3();
+    bb.getCenter(center);
+
+    const cx = size.x * 0.165;
+    const cy = bb.min.y + size.y * 0.56;
+    const cz = bb.min.z + size.z * 0.68;
+    const sx = size.x * 0.155;
+    const sy = size.y * 0.165;
+    const sz = size.z * 0.22;
+    const amp = size.z * 0.145;
+
+    for (let i = 0; i < pos.count; i++){
+      const ix = i * 3, iy = ix + 1, iz = ix + 2;
+      const bx = base[ix], by = base[iy], bz = base[iz];
+      if (!isFemale){
+        pos.array[ix] = bx;
+        pos.array[iy] = by;
+        pos.array[iz] = bz;
+        continue;
+      }
+      if (by > bb.min.y + size.y * 0.28 && by < bb.min.y + size.y * 0.86 && bz > center.z){
+        const dxL = (bx + cx) / sx;
+        const dxR = (bx - cx) / sx;
+        const dy = (by - cy) / sy;
+        const dz = (bz - cz) / sz;
+        const wL = Math.exp(-0.5 * (dxL*dxL + dy*dy + dz*dz));
+        const wR = Math.exp(-0.5 * (dxR*dxR + dy*dy + dz*dz));
+        const w = Math.max(wL, wR);
+        pos.array[ix] = bx;
+        pos.array[iy] = by - amp * 0.52 * w;
+        pos.array[iz] = bz + amp * 0.85 * w;
+      } else {
+        pos.array[ix] = bx;
+        pos.array[iy] = by;
+        pos.array[iz] = bz;
+      }
+    }
+    pos.needsUpdate = true;
+    // Wichtig: KEIN computeVertexNormals(), damit die quantisierten INT8-Normalen sauber bleiben
+    geo.userData.bustApplied = isFemale;
   });
 }
 function getGender(){ return localStorage.getItem('qt_gender') === 'f' ? 'f' : 'm'; }
