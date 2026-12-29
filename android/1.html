@@ -5652,26 +5652,62 @@ function makePonytail(){
   g.add(tail, band);
   return g;
 }
-function makeFemaleBust(body){
-  const g = new THREE.Group();
-  g.name = 'femaleBust';
-  let mat = null;
+function applyJerseyBustMorph(body, isFemale){
   body.traverse(o => {
-    if (!mat && o.isMesh && o.material && o.material.name === 'Jersey'){
-      mat = o.material.clone();
+    if (!o.isMesh || !o.material || o.material.name !== 'Jersey') return;
+    const geo = o.geometry;
+    if (!geo?.attributes?.position) return;
+    const pos = geo.attributes.position;
+    if (!geo.userData.basePos){
+      geo.userData.basePos = new Float32Array(pos.array);
+      geo.computeBoundingBox();
     }
+    if (geo.userData.bustApplied === isFemale) return;
+    const base = geo.userData.basePos;
+    const bb = geo.boundingBox;
+    const size = new THREE.Vector3();
+    bb.getSize(size);
+    const center = new THREE.Vector3();
+    bb.getCenter(center);
+
+    const cx = size.x * 0.17;
+    const cy = bb.min.y + size.y * 0.56;
+    const cz = bb.min.z + size.z * 0.68;
+    const sx = size.x * 0.16;
+    const sy = size.y * 0.16;
+    const sz = size.z * 0.22;
+    const amp = size.z * 0.115;
+
+    for (let i = 0; i < pos.count; i++){
+      const ix = i * 3, iy = ix + 1, iz = ix + 2;
+      const bx = base[ix], by = base[iy], bz = base[iz];
+      if (!isFemale){
+        pos.array[ix] = bx;
+        pos.array[iy] = by;
+        pos.array[iz] = bz;
+        continue;
+      }
+      if (by > bb.min.y + size.y * 0.30 && by < bb.min.y + size.y * 0.85 && bz > center.z){
+        const dxL = (bx + cx) / sx;
+        const dxR = (bx - cx) / sx;
+        const dy = (by - cy) / sy;
+        const dz = (bz - cz) / sz;
+        const wL = Math.exp(-0.5 * (dxL*dxL + dy*dy + dz*dz));
+        const wR = Math.exp(-0.5 * (dxR*dxR + dy*dy + dz*dz));
+        const w = Math.max(wL, wR);
+        pos.array[ix] = bx;
+        pos.array[iy] = by - amp * 0.48 * w;
+        pos.array[iz] = bz + amp * 0.88 * w;
+      } else {
+        pos.array[ix] = bx;
+        pos.array[iy] = by;
+        pos.array[iz] = bz;
+      }
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.userData.bustApplied = isFemale;
   });
-  if (!mat) mat = new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.6, metalness: 0 });
-  const geo = new THREE.SphereGeometry(0.068, 18, 14);
-  geo.scale(0.95, 0.85, 1.05);
-  const left = new THREE.Mesh(geo, mat);
-  left.position.set(-0.062, 0.215, 0.335);
-  left.rotation.x = 0.45;
-  const right = new THREE.Mesh(geo, mat);
-  right.position.set(0.062, 0.215, 0.335);
-  right.rotation.x = 0.45;
-  g.add(left, right);
-  return g;
 }
 function getGender(){ return localStorage.getItem('qt_gender') === 'f' ? 'f' : 'm'; }
 function updateGenderToggle(){
@@ -5696,9 +5732,9 @@ function dressGlb(){
   let tail = body.getObjectByName('ponytail');
   if (isFemale && !tail){ tail = makePonytail(); body.add(tail); }
   if (tail) tail.visible = isFemale;
-  let bust = body.getObjectByName('femaleBust');
-  if (isFemale && !bust){ bust = makeFemaleBust(body); body.add(bust); }
-  if (bust) bust.visible = isFemale;
+  const oldBust = body.getObjectByName('femaleBust');
+  if (oldBust) oldBust.removeFromParent();
+  applyJerseyBustMorph(body, isFemale);
   updateGenderToggle();
 }
 document.addEventListener('click', e => {
