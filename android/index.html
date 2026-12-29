@@ -1316,6 +1316,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <style>#hud-menu #btn-exit{position:relative;margin-top:9px}
 #hud-menu #btn-exit::before{content:"";position:absolute;left:8px;right:8px;top:-6px;height:1px;background:#b3927a80;pointer-events:none}</style>
 <style>#hud-menu #btn-wx:disabled{opacity:.45;cursor:default}</style>
+<style>#hud-menu .ctl-sel,#summary-modal .ctl-sel{outline:3px solid #ad4b19!important;outline-offset:-3px}
+#hud-menu .act-btn.ctl-sel{background:#f2dfce!important}</style>
 <style>#qt-loading{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#f6e6d8;color:#4f3d33;font-weight:700}
 #qt-loading div{display:grid;justify-items:center;gap:14px;opacity:0;animation:qt-load-in .2s .4s forwards}
 #qt-loading i{width:44px;height:44px;border-radius:50%;border:5px solid #88342033;border-top-color:#883420;animation:qt-load-spin .9s linear infinite}
@@ -1323,19 +1325,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <style>#avatar-rail .av-meta{display:none!important}</style>
 <style>#scn-btn{grid-column:1/-1;flex:1 0 100%;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;margin-top:8px;padding:6px 12px;border:1px solid #deccbd;border-radius:12px;background:#f5e8dc;color:#4f3d33;font:inherit;text-align:left;cursor:pointer}
 #scn-btn small{display:block;opacity:.75}#scn-mini{width:120px;height:34px;flex:none}
-#scn-dlg{margin:auto;width:min(380px,calc(100% - 20px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:14px;border:0;border-radius:18px;background:#fff5ec;color:#4f3d33;box-shadow:0 16px 40px rgba(36,24,18,.22)}
+#scn-dlg{margin:auto;width:min(390px,calc(100% - 20px));max-height:calc(100dvh - 20px);box-sizing:border-box;padding:16px 14px 14px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22)}
 #scn-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#scn-dlg svg{display:block;width:100%;margin:6px 0 8px;background:#f5e8dc;border-radius:10px}
-#scn-dlg button{min-height:42px;border:1px solid #deccbd;border-radius:10px;background:#fffaf4;color:#4f3d33;font:inherit;font-size:13px;cursor:pointer}
-#scn-dlg [aria-pressed=true]{background:#e8d5c4;border-color:#b3927a;color:#3d2b22;font-weight:600}
-#scn-dlg #scn-ok{width:100%;min-height:46px;margin-top:4px;background:linear-gradient(180deg,#9b3e28,#792c1a);border-color:#792c1a;color:#fff;font-weight:600}
-.scn-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#scn-x{width:40px;min-height:40px}
-.scn-sec{border:1px solid #e4d4c6;border-radius:13px;padding:10px;margin-bottom:10px;background:#fffcf8}
-.scn-sec small{display:block;font-weight:600;font-size:12px;opacity:.82}
-.scn-seg{display:flex;gap:6px;margin-top:6px}.scn-seg button{flex:1;padding:4px}
-.scn-wrap{position:relative}
-.scn-wrap #scn-shape{position:absolute;top:6px;right:6px;min-height:26px;padding:2px 9px;font-size:12px;border-radius:8px;background:#fffaf4e6;border:1px solid #deccbd;color:#4f3d33;font-weight:600}
-.scn-wrap .scn-dice-btn{position:absolute;top:6px;left:6px;width:34px;height:34px;min-height:34px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#fffaf4e6;border:1px solid #deccbd;color:#4f3d33}.scn-wrap .scn-dice-btn[hidden]{display:none}</style>
+#scn-dlg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;border:1px solid #e8d5c6;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#scn-dlg button:focus-visible{outline:2px solid #ad4b19;outline-offset:2px}
+.scn-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-left:6px;font-size:21px}
+#scn-dlg #scn-x{flex:0 0 44px;width:44px;padding:0;border:0;background:#f4e1d3;font-size:26px;font-weight:400}
+.scn-seg{display:flex;gap:6px;margin-top:10px}.scn-seg button{flex:1 1 0;min-width:0;padding:4px}
+#scn-dlg .scn-seg [aria-pressed=true]{background:#efd6c1;border-color:#c4794a}
+.scn-art{gap:0;margin:0 0 12px;border-radius:999px;background:#f2e0d3}
+#scn-dlg .scn-art button{border:0}
+#scn-dlg .scn-art [aria-pressed=true]{background:#fffcfa;box-shadow:0 2px 8px #6b341422}
+.scn-sec{border:1px solid #eeddd0;border-radius:20px;padding:12px 8px 8px;margin-bottom:12px}
+.scn-sec small{display:block;padding-left:8px;font-size:13px;font-weight:700;text-transform:uppercase}
+#scn-big,#scn-prof{display:block;width:100%;height:auto;margin-top:9px;border-radius:12px;background:#f7e0d0}
+#scn-big{background:#f7e0d0 radial-gradient(#d9b9a3 .8px,transparent 1.2px) 0 0/16px 16px}
+.scn-slide{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:4px;padding:0 4px;font-size:13px;font-weight:700}
+.scn-slide input{width:100%;min-width:0;height:36px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.scn-slide input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#eccfbd}
+.scn-slide input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8.5px;border:0;border-radius:50%;background:#a94a2a}
+.scn-slide input::-moz-range-track{height:5px;border-radius:3px;background:#eccfbd}
+.scn-slide input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#a94a2a}
+.scn-slide:has(input:disabled){opacity:.35}
+.scn-slide+.scn-seg{margin-top:2px}
+.scn-ico{width:20px;height:20px;flex:none}
+.scn-seg [aria-pressed=false] .scn-re{display:none}
+#scn-dlg #scn-ok{width:100%;min-height:52px;border:0;background:linear-gradient(180deg,#b55430,#933f24);color:#fff;font-size:17px}
+</style>
 </head>
 <body>
 
@@ -1662,17 +1678,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
-<dialog id="scn-dlg" aria-label="Landschaft und Streckenverlauf">
-  <div class="scn-head"><b>Landschaft und Streckenverlauf</b><button type="button" id="scn-x" aria-label="Schließen">×</button></div>
+<dialog id="scn-dlg" aria-labelledby="scn-title">
+  <div class="scn-head"><b id="scn-title">Landschaft &amp; Strecke</b><button type="button" id="scn-x" aria-label="Schließen">×</button></div>
+  <div class="scn-seg scn-art" data-i="0"><button type="button" data-v="1"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3c2-.5 3 3 5 4s5 1 5 3.5-2 2-1.500 4-1 5.500-4 5.500-3.500-1.500-6-.5-6 0-6-3 .5-3.500-.5-6 .5-3.500 3-4 3-.5 5-3.500z"/></svg>Rundkurs</button><button type="button" data-v="2"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.5 16c4-1 1-7 7-8.5"/></svg>A nach B</button></div>
   <div class="scn-sec">
-    <small>Kurvenprofil</small>
-    <div class="scn-wrap"><svg id="scn-big" viewBox="0 0 300 90" role="img" aria-label="Strecke von oben"></svg><button type="button" id="scn-dice-w" class="scn-dice-btn" title="Neu würfeln" aria-label="Neu würfeln"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:18px;height:18px;margin:0;background:none;border-radius:0" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button><button type="button" id="scn-shape" aria-label="Streckenform wechseln"></button></div>
-    <div class="scn-seg" data-i="0"><button type="button" data-v="1">Rundkurs</button><button type="button" data-v="2">A nach B</button></div>
+    <small>Streckenverlauf</small>
+    <svg id="scn-big" viewBox="0 0 300 90" role="img" aria-label="Strecke von oben"></svg>
+    <div class="scn-slide"><span></span><input type="range" id="scn-wr" aria-label="Streckenverlauf anpassen"><span></span></div>
+    <div class="scn-seg" data-i="3"><button type="button" data-v="1">Gerade</button><button type="button" data-v="2">Bogen</button><button type="button" data-v="0"><span>Zufall</span><svg class="scn-ico scn-re" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-8-8c2 0 3.6.6 5 1.8"/><path d="M12 1.5 14.5 4 12 6.5"/></svg></button></div>
   </div>
   <div class="scn-sec">
-    <small id="scn-hlbl"></small>
-    <div class="scn-wrap"><svg id="scn-prof" viewBox="0 0 300 40" aria-hidden="true"></svg><button type="button" id="scn-dice-h" class="scn-dice-btn" style="top:3px" title="Neu würfeln" aria-label="Neu würfeln"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:18px;height:18px;margin:0;background:none;border-radius:0" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
-    <div class="scn-seg" data-i="1"><button type="button">Wie Training</button><button type="button">Flach</button><button type="button">Hügelig</button><button type="button">Berge</button></div>
+    <small>Höhenprofil</small>
+    <svg id="scn-prof" viewBox="0 0 300 70" aria-hidden="true"></svg>
+    <div class="scn-slide"><span></span><input type="range" id="scn-hr" aria-label="Höhenprofil anpassen"><span></span></div>
+    <div class="scn-seg" data-i="1"><button type="button" data-v="0">Training</button><button type="button" data-v="1">Flach</button><button type="button" data-v="2"><span>Zufall</span><svg class="scn-ico scn-re" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-8-8c2 0 3.6.6 5 1.8"/><path d="M12 1.5 14.5 4 12 6.5"/></svg></button></div>
   </div>
   <button type="button" id="scn-ok">Übernehmen</button>
 </dialog>
@@ -2075,7 +2094,6 @@ async function connectBike(other = false){
   }
 }
 
-const DEFAULT_MAP = { c12: 'up', c6: 'up', c7: 'down', c5: 'down' };
 function decodeClick(v){
   if (v.byteLength < 3 || v.getUint8(0) !== 0x23) return null;
   let i = 1, mask = null;
@@ -2088,6 +2106,100 @@ function decodeClick(v){
   if (mask === null) return null;
   const pressed = []; for (let k = 0; k < 32; k++) if (Math.floor(mask / Math.pow(2, k)) % 2 === 0) pressed.push('c' + k);
   return { pressed };
+}
+
+/* ===== Rechter Clicker: Bedienung während der Fahrt ===== */
+const CTL = { long: 600, close: 8000, lock: 1500, sel: null, timer: null, lockUntil: 0 };
+const ctlBar = () => document.querySelector('.hud-actions');
+const ctlMenuOpen = () => ctlBar().classList.contains('open');
+const ctlSumOpen = () => !$('summary-modal').classList.contains('hidden');
+const ctlItems = () => [...$(ctlSumOpen() ? 'summary-modal' : 'hud-menu').querySelectorAll('button')]
+  .filter(b => b.getClientRects().length && b.id !== 'btn-ride-bt' && b.id !== 'btn-glb-upload');
+function ctlSelect(el){
+  CTL.sel?.classList.remove('ctl-sel');
+  CTL.sel = el || null;
+  if (el){ el.classList.add('ctl-sel'); el.scrollIntoView({ block: 'nearest' }); }
+}
+// dir: -1 = hoch (A), 1 = runter (B)
+function ctlMove(dir){
+  const list = ctlItems(); if (!list.length) return;
+  const i = list.indexOf(CTL.sel);
+  // ohne sichtbaren Rahmen zeigt der erste Druck ihn nur an
+  ctlSelect(list[i < 0 ? 0 : (i + dir + list.length) % list.length]);
+}
+function ctlRestartClose(){
+  clearTimeout(CTL.timer);
+  if (!ctlMenuOpen()) return;
+  CTL.timer = setTimeout(() => {
+    // Desktop: solange die Maus auf dem Menü ist, bleibt es offen
+    if (matchMedia('(hover: hover)').matches && $('hud-menu').matches(':hover')) return ctlRestartClose();
+    ctlBar().classList.remove('open');
+  }, CTL.close);
+}
+{
+  let was = false;
+  // greift für jeden Weg, das Menü zu öffnen oder zu schließen (Touch, Clicker, Code)
+  new MutationObserver(() => {
+    const open = ctlMenuOpen(); if (open === was) return; was = open;
+    if (open) ctlRestartClose();
+    else { clearTimeout(CTL.timer); CTL.lockUntil = Date.now() + CTL.lock; if (!ctlSumOpen()) ctlSelect(null); }
+  }).observe(ctlBar(), { attributes: true, attributeFilter: ['class'] });
+  for (const ev of ['pointerdown', 'pointerup', 'touchmove', 'wheel']) $('hud-menu').addEventListener(ev, ctlRestartClose, { passive: true });
+  // nach dem Verlassen mit der Maus laufen wieder volle 8 s
+  $('hud-menu').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ctlRestartClose(); });
+  new MutationObserver(() => { if (!ctlSumOpen()) ctlSelect(null); }).observe($('summary-modal'), { attributes: true, attributeFilter: ['class'] });
+}
+function ctlPlusShort(){
+  if (ctlSumOpen() || ctlMenuOpen()){
+    const el = CTL.sel;
+    if (!el || !ctlItems().includes(el)) return ctlMove(1);
+    ctlRestartClose();
+    el.click();
+    if (el.id === 'btn-exit'){
+      ctlBar().classList.remove('open');
+      if (ctlSumOpen()) ctlSelect(ctlItems()[0]);
+    }
+  } else if (S.running) $('btn-pause').click();
+}
+function ctlPlusLong(){
+  if (!S.running || ctlSumOpen()) return;
+  if (ctlMenuOpen()){ ctlBar().classList.remove('open'); return; }
+  ctlBar().classList.add('open');
+  ctlSelect($('btn-exit'));
+}
+function ctlChatToggle(){
+  if (ctlSumOpen() || ctlMenuOpen()) return;
+  if (chatBox.hidden) roomChatControllerB();
+  else setRoomChatOpen(false); // bricht Diktat ab und verwirft den Entwurf, sendet nichts
+}
+function ctlHold(X, k, long, short){
+  const h = { short, done: false };
+  h.timer = setTimeout(() => { h.done = true; long(); }, CTL.long);
+  X.holds[k] = h;
+}
+function ctlPress(X, k){
+  if (k === 'c12') return ctlHold(X, k, ctlPlusLong, ctlPlusShort);
+  const nav = ctlMenuOpen() || ctlSumOpen();
+  if (nav){
+    if (k === 'c4'){ ctlMove(-1); ctlRestartClose(); }
+    else if (k === 'c5'){ ctlMove(1); ctlRestartClose(); }
+    return; // Y und Z sind gesperrt
+  }
+  if (Date.now() < CTL.lockUntil) return;
+  if (k === 'c4'){ if (S.running) greet(); }
+  else if (k === 'c5') ctlHold(X, k, ctlChatToggle, () => { if (!ctlMenuOpen() && !ctlSumOpen() && (!chatBox.hidden || chatB)) roomChatControllerB(); });
+  else if (k === 'c6') safeShift(1);
+  else if (k === 'c7') safeShift(-1);
+}
+function ctlRelease(X, k){
+  const h = X.holds?.[k]; if (!h) return;
+  delete X.holds[k];
+  clearTimeout(h.timer);
+  if (!h.done) h.short();
+}
+function ctlClear(X){
+  Object.values(X.holds || {}).forEach(h => clearTimeout(h.timer));
+  X.holds = {}; X.downAt = {};
 }
 
 async function writeCtrl(X, arr){
@@ -2107,6 +2219,7 @@ async function connectClick(X, btnId, metaId){
     X.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
       X.connected = false; X.kaBusy = false; clearInterval(X.timer);
+      ctlClear(X);
       $(btnId).classList.remove('ok');
     });
     // Beim ersten Kontakt trennt der Controller manchmal mitten im Einrichten:
@@ -2126,6 +2239,7 @@ async function connectClick(X, btnId, metaId){
 
       await gatt(() => X.notify.startNotifications(), X.label);
       X.prevKeys = [];
+      ctlClear(X);
       // nach einem Wiederholversuch darf nur ein Tasten-Empfänger hängen
       if (X.onKey) X.keyChar.removeEventListener('characteristicvaluechanged', X.onKey);
       X.keyChar = X.notify;
@@ -2134,14 +2248,12 @@ async function connectClick(X, btnId, metaId){
         const d = decodeClick(v);
         if (!d) return;
         const prev = X.prevKeys || []; X.prevKeys = d.pressed;
-        const newly = d.pressed.filter(k => !prev.includes(k));
-        if (!newly.length || now - X.lastKey < 280) return;
-        for (const k of newly){
-          if (k === 'c4' && X === C_RIGHT){ X.lastKey = now; if (S.running) greet(); break; } // A: winken + Spruch
-          if (k === 'c5' && X === C_RIGHT){ X.lastKey = now; roomChatControllerB(); break; }
-          const act = DEFAULT_MAP[k];
-          if (act === 'up'){ X.lastKey = now; safeShift(1); break; }
-          if (act === 'down'){ X.lastKey = now; safeShift(-1); break; }
+        if (X !== C_RIGHT) return; // der linke Controller ist nicht belegt
+        for (const k of prev) if (!d.pressed.includes(k)) ctlRelease(X, k);
+        for (const k of d.pressed){
+          if (prev.includes(k) || now - (X.downAt[k] || 0) < 200) continue; // Prellen abfangen
+          X.downAt[k] = now;
+          ctlPress(X, k);
         }
       };
       X.notify.addEventListener('characteristicvaluechanged', X.onKey);
@@ -2223,6 +2335,7 @@ $('qt-bt-reset').addEventListener('click', () => {
   Object.assign(T, { dev:null, ctrl:null, connected:false, shiftTimer:null });
   for (const controller of [C_RIGHT, C_LEFT]){
     clearInterval(controller.timer);
+    ctlClear(controller);
     Object.assign(controller, { dev:null, notify:null, sync:null, write:null, connected:false, isNew:false, lastKey:0, timer:null });
   }
   S.live = false;
@@ -2365,7 +2478,7 @@ const PRESETS = {
 function cloneCfg(c){ return JSON.parse(JSON.stringify(c)); }
 function sanitizeCfg(c){
   const out = sanitizeBase(c), scale = Math.round(Number(c && c.scale));
-  if (Array.isArray(c?.scn) && (c.scn.length === 3 || c.scn.length === 4) && c.scn.every(Number.isFinite)) out.scn = c.scn.map(Math.round);
+  if (Array.isArray(c?.scn) && c.scn.length >= 3 && c.scn.length <= 9 && c.scn.every(Number.isFinite)) out.scn = c.scn.map(Math.round);
   if (scale > 10 && scale <= 300 && scale !== 100 && Array.isArray(c.segments) && c.segments.length){
     out.scale = scale;
     out.segments.forEach((s, i) => {
@@ -2577,7 +2690,7 @@ function scnPath(sc, w, h){
   return d + 'Z';
 }
 const scnSvg = d => `<path d="${d}" fill="none" stroke="#a63d1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-const SCN_GEL = ['Wie Training', 'Flach', 'Hügelig', 'Berge'];
+const SCN_GEL = ['Wie Training', 'Flach', 'Zufall', 'Zufall'];
 function scnDraw(){
   const sc = scnMake(edDraft);
   $('scn-mini').innerHTML = scnSvg(scnPath(sc, 120, 34));
@@ -2590,42 +2703,86 @@ function scnShow(){
     let d = '';
     for (let i = 0; i <= 100; i++) d += (i ? 'L' : 'M') + (18 + i / 100 * 264).toFixed(1) + ' ' + (45 - sc.W(i * 20)).toFixed(1);
     const y0 = (45 - sc.W(0)).toFixed(1), y1 = (45 - sc.W(2000)).toFixed(1);
-    const tag = (x, y, t) => `<circle cx="${x}" cy="${y}" r="8" fill="#883420"/><text x="${x}" y="${y}" fill="#fff" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central">${t}</text>`;
-    return scnSvg(d) + tag(14, y0, 'A') + tag(286, y1, 'B');
+    const tag = (x, y, t) => `<circle cx="${x}" cy="${y}" r="11" fill="#a94a2a"/><text x="${x}" y="${y}" fill="#fff" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+    return scnSvg(d) + tag(18, y0, 'A') + tag(282, y1, 'B');
   };
   $('scn-big').innerHTML = sc.loop ? scnSvg(scnPath(sc, 300, 90)) : abSvg();
   const trainProf = () => {
     const segs = edDraft.segments || [];
-    if (!segs.length) return 'M0 20H300';
+    if (!segs.length) return 'M0 35H300';
     const len = s => Math.max(40, s.mode === 'time' ? s.amount * 8 : s.amount);
     const val = (s, v) => s.targetType === 'watt' ? v / ftp : .65 + v * .05;
     const pts = segs.map(s => [len(s), val(s, s.startVal), val(s, s.profile === 'ramp' ? s.endVal : s.startVal)]);
     const total = pts.reduce((a, p) => a + p[0], 0) || 1;
     const all = pts.flatMap(p => [p[1], p[2]]), lo = Math.min(...all), hi = Math.max(...all), span = hi - lo;
-    const toY = v => span < 1e-4 ? 20 : 34 - ((v - lo) / span) * 28;
+    const toY = v => span < 1e-4 ? 35 : 35 - ((v - (lo + hi) / 2) / span) * 28 * sc.steep;
     let x = 0, d = '';
     for (const [l, v0, v1] of pts){
       const x1 = x + l / total * 300;
-      d += `M${x.toFixed(1)} ${toY(v0).toFixed(1)}L${x1.toFixed(1)} ${toY(v1).toFixed(1)}`;
+      d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${toY(v0).toFixed(1)}L${x1.toFixed(1)} ${toY(v1).toFixed(1)}`;
       x = x1;
     }
     return d;
   };
-  $('scn-prof').innerHTML = sc.gel > 1 ? scnSvg(scnLine(sc.H, 300, 40, 1.2)) : sc.gel === 1 ? scnSvg('M0 20H300') : scnSvg(trainProf());
-  $('scn-hlbl').textContent = sc.gel ? 'Höhenprofil' : 'Höhen folgen deinem Training';
-  document.querySelectorAll('.scn-seg[data-i]').forEach(row => [...row.children].forEach((b, i) => b.setAttribute('aria-pressed', String((b.dataset.v != null ? +b.dataset.v : i) === (scnEdit[row.dataset.i] || 0)))));
-  const shNames = sc.loop ? ['Zufällige Form', 'Rund', 'Oval'] : ['Zufall', 'Gerade', 'Bogen'];
-  $('scn-shape').textContent = shNames[sc.shape || 0] + ' →';
-  $('scn-dice-w').hidden = (sc.shape || 0) > 0;
-  $('scn-dice-h').hidden = sc.gel <= 1;
-  if (sc.real){ $('scn-big').innerHTML = scnSvg('M' + realLoop(sc.seed, sc.shape).map(p => (150 + p.x * .11).toFixed(1) + ' ' + (45 + p.z * .11).toFixed(1)).join('L') + 'Z'); }
+  const prof = sc.gel > 1 ? scnLine(sc.H, 300, 70, 1.7) : sc.gel === 1 ? Array.from({ length: 101 }, (_, i) => (i ? 'L' : 'M') + i * 3 + ' ' + (35 - 26 * (2 * (sc.loop ? sc.lapRise : sc.rise)(i / 100) - sc.rise(1))).toFixed(1)).join('') : trainProf();
+  $('scn-prof').innerHTML = `<path d="${prof}L300 70L0 70Z" fill="#a63d1c" fill-opacity=".18"/>` + scnSvg(prof);
+  const on = { 0: scnEdit[0], 1: Math.min(scnEdit[1], 2), 3: scnEdit[3] || 0 };
+  document.querySelectorAll('.scn-seg[data-i]').forEach(row => [...row.children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === on[row.dataset.i]))));
+  // beim Rundkurs heißen die festen Formen anders
+  const form = document.querySelector('.scn-seg[data-i="3"]').children;
+  form[0].textContent = sc.loop ? 'Rund' : 'Gerade'; form[1].textContent = sc.loop ? 'Oval' : 'Bogen';
+  const set = (id, min, max, step, value, left, right, off) => {
+    const el = $(id); Object.assign(el, { min, max, step, disabled: !!off }); el.value = value;
+    el.previousElementSibling.textContent = left; el.nextElementSibling.textContent = right;
+  };
+  const sh = sc.shape, turn = sc.loop && sh === 1;
+  const names = sh === 0 ? ['Sanft', 'Kurvig'] : sc.loop ? (sh === 1 ? ['Linksrum', 'Rechtsrum'] : ['Gestaucht', 'Gestreckt']) : sh === 1 ? ['Links', 'Rechts'] : ['Schwach', 'Stark'];
+  set('scn-wr', turn ? 0 : -100, 100, turn ? 100 : 5, scnEdit[5] || 0, ...names);
+  if (sc.gel > 1) set('scn-hr', 0, 100, 5, sc.mix * 100, 'Hügelig', 'Berge');
+  else if (sc.gel) set('scn-hr', -100, 100, 5, scnEdit[8] || 0, 'Bergab', 'Bergauf');
+  else set('scn-hr', -100, 100, 5, scnEdit[6] || 0, 'Flacher', 'Steiler');
+  if (sc.real){ $('scn-big').innerHTML = scnSvg('M' + realLoop(sc.seed, sc.shape, sc.r).map(p => (150 + p.x * .11).toFixed(1) + ' ' + (45 + p.z * .11).toFixed(1)).join('L') + 'Z'); }
+  if (sc.loop && sc.shape === 1){ // Pfeil zeigt die Fahrtrichtung
+    const x = sc.mirror ? 1 : -1;
+    $('scn-big').innerHTML += `<path d="M${150 - 5 * x} 3L${150 + 6 * x} 10L${150 - 5 * x} 17" fill="none" stroke="#a63d1c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
 }
 $('scn-btn').addEventListener('click', () => { scnEdit = [...scnOf(edDraft)]; if (scnEdit[0] === 0) scnEdit[0] = 2; else if (scnEdit[0] === 3) scnEdit[0] = 1; scnShow(); $('scn-dlg').showModal(); });
-document.querySelectorAll('.scn-seg[data-i]').forEach(row => [...row.children].forEach((b, i) => b.addEventListener('click', () => { const v = b.dataset.v != null ? +b.dataset.v : i; if (row.dataset.i === '0' && scnEdit[0] !== v) scnEdit[3] = 0; scnEdit[row.dataset.i] = v; scnShow(); })));
-$('scn-shape').addEventListener('click', () => { scnEdit[3] = ((scnEdit[3] || 0) + 1) % 3; scnShow(); });
-document.querySelectorAll('.scn-dice-btn').forEach(b => b.addEventListener('click', () => { scnEdit[2] = Math.floor(Math.random() * 100000); scnShow(); }));
+const scnSeed = () => Math.floor(Math.random() * 100000);
+// Höhen festhalten, bevor sich an der Strecke etwas ändert
+function scnKeepH(){
+  if (scnEdit[4] != null) return;
+  scnEdit[4] = scnEdit[0] !== 1 && scnEdit[3] ? -(scnEdit[2] + 1) : scnEdit[2];
+}
+document.querySelectorAll('.scn-seg[data-i] button').forEach(b => b.addEventListener('click', () => {
+  const i = +b.parentElement.dataset.i, v = +b.dataset.v, active = b.getAttribute('aria-pressed') === 'true';
+  if (i === 1){
+    if (v < 2){ scnEdit[1] = v; }
+    else if (!active){
+      scnKeepH(); // nur umschalten, nichts neu würfeln
+      scnEdit[7] ??= 50; scnEdit[1] = scnEdit[7] < 50 ? 2 : 3;
+    } else { scnKeepH(); scnEdit[4] = scnSeed(); }
+  } else if (!active){
+    scnKeepH(); scnEdit[i] = v; if (i === 0) scnEdit[3] = 0;
+    scnEdit[5] = 0; // der Regler bedeutet bei jeder Form etwas anderes
+  } else if (i === 3 && v === 0){
+    scnKeepH(); scnEdit[2] = scnSeed();
+  }
+  scnShow();
+}));
+$('scn-wr').addEventListener('input', e => { scnKeepH(); scnEdit[5] = +e.target.value; scnShow(); });
+$('scn-hr').addEventListener('input', e => {
+  const v = +e.target.value; scnKeepH();
+  if (scnEdit[1] > 1){ scnEdit[7] = v; scnEdit[1] = v < 50 ? 2 : 3; }
+  else if (scnEdit[1] === 1){ scnEdit[5] ||= 0; scnEdit[6] ||= 0; scnEdit[7] ??= 50; scnEdit[8] = v; }
+  else scnEdit[6] = v;
+  scnShow();
+});
 $('scn-x').addEventListener('click', () => $('scn-dlg').close());
-$('scn-ok').addEventListener('click', () => { edDraft.scn = scnEdit.slice(0, scnEdit[3] ? 4 : 3); $('scn-dlg').close(); scnDraw(); edCheckSoon(); });
+$('scn-ok').addEventListener('click', () => { scnEdit[3] = scnEdit[3] || 0;
+  if (scnEdit.length > 5){ scnKeepH(); scnEdit[5] ||= 0; }
+  if (scnEdit.length > 7) scnEdit[6] ||= 0;
+  edDraft.scn = scnEdit.slice(0, scnEdit.length > 4 ? scnEdit.length : scnEdit[3] ? 4 : 3); $('scn-dlg').close(); scnDraw(); edCheckSoon(); });
 
 function renderEditorList(){
   scnDraw();
@@ -5265,24 +5422,36 @@ function initStand(model, wrapper){
   const bones = legs.flatMap(l => [l.knee, l.ankle]).map(o => ({ o, y:o.position.y }));
   const parts = legs.flatMap(l => [...l.hip.children.filter(c => c !== l.knee), ...l.knee.children.filter(c => c !== l.ankle)])
     .map(o => ({ o, y:o.position.y, sy:o.scale.y }));
-  return { model, wrapper, legs, body, arms, saved, bones, parts, k:0 };
+  return { model, wrapper, legs, body, arms, saved, bones, parts, k:0, tier:0, aero:0 };
 }
 const xAngle = q => 2 * Math.atan2(q.x, q.w);
 function stretchLegs(st, f){
   for (const b of st.bones) b.o.position.y = b.y * f;
   for (const p of st.parts){ p.o.position.y = p.y * f; p.o.scale.y = p.sy * f; }
 }
-function poseStand(dt, phase, on){
+/* Sporthaltung: ab 20 km/h leicht nach vorne, ab 30 km/h tief in den Unterlenker */
+const AERO_KMH = [20, 30];          // Schwellen
+const AERO_WINKEL = [0, .11, .24];  // Vorbeuge je Stufe (rad): normal, sportlich, sehr sportlich
+function poseStand(dt, phase, on, kmh){
   const st = stand; if (!st) return;
+  // 1 km/h Hysterese, damit die Haltung an der Schwelle nicht flattert
+  while (st.tier < 2 && kmh >= AERO_KMH[st.tier]) st.tier++;
+  while (st.tier > 0 && kmh < AERO_KMH[st.tier - 1] - 1) st.tier--;
+  st.aero += (st.tier - st.aero) * Math.min(1, dt * 2.5); // weicher Übergang
   st.k += ((on ? 1 : 0) - st.k) * Math.min(1, dt * 3);
   const k = st.k < .002 ? 0 : st.k, s = Math.sin(phase);
   st.wrapper.rotation.z = .1 * k * s;
   for (const a of st.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); }
   stretchLegs(st, 1);
-  if (!k) return;
+  const aero = st.aero * (1 - k); // im Wiegetritt aufrecht wie bisher
+  if (!k && aero < .002) return;
+  const i0 = Math.min(1, Math.floor(aero)), drop = clamp(aero - 1, 0, 1);
+  const bend = AERO_WINKEL[i0] + (AERO_WINKEL[i0 + 1] - AERO_WINKEL[i0]) * (aero - i0);
   const up = k * (.15 - .025 * Math.cos(2 * phase)), fwd = k * .13, side = k * .022 * s;
   st.body.position.x += side; st.body.position.y += up; st.body.position.z += fwd;
-  st.body.quaternion.multiply(_stQ.setFromEuler(_stE.set(.08 * k, 0, -.05 * k * s)));
+  st.body.quaternion.multiply(_stQ.setFromEuler(_stE.set(.08 * k + bend, 0, -.05 * k * s)));
+  st.body.position.z -= .03 * drop; // Gesäss etwas nach hinten
+  if (k){
   st.model.updateMatrixWorld(true);
   const local = o => st.model.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
   // erst alle Zielpunkte aus der unveränderten Animation lesen, dann strecken
@@ -5302,10 +5471,13 @@ function poseStand(dt, phase, on){
     l.knee.quaternion.setFromAxisAngle(_stX, shin - thigh);
     l.ankle.quaternion.setFromAxisAngle(_stX, foot + tip - shin);
   }
+  }
   const inv = st.body.quaternion.clone().invert();
   for (const a of st.arms){
     const shoulder = a.node.position.clone().applyQuaternion(st.body.quaternion).add(st.body.position);
-    const aim = a.grip.clone().sub(shoulder).applyQuaternion(inv);
+    const aim = a.grip.clone().sub(shoulder);
+    aim.y -= .055 * drop; // Hände greifen tiefer (Unterlenker)
+    aim.applyQuaternion(inv);
     a.node.scale.setScalar(clamp(aim.length() / a.rest.length(), .9, 1.12));
     a.node.quaternion.setFromUnitVectors(a.rest.clone().normalize(), aim.normalize());
   }
@@ -6891,9 +7063,9 @@ function prepareRideRelief(){
   endSet(sc.endless ? sc : null);
   if (sc.endless) return; // die endlose Strecke bringt ihre Höhen selbst mit
   realSet(null); // Höhen und Straßenbett immer in der unverzogenen Welt berechnen
-  const y = sc.gel === 1 ? new Array(N).fill(0) : rideHeights();
+  const y = sc.gel === 1 ? Array.from({ length: N }, (_, i) => 30 * sc.lapRise(((i * DS - Q3.off) / (N * DS) % 1 + 1) % 1)) : rideHeights().map(v => sc.gel ? v : v * sc.steep);
   const flatY = baseY.reduce((a, b) => a + b, 0) / N * .2;
-  y.forEach((v, i) => goalY[i] = sc.gel === 1 ? flatY : baseY[i] * .2 + v);
+  y.forEach((v, i) => goalY[i] = sc.gel === 1 ? flatY + v : baseY[i] * .2 + v);
   trackPts.forEach((p, i) => { p.y = goalY[i]; });
   trackTan.forEach((t, i) => t.subVectors(trackPts[(i + 1) % N], trackPts[(i - 1 + N) % N]).normalize());
   for (const m of movers) m.set(m.y + (trackPts[m.i].y - baseY[m.i]) * m.w);
@@ -6936,18 +7108,32 @@ function scnMake(cfg){
     const w = parts.map(([amp, len]) => { const L = len * (.75 + rnd() * .5); return [amp * (.7 + rnd() * .6), 2 * Math.PI / (loop ? LAP_M / Math.max(1, Math.round(LAP_M / L)) : L), rnd() * 6.283]; });
     return s => w.reduce((v, [amp, f, ph]) => v + amp * Math.sin(f * s + ph), 0);
   };
-  const W = !loop && shape === 1 ? () => 0 : !loop && shape === 2 ? s => 26 * Math.sin(s * Math.PI / 1000) : sum([[20, 420], [9, 260]]);
-  return { endless: !loop && isReal, real: loop && isReal, seed, shape, loop, gel, W, H: sum(gel === 3 ? [[11, 420], [3, 170]] : gel === 2 ? [[4, 230], [1.5, 110]] : [[0, 500]]) };
+  const r = (raw[5] || 0) / 100, steep = 2 ** ((raw[6] || 0) / 100), mix = clamp((raw[7] ?? (gel === 3 ? 100 : 0)) / 100, 0, 1);
+  const stretch = 2 ** (r * .8), bend = 2 ** (r * .6);
+  const tilt = gel === 1 ? clamp((raw[8] || 0) / 100, -1, 1) : 0, mirror = loop && shape === 1 && r >= .5;
+  // erst gleichmäßig steiler, ab der halben Reglerstrecke zum Ende hin immer steiler
+  const rise = q => Math.sign(tilt) * Math.min(Math.abs(tilt) * 2, 1) * q ** (1 + Math.max(0, Math.abs(tilt) * 2 - 1) * 2);
+  // Rundkurs: am Rundenende wieder sanft zurück auf die Starthöhe
+  const lapRise = u => u < .85 ? rise(u / .85) : rise(1) * (1 - (x => x * x * (3 - 2 * x))((u - .85) / .15));
+  const W = !loop && shape === 1 ? s => -r * 35 * Math.sin(s * Math.PI / 2000) : !loop && shape === 2 ? s => 26 * bend * Math.sin(s * Math.PI / 1000) : sum([[20, 420 / stretch], [9, 260 / stretch]]);
+  const lerp = (a, b) => a + (b - a) * mix;
+  const hseed = raw[4] == null ? seed : Math.abs(raw[4]);
+  const H = () => {
+    const own = raw[4]; // fehlt bei alten Trainings, negativ = alte A-nach-B-Variante ohne Vorlauf
+    if (own != null){ t = Math.abs(own) + (own < 0 ? 0 : 1); if (own >= 0) for (let i = 0; i < 6; i++) rnd(); }
+    return sum(gel > 1 ? [[lerp(4, 11), lerp(230, 420)], [lerp(1.5, 3), lerp(110, 170)]] : [[0, 500]]);
+  };
+  return { endless: !loop && isReal, real: loop && isReal, seed, shape, loop, gel, W, H: H(), r, steep, mix, hseed, tilt, mirror, rise, lapRise };
 }
 /* ===== Echte Kurven: die normale Welt wird einmal auf die neue Streckenform gezogen. Nur x/z, Höhen bleiben wie gehabt. ===== */
-function realLoop(seed, shape = 0){
+function realLoop(seed, shape = 0, r = 0){
   const M = 2000, ph = k => (seed * k % 628) / 100;
   const pts = Array.from({ length: M + 1 }, (_, i) => {
     const a = i / M * 2 * Math.PI;
     if (shape === 1) return [Math.sin(a) * 320, Math.cos(a) * 320];
-    if (shape === 2) return [Math.sin(a) * 420, Math.cos(a) * 210];
-    const r = 1 + .13 * Math.sin(5 * a + ph(7)) + .05 * Math.sin(8 * a + ph(13));
-    return [(Math.sin(a) * 340 + Math.sin(a * 2) * 55) * r, (Math.cos(a) * 290 + Math.cos(a * 3) * 30) * r];
+    if (shape === 2) return [Math.sin(a) * 420 * 2 ** (r / 2), Math.cos(a) * 210 / 2 ** (r / 2)];
+    const k = 1 + r * .8, w = 1 + k * (.13 * Math.sin(5 * a + ph(7)) + .05 * Math.sin(8 * a + ph(13)));
+    return [(Math.sin(a) * 340 + Math.sin(a * 2) * 55 * k) * w, (Math.cos(a) * 290 + Math.cos(a * 3) * 30 * k) * w];
   });
   const len = [0];
   for (let i = 1; i <= M; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -6961,8 +7147,8 @@ function realLoop(seed, shape = 0){
   });
 }
 // Liefert für jeden Punkt der alten Welt seinen neuen Platz und die Drehung dort
-function realMapper(seed, shape = 0){
-  const to = realLoop(seed, shape), from = trackPts.map(p => p.clone()), cache = new Map();
+function realMapper(seed, shape = 0, r = 0){
+  const to = realLoop(seed, shape, r), from = trackPts.map(p => p.clone()), cache = new Map();
   const head = (l, i) => Math.atan2(l[(i + 1) % N].z - l[(i - 1 + N) % N].z, l[(i + 1) % N].x - l[(i - 1 + N) % N].x);
   const turn = from.map((_, i) => { const d = head(to, i) - head(from, i); return Math.atan2(Math.sin(d), Math.cos(d)); });
   return { to, at(x, z){
@@ -6985,12 +7171,12 @@ function realMapper(seed, shape = 0){
 let realKey = null, realUndo = [];
 const realMaps = new Map(); // Umrechnung je Streckenform nur einmal ausrechnen
 function realSet(sc){
-  const key = sc ? sc.seed + '/' + (sc.shape || 0) : null;
+  const key = sc ? sc.seed + '/' + (sc.shape || 0) + '/' + sc.r : null;
   if (key === realKey) return;
   realKey = key;
   realUndo.forEach(f => f()); realUndo = [];
   if (sc){
-    if (!realMaps.has(key)) realMaps.set(key, realMapper(sc.seed, sc.shape || 0));
+    if (!realMaps.has(key)) realMaps.set(key, realMapper(sc.seed, sc.shape || 0, sc.r));
     const map = realMaps.get(key), up = new THREE.Vector3(0, 1, 0);
     const atOrigin = o => o.position.x ** 2 + o.position.z ** 2 < .01 && Math.abs(o.rotation.x) + Math.abs(o.rotation.y) + Math.abs(o.rotation.z) < 1e-6;
     const visit = o => {
@@ -7036,9 +7222,9 @@ function realSet(sc){
   trackTan.forEach((v, i) => v.subVectors(trackPts[(i + 1) % N], trackPts[(i - 1 + N) % N]).normalize());
 }
 /* ===== A nach B, Schritt 1: endlose Straße mit Gelände. Die Richtung bleibt unter 1,1 rad, so kreuzt sie sich nie. ===== */
-function endMake(seed, gel, shape = 0){
+function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
   const BACK = 40, ROWS = 40, ph = k => (seed * k % 628) / 100, pts = [new THREE.Vector3()];
-  const amp = gel === 3 ? 3 : gel === 2 ? 1 : 0;
+  const amp = gel > 1 ? 1 + 2 * mix : 0, hPh = k => (hseed * k % 628) / 100, own = hseed !== seed ? hPh(11) : 0;
   let profile = null;
   if (gel === 0 && routeCfg.segments?.length){
     const slope = [];
@@ -7052,12 +7238,12 @@ function endMake(seed, gel, shape = 0){
     let h = 0;
     const raw = slope.map(e => h += (e - mean) * .14 * DS);
     const smooth = raw.map((_, i) => { let a = 0; for (let j = -8; j <= 8; j++) a += raw[((i + j) % M + M) % M]; return a / 17; });
-    profile = smooth.map(y => 40 * Math.tanh((y - smooth[0]) / 40));
+    profile = smooth.map(y => 40 * Math.tanh((y - smooth[0]) * steep / 40));
   }
-  const height = (i, s) => profile ? profile[((i - BACK) % profile.length + profile.length) % profile.length] : amp * (7 * Math.sin(s / 170 + ph(3)) + 3 * Math.sin(s / 71));
+  const height = (i, s) => gel === 1 ? 60 * (rise(1) * Math.floor(Math.max(0, s - BACK * DS) / 2000) + rise(Math.max(0, s - BACK * DS) / 2000 % 1)) : profile ? profile[((i - BACK) % profile.length + profile.length) % profile.length] : amp * (7 * Math.sin(s / 170 + hPh(3)) + 3 * Math.sin(s / 71 + own));
   const point = i => {
     while (pts.length <= i + 1){
-      const s = pts.length * DS, p = pts[pts.length - 1], h = shape === 1 ? 0 : shape === 2 ? .55 * Math.sin(s * Math.PI / 1000) : .6 * Math.sin(s / 97 + ph(7)) + .3 * Math.sin(s / 43 + ph(13)) + .2 * Math.sin(s / 263 + ph(29));
+      const s = pts.length * DS, z = s * 2 ** (r * .8), p = pts[pts.length - 1], h = shape === 1 ? -r * .8 * Math.cos(s * Math.PI / 2000) : shape === 2 ? .55 * 2 ** (r * .6) * Math.sin(s * Math.PI / 1000) : .6 * Math.sin(z / 97 + ph(7)) + .3 * Math.sin(z / 43 + ph(13)) + .2 * Math.sin(z / 263 + ph(29));
       pts.push(new THREE.Vector3(p.x + Math.sin(h) * DS, height(pts.length, s), p.z + Math.cos(h) * DS));
     }
     return pts[i];
@@ -7266,19 +7452,36 @@ function endBorrow(to){ // Himmel, Licht, Wetter, Tor und Fahrer in die sichtbar
   if (to !== scene) sunFlare.position.copy(GFX.uSunDir.value).multiplyScalar(900).add(cam.position); // Leuchtschein reist mit
 }
 function endSet(sc){
-  const key = sc ? sc.seed + '/' + sc.gel + '/' + (sc.shape || 0) + (sc.gel ? '' : JSON.stringify(routeCfg.segments)) : null;
+  const key = sc ? [sc.seed, sc.gel, sc.shape, sc.r, sc.steep, sc.mix, sc.hseed, sc.tilt].join('/') + (sc.gel ? '' : JSON.stringify(routeCfg.segments)) : null;
   if (key === endKey) return;
   endKey = key;
   if (endless) endBorrow(scene);
   KIT.rim.value = sc ? 0 : .85; // die endlose Strecke hat keinen Weltrand
-  endless = sc ? endMake(sc.seed, sc.gel, sc.shape || 0) : null;
+  endless = sc ? endMake(sc) : null;
   applyEnvironment(); // Sonnenstand sofort passend zur Welt
 }
-let scnKey = '', scn;
+let scnKey = '', scn, qtMirror = false, qtMirrorAt = 0;
+function mirrorSet(on){
+  qtMirror = on; qtMirrorAt = 0;
+  $('c3').style.transform = on ? 'scaleX(-1)' : '';
+}
+function mirrorTextures(ts){
+  if (ts < qtMirrorAt) return;
+  qtMirrorAt = ts + 200;
+  scene.traverse(o => {
+    for (const m of [o.material].flat()){
+      const t = m?.map;
+      // Trikot ausgenommen: seine Grafik liegt verteilt auf dem 3D-Modell
+      if (!t || !(t.image instanceof HTMLCanvasElement) || !!t.userData.flipped === qtMirror || (typeof jerseyCanvas !== 'undefined' && t.image === jerseyCanvas)) continue;
+      t.offset.x += t.repeat.x; t.repeat.x *= -1; t.userData.flipped = qtMirror;
+    }
+  });
+}
 // Verbiegung und Schräglage für die aktuelle Position
 function q3Update(m, v, dt){
   const key = JSON.stringify([routeCfg.name, routeCfg.laps, routeCfg.scn, Q3.lvl > 10]);
-  if (key !== scnKey){ scnKey = key; scn = scnMake(routeCfg); realSet(scn.real ? scn : null); endSet(scn.endless ? scn : null); }
+  if (key !== scnKey){ scnKey = key; scn = scnMake(routeCfg); realSet(scn.real ? scn : null); endSet(scn.endless ? scn : null); mirrorSet(scn.mirror); }
+  mirrorTextures(performance.now());
   if (endless) endless.update(m);
   const c = sampleAt(m), a = Q3.k - 1, p0 = c.p, l = Math.hypot(c.tan.x, c.tan.z) || 1;
   const f = [c.tan.x / l, c.tan.z / l], slope = c.tan.y / l;
@@ -7289,7 +7492,7 @@ function q3Update(m, v, dt){
     const d = (i - 3) * 8, p = sampleAt(m + d).p;
     const lat = (p.x - p0.x) * -f[1] + (p.z - p0.z) * f[0]; // Kurve des alten Ovals, wird herausgerechnet
     const up = p.y - p0.y - slope * d;
-    const y = scn.gel === 1 ? -up : a * up + Q3.k * rel(scn.H, d) + a * 1.1 * (wave(m + d) - wave(m));
+    const y = scn.gel === 1 ? (scn.tilt ? a * up : -up) : a * up + Q3.k * rel(scn.H, d) + a * 1.1 * (wave(m + d) - wave(m));
     // Ferne beruhigen: bis 40 m volle Kurve, ab da weich schwächer, ab 200 m bleibt der Rest FAR_BEND
     const FAR_BEND = .4, u = clamp((d - 40) / 160, 0, 1), damp = 1 - (1 - FAR_BEND) * u * u * (3 - 2 * u);
     Q3.bend[i * 2] = 60 * Math.tanh(Q3.k * rel(scn.W, d) / 60) * damp - lat;
@@ -7448,7 +7651,7 @@ rideCanvas.addEventListener('pointermove', e => {
   if (!p.drag && Math.hypot(e.clientX-p.x,e.clientY-p.y)<8) return;
   p.drag = true;
   rideCanvas.style.cursor = 'grabbing';
-  viewYaw = clamp(viewYaw - (e.clientX-p.lastX)*.009,-Math.PI,Math.PI);
+  viewYaw = clamp(viewYaw - (e.clientX-p.lastX)*(qtMirror ? -.009 : .009),-Math.PI,Math.PI);
   viewPitch = clamp(viewPitch + (e.clientY-p.lastY)*.007,-.48,.65);
   p.lastX=e.clientX; p.lastY=e.clientY;
 });
@@ -7459,7 +7662,7 @@ rideCanvas.addEventListener('pointerup', e => {
   endViewDrag(e);
   if (!start || start.id !== e.pointerId || start.drag || Math.hypot(e.clientX-start.x,e.clientY-start.y)>=8 || !S.running) return;
   const rect = rideCanvas.getBoundingClientRect();
-  tapNdc.set((e.clientX - rect.left) / rect.width * 2 - 1, 1 - (e.clientY - rect.top) / rect.height * 2);
+  tapNdc.set(((e.clientX - rect.left) / rect.width * 2 - 1) * (qtMirror ? -1 : 1), 1 - (e.clientY - rect.top) / rect.height * 2);
   riderTap.setFromCamera(tapNdc, cam);
   let hit = myMesh.visible ? riderTap.intersectObject(myMesh, true).find(h => h.object.visible) : null;
   let other = null;
@@ -7479,6 +7682,11 @@ function poseWave(mesh, seconds){
     return;
   }
   const blend = clamp(Math.min(seconds / .28, (1.65 - seconds) / .32), 0, 1);
+  if (mesh.userData.glbArm && stand){
+    const hoch = new THREE.Euler(-2.25 + .16 * Math.sin(seconds * 22), 0, .65 + .22 * Math.sin(seconds * 22));
+    arm.quaternion.slerp(new THREE.Quaternion().setFromEuler(hoch), blend);
+    return;
+  }
   arm.rotation.set(blend * (-2.25 + .16 * Math.sin(seconds * 22)), 0, blend * (.65 + .22 * Math.sin(seconds * 22)));
 }
 let vc = null;
@@ -8351,7 +8559,7 @@ function loop(ts){
     gltfMixer.update(dt * animSpeed);
     if (stand){
       for (const x of stand.saved){ x.p.copy(x.o.position); x.q.copy(x.o.quaternion); }
-      poseStand(dt, (gltfMixer.time % stand.dur) / stand.dur * 2 * Math.PI, S.running && /wiege/i.test(getActiveSegment().name || ''));
+      poseStand(dt, (gltfMixer.time % stand.dur) / stand.dur * 2 * Math.PI, S.running && /wiege/i.test(getActiveSegment().name || ''), vel * 3.6);
     }
   }
   poseWave(myMesh, (ts - waveStart) / 1000); // nach dem Wiegetritt, damit auch im Stehen gewunken wird
