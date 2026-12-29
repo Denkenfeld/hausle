@@ -5658,57 +5658,56 @@ function makePonytail(){
 function applyJerseyBustMorph(body, isFemale){
   body.traverse(o => {
     if (!o.isMesh || !o.material || o.material.name !== 'Jersey') return;
+    // Nur Torso-Jersey (nicht die Arm-Meshes)
+    if (o.parent && (o.parent.name === 'ArmL' || o.parent.name === 'ArmR')) return;
     const geo = o.geometry;
-    if (!geo?.attributes?.position) return;
-    const pos = geo.attributes.position;
-    if (!geo.userData.basePos){
-      geo.userData.basePos = new Float32Array(pos.array);
+    const pos = geo?.attributes?.position;
+    const nrm = geo?.attributes?.normal;
+    if (!pos || !nrm) return;
+    if (!geo.userData.baseXYZ){
+      const arr = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++){
+        arr[i*3] = pos.getX(i);
+        arr[i*3+1] = pos.getY(i);
+        arr[i*3+2] = pos.getZ(i);
+      }
+      geo.userData.baseXYZ = arr;
       geo.computeBoundingBox();
     }
     if (geo.userData.bustApplied === isFemale) return;
-    const base = geo.userData.basePos;
+    const base = geo.userData.baseXYZ;
     const bb = geo.boundingBox;
     const size = new THREE.Vector3();
     bb.getSize(size);
-    const center = new THREE.Vector3();
-    bb.getCenter(center);
 
-    const cx = size.x * 0.165;
-    const cy = bb.min.y + size.y * 0.56;
-    const cz = bb.min.z + size.z * 0.68;
-    const sx = size.x * 0.155;
-    const sy = size.y * 0.165;
-    const sz = size.z * 0.22;
-    const amp = size.z * 0.145;
+    // Brustzentrum auf der Unter-/Vorderseite des vorgebeugten Torsos
+    const cy = bb.min.y + size.y * 0.42;
+    const cz = bb.min.z + size.z * 0.62;
+    const sx = size.x * 0.34;
+    const sy = size.y * 0.24;
+    const sz = size.z * 0.24;
+    const amp = size.z * 0.16;
 
     for (let i = 0; i < pos.count; i++){
-      const ix = i * 3, iy = ix + 1, iz = ix + 2;
-      const bx = base[ix], by = base[iy], bz = base[iz];
+      const bx = base[i*3], by = base[i*3+1], bz = base[i*3+2];
       if (!isFemale){
-        pos.array[ix] = bx;
-        pos.array[iy] = by;
-        pos.array[iz] = bz;
+        pos.setXYZ(i, bx, by, bz);
         continue;
       }
-      if (by > bb.min.y + size.y * 0.28 && by < bb.min.y + size.y * 0.86 && bz > center.z){
-        const dxL = (bx + cx) / sx;
-        const dxR = (bx - cx) / sx;
+      const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
+      // Nur Vertices deren Normale nach vorne/unten (Brustseite) zeigt
+      const frontFactor = Math.max(0, -ny * 0.72 + nz * 0.69);
+      if (frontFactor > 0.15){
+        const dx = bx / sx;
         const dy = (by - cy) / sy;
         const dz = (bz - cz) / sz;
-        const wL = Math.exp(-0.5 * (dxL*dxL + dy*dy + dz*dz));
-        const wR = Math.exp(-0.5 * (dxR*dxR + dy*dy + dz*dz));
-        const w = Math.max(wL, wR);
-        pos.array[ix] = bx;
-        pos.array[iy] = by - amp * 0.52 * w;
-        pos.array[iz] = bz + amp * 0.85 * w;
+        const w = Math.exp(-0.5 * (dx*dx + dy*dy + dz*dz)) * frontFactor;
+        pos.setXYZ(i, bx + nx * amp * w * 0.25, by + ny * amp * w, bz + nz * amp * w);
       } else {
-        pos.array[ix] = bx;
-        pos.array[iy] = by;
-        pos.array[iz] = bz;
+        pos.setXYZ(i, bx, by, bz);
       }
     }
     pos.needsUpdate = true;
-    // Wichtig: KEIN computeVertexNormals(), damit die quantisierten INT8-Normalen sauber bleiben
     geo.userData.bustApplied = isFemale;
   });
 }
