@@ -3836,6 +3836,10 @@ function sampleAt(distM){
   return { p: _sp.clone(), tan: _st.clone(), grade: ((trackPts[i1].y - trackPts[i0].y) / DS) * 100 };
 }
 function visualTrackGrade(distM){
+  if (endless){ // A nach B: Steigung der sichtbaren Straße, über 16 m geglättet
+    const m = distM + Q3.off;
+    return (endless.at(m + 8).p.y - endless.at(m - 8).p.y) / 16 * 100;
+  }
   const f = (((distM % LAP_M) + LAP_M) % LAP_M) / DS;
   const i = Math.floor(f) % N, t = f - Math.floor(f);
   const left = trackPts[(i - 1 + N) % N].y;
@@ -7233,8 +7237,29 @@ function realSet(sc){
 function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
   const BACK = 40, ROWS = 40, ph = k => (seed * k % 628) / 100, pts = [new THREE.Vector3()];
   const amp = gel > 1 ? 1 + 2 * mix : 0, hPh = k => (hseed * k % 628) / 100, own = hseed !== seed ? hPh(11) : 0;
-  let profile = null;
-  if (gel === 0 && routeCfg.segments?.length){
+  let profile = null, climb = 0; // climb: Höhengewinn je Durchlauf des Trainings
+  const graded = gel === 0 && !!routeCfg.segments?.some(g => g.targetType === 'grade');
+  if (graded){
+    // Steigungs-Abschnitte in echter Größe: 22 % im Training sind 22 % auf der Straße
+    const slope = [], watt = g => evalSegmentTarget(g, .5) / ftp;
+    const w = routeCfg.segments.filter(g => g.targetType === 'watt');
+    const wMean = w.reduce((a, g) => a + watt(g), 0) / (w.length || 1);
+    let end = 0;
+    for (const g of routeCfg.segments){
+      const from = end, len = Math.max(40, g.mode === 'time' ? g.amount * 8 : g.amount);
+      end += len;
+      while (slope.length * DS < end) slope.push(g.targetType === 'grade'
+        ? evalSegmentTarget(g, clamp((slope.length * DS - from) / len, 0, 1)) / 100
+        : (watt(g) - wMean) * .14);
+    }
+    const M = slope.length;
+    let h = 0;
+    const raw = slope.map(e => h += e * steep * DS);
+    climb = h;
+    const at = i => Math.floor(i / M) * climb + raw[((i % M) + M) % M];
+    const smooth = raw.map((_, i) => { let a = 0; for (let j = -8; j <= 8; j++) a += at(i + j); return a / 17; });
+    profile = smooth.map(y => y - smooth[0]);
+  } else if (gel === 0 && routeCfg.segments?.length){
     const slope = [];
     let end = 0;
     for (const g of routeCfg.segments){
@@ -7248,7 +7273,7 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
     const smooth = raw.map((_, i) => { let a = 0; for (let j = -8; j <= 8; j++) a += raw[((i + j) % M + M) % M]; return a / 17; });
     profile = smooth.map(y => 40 * Math.tanh((y - smooth[0]) * steep / 40));
   }
-  const height = (i, s) => gel === 1 ? 60 * (rise(1) * Math.floor(Math.max(0, s - BACK * DS) / 2000) + rise(Math.max(0, s - BACK * DS) / 2000 % 1)) : profile ? profile[((i - BACK) % profile.length + profile.length) % profile.length] : amp * (7 * Math.sin(s / 170 + hPh(3)) + 3 * Math.sin(s / 71 + own));
+  const height = (i, s) => gel === 1 ? 60 * (rise(1) * Math.floor(Math.max(0, s - BACK * DS) / 2000) + rise(Math.max(0, s - BACK * DS) / 2000 % 1)) : profile ? Math.floor((i - BACK) / profile.length) * climb + profile[((i - BACK) % profile.length + profile.length) % profile.length] : amp * (7 * Math.sin(s / 170 + hPh(3)) + 3 * Math.sin(s / 71 + own));
   const point = i => {
     while (pts.length <= i + 1){
       const s = pts.length * DS, z = s * 2 ** (r * .8), p = pts[pts.length - 1], h = shape === 1 ? -r * .8 * Math.cos(s * Math.PI / 2000) : shape === 2 ? .55 * 2 ** (r * .6) * Math.sin(s * Math.PI / 1000) : .6 * Math.sin(z / 97 + ph(7)) + .3 * Math.sin(z / 43 + ph(13)) + .2 * Math.sin(z / 263 + ph(29));
@@ -7431,7 +7456,7 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
   const hMtn = new THREE.Mesh(hGeo, new THREE.MeshBasicMaterial({ color: 0xc8d8e6, fog: true, transparent: true, opacity: .42, side: THREE.BackSide }));
   hMtn.frustumCulled = false; world.add(hMtn);
   return {
-    world,
+    world, graded,
     at(distM){
       const f = Math.max(0, distM / DS + BACK), i = Math.floor(f), t = f - i;
       const a = point(i), b = point(i + 1);
@@ -8527,6 +8552,9 @@ function cineCam(ts, dt, cur, m){
   return true;
 }
 
+// Räder anheben: die Fahrbahn liegt 5 cm über der Streckenlinie, 1 cm Einsinken bleibt
+const RIDER_LIFT = .044;
+const RIDER_PITCH = .047; // Vorderrad 5 cm höher als Hinterrad
 function loop(ts){
   if (!S.running) return;
   raf = requestAnimationFrame(loop);
@@ -8650,8 +8678,10 @@ function loop(ts){
   q3Update(totalM + Q3.off, vel, dt);
   const cur = sampleAt(totalM + Q3.off);
   myMesh.position.copy(cur.p);
+  myMesh.position.y += RIDER_LIFT;
   placeBubble(ts);
   myMesh.lookAt(cur.p.x + cur.tan.x, cur.p.y + cur.tan.y, cur.p.z + cur.tan.z);
+  myMesh.rotateX(-RIDER_PITCH);
   myMesh.rotateZ(Q3.lean);
   const aL = pedalPhase, aR = pedalPhase + Math.PI;
   qtPedal(myMesh, aL);
@@ -8714,6 +8744,11 @@ function loop(ts){
     }
   }
   const q3Rise = isFP ? 0 : Math.max(0, Q3.tempo - 3) * .3;
+  // Echte Steigungen: die Kamera bleibt fast waagrecht, sonst kippt sie mit und der Berg wirkt flach
+  if (endless?.graded){
+    if (!isFP) camTarget.y += cur.tan.y * cBack * .7;
+    look.y -= cur.tan.y * cLook * .35;
+  }
   camTarget.y += q3Rise; look.y += q3Rise * .25;
   cam.position.lerp(camTarget, isFP || CINE.snap ? 1 : (1 - Math.pow(0.84, dt * 60)));
   {
@@ -8803,7 +8838,7 @@ function loop(ts){
     const n = new THREE.Vector3(-fs.tan.z, 0, fs.tan.x).normalize();
     const slot = m.userData.slot, lane = [1.2, -1.2, 2.4, -2.4][slot % 4] * Q3.width;
     const back = Math.floor(slot / 4) * 2.4; // ab dem 6. Fahrer: eine Reihe dahinter
-    const tx = fs.p.x + n.x * lane - fs.tan.x * back, ty = fs.p.y - fs.tan.y * back, tz = fs.p.z + n.z * lane - fs.tan.z * back;
+    const tx = fs.p.x + n.x * lane - fs.tan.x * back, ty = fs.p.y - fs.tan.y * back + RIDER_LIFT, tz = fs.p.z + n.z * lane - fs.tan.z * back;
     if (m.userData._init){
       m.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 10));
     } else {
@@ -8811,6 +8846,7 @@ function loop(ts){
       m.userData._init = true;
     }
     m.lookAt(m.position.x + fs.tan.x, m.position.y + fs.tan.y, m.position.z + fs.tan.z);
+    m.rotateX(-RIDER_PITCH);
 
     // Beine, Oberkörper & Räder des 2. Fahrers flüssig animieren
     if (fVel > 0.2){
