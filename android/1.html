@@ -5680,19 +5680,20 @@ function applyJerseyBustMorph(body, isFemale){
     const size = new THREE.Vector3();
     bb.getSize(size);
 
-    // Brust-Peak weiter vorne/oben (unterhalb Schulter) + schlanker Bauch dahinter
-    const cy = bb.min.y + size.y * 0.56;
-    const cz = bb.min.z + size.z * 0.74;
+    // Brust sauber unterhalb des Halsansatzes + natürlicher, nicht zu dünner Bauch
+    const cy = bb.min.y + size.y * 0.49;
+    const cz = bb.min.z + size.z * 0.71;
     const sx = size.x * 0.30;
-    const sy = size.y * 0.14;
-    const sz = size.z * 0.14;
-    const amp = size.z * 0.19;
+    const syDown = size.y * 0.13;
+    const syUp = size.y * 0.075; // steiler Abfall Richtung Hals
+    const sz = size.z * 0.13;
+    const amp = size.z * 0.185;
 
     const wy = bb.min.y + size.y * 0.28;
     const wz = bb.min.z + size.z * 0.38;
-    const wsy = size.y * 0.18;
-    const wsz = size.z * 0.20;
-    const waistAmp = -size.z * 0.085;
+    const wsy = size.y * 0.16;
+    const wsz = size.z * 0.18;
+    const waistAmp = -size.z * 0.032; // nur leicht eingezogen
 
     for (let i = 0; i < pos.count; i++){
       const bx = base[i*3], by = base[i*3+1], bz = base[i*3+2];
@@ -5701,10 +5702,10 @@ function applyJerseyBustMorph(body, isFemale){
         continue;
       }
       const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
-      const frontFactor = Math.max(0, -ny * 0.72 + nz * 0.69);
+      const frontFactor = Math.max(0, -ny * 0.75 + nz * 0.66);
       if (frontFactor > 0.12){
         const dx = bx / sx;
-        const dy = (by - cy) / sy;
+        const dy = (by - cy) / (by > cy ? syUp : syDown);
         const dz = (bz - cz) / sz;
         const wBust = Math.exp(-0.5 * (dx*dx + dy*dy + dz*dz));
 
@@ -5713,7 +5714,7 @@ function applyJerseyBustMorph(body, isFemale){
         const wWaist = Math.exp(-0.5 * (dx*dx * 0.7 + wdy*wdy + wdz*wdz));
 
         const d = (amp * wBust + waistAmp * wWaist) * frontFactor;
-        pos.setXYZ(i, bx + nx * d * 0.22, by + ny * d, bz + nz * d);
+        pos.setXYZ(i, bx + nx * d * 0.20, by + ny * d, bz + nz * d);
       } else {
         pos.setXYZ(i, bx, by, bz);
       }
