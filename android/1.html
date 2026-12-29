@@ -5624,18 +5624,18 @@ function makePonytail(){
   const g = new THREE.Group();
   g.name = 'ponytail';
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.455, 0.37),
-    new THREE.Vector3(0, 0.425, 0.28),
-    new THREE.Vector3(0, 0.365, 0.21),
-    new THREE.Vector3(0, 0.285, 0.16),
-    new THREE.Vector3(0, 0.205, 0.135),
+    new THREE.Vector3(0, 0.482, 0.428),
+    new THREE.Vector3(0, 0.455, 0.335),
+    new THREE.Vector3(0, 0.398, 0.255),
+    new THREE.Vector3(0, 0.320, 0.195),
+    new THREE.Vector3(0, 0.240, 0.165),
   ]);
   const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.62, metalness: 0.05 });
   const tubeGeo = new THREE.TubeGeometry(curve, 18, 0.032, 10, false);
   const pos = tubeGeo.attributes.position;
   for (let i = 0; i < pos.count; i++){
     const z = pos.getZ(i);
-    const t = Math.max(0, Math.min(1, (0.37 - z) / 0.235));
+    const t = Math.max(0, Math.min(1, (0.428 - z) / 0.263));
     const scale = 1.0 - 0.68 * Math.pow(t, 1.3);
     const c = curve.getPoint(t);
     pos.setX(i, c.x + (pos.getX(i) - c.x) * scale);
@@ -5644,12 +5644,33 @@ function makePonytail(){
   tubeGeo.computeVertexNormals();
   const tail = new THREE.Mesh(tubeGeo, hairMat);
   const band = new THREE.Mesh(
-    new THREE.TorusGeometry(0.029, 0.011, 8, 16),
+    new THREE.TorusGeometry(0.028, 0.010, 8, 16),
     new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.35 })
   );
-  band.position.set(0, 0.455, 0.37);
-  band.rotation.x = Math.PI * 0.42;
+  band.position.set(0, 0.482, 0.428);
+  band.rotation.x = Math.PI * 0.45;
   g.add(tail, band);
+  return g;
+}
+function makeFemaleBust(body){
+  const g = new THREE.Group();
+  g.name = 'femaleBust';
+  let mat = null;
+  body.traverse(o => {
+    if (!mat && o.isMesh && o.material && o.material.name === 'Jersey'){
+      mat = o.material.clone();
+    }
+  });
+  if (!mat) mat = new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.6, metalness: 0 });
+  const geo = new THREE.SphereGeometry(0.068, 18, 14);
+  geo.scale(0.95, 0.85, 1.05);
+  const left = new THREE.Mesh(geo, mat);
+  left.position.set(-0.062, 0.215, 0.335);
+  left.rotation.x = 0.45;
+  const right = new THREE.Mesh(geo, mat);
+  right.position.set(0.062, 0.215, 0.335);
+  right.rotation.x = 0.45;
+  g.add(left, right);
   return g;
 }
 function getGender(){ return localStorage.getItem('qt_gender') === 'f' ? 'f' : 'm'; }
@@ -5675,6 +5696,9 @@ function dressGlb(){
   let tail = body.getObjectByName('ponytail');
   if (isFemale && !tail){ tail = makePonytail(); body.add(tail); }
   if (tail) tail.visible = isFemale;
+  let bust = body.getObjectByName('femaleBust');
+  if (isFemale && !bust){ bust = makeFemaleBust(body); body.add(bust); }
+  if (bust) bust.visible = isFemale;
   updateGenderToggle();
 }
 document.addEventListener('click', e => {
