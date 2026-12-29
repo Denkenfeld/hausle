@@ -5680,13 +5680,19 @@ function applyJerseyBustMorph(body, isFemale){
     const size = new THREE.Vector3();
     bb.getSize(size);
 
-    // Brustzentrum auf der Unter-/Vorderseite des vorgebeugten Torsos
-    const cy = bb.min.y + size.y * 0.42;
-    const cz = bb.min.z + size.z * 0.62;
-    const sx = size.x * 0.34;
-    const sy = size.y * 0.24;
-    const sz = size.z * 0.24;
-    const amp = size.z * 0.16;
+    // Brust-Peak weiter vorne/oben (unterhalb Schulter) + schlanker Bauch dahinter
+    const cy = bb.min.y + size.y * 0.56;
+    const cz = bb.min.z + size.z * 0.74;
+    const sx = size.x * 0.30;
+    const sy = size.y * 0.14;
+    const sz = size.z * 0.14;
+    const amp = size.z * 0.19;
+
+    const wy = bb.min.y + size.y * 0.28;
+    const wz = bb.min.z + size.z * 0.38;
+    const wsy = size.y * 0.18;
+    const wsz = size.z * 0.20;
+    const waistAmp = -size.z * 0.085;
 
     for (let i = 0; i < pos.count; i++){
       const bx = base[i*3], by = base[i*3+1], bz = base[i*3+2];
@@ -5695,14 +5701,19 @@ function applyJerseyBustMorph(body, isFemale){
         continue;
       }
       const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
-      // Nur Vertices deren Normale nach vorne/unten (Brustseite) zeigt
       const frontFactor = Math.max(0, -ny * 0.72 + nz * 0.69);
-      if (frontFactor > 0.15){
+      if (frontFactor > 0.12){
         const dx = bx / sx;
         const dy = (by - cy) / sy;
         const dz = (bz - cz) / sz;
-        const w = Math.exp(-0.5 * (dx*dx + dy*dy + dz*dz)) * frontFactor;
-        pos.setXYZ(i, bx + nx * amp * w * 0.25, by + ny * amp * w, bz + nz * amp * w);
+        const wBust = Math.exp(-0.5 * (dx*dx + dy*dy + dz*dz));
+
+        const wdy = (by - wy) / wsy;
+        const wdz = (bz - wz) / wsz;
+        const wWaist = Math.exp(-0.5 * (dx*dx * 0.7 + wdy*wdy + wdz*wdz));
+
+        const d = (amp * wBust + waistAmp * wWaist) * frontFactor;
+        pos.setXYZ(i, bx + nx * d * 0.22, by + ny * d, bz + nz * d);
       } else {
         pos.setXYZ(i, bx, by, bz);
       }
