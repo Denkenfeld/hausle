@@ -10700,5 +10700,36 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-val
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar :is(#ed-save-preset,#ed-share,#ed-save){height:46px!important;min-height:46px!important;max-height:46px!important;box-sizing:border-box!important;margin-top:0!important;margin-bottom:0!important}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar #ed-save{border:1px solid var(--gd-line)!important;box-shadow:0 2px 6px rgba(60,45,25,.1)!important}
 </style>
+<style>
+/* „…“-Menü: auf Touch keine Markierung durch Antippen */
+@media (hover:none){html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #hud-menu .act-btn:not(#btn-exit):not(.ctl-sel):not([aria-pressed=true]):is(:hover,:focus-visible){background:transparent!important}}
+</style>
+<script>
+/* „…“-Menü: Touch und Maus lösen beim ersten Mal aus (Clicker-Auswahl bleibt unverändert) */
+(() => {
+  const menu = document.getElementById('hud-menu');
+  if (!menu) return;
+  let down = null, done = 0;
+  document.addEventListener('pointerdown', () => { done = 0; }, true);
+  menu.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    menu.querySelectorAll('.ctl-sel').forEach(el => el.classList.remove('ctl-sel'));
+    down = { b: e.target.closest('button'), x: e.clientX, y: e.clientY, id: e.pointerId };
+  });
+  menu.addEventListener('pointercancel', () => { down = null; });
+  menu.addEventListener('pointerup', e => {
+    const d = down; down = null;
+    // Wischen zum Scrollen ist kein Klick
+    if (!d?.b || d.b.disabled || d.id !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
+    done = performance.now();
+    d.b.click();
+  });
+  // den nachfolgenden Browser-Klick schlucken, damit nichts doppelt schaltet
+  window.addEventListener('click', e => {
+    if (!e.isTrusted || !e.detail || !done || performance.now() - done > 600) return;
+    done = 0; e.stopImmediatePropagation(); e.preventDefault();
+  }, true);
+})();
+</script>
 </body>
 </html>
