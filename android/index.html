@@ -946,7 +946,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-ride summary{flex-wrap:wrap;row-gap:2px;padding:5px 0;line-height:1.25}
 .st-prog{flex:0 0 100%;display:flex;align-items:center;gap:8px}.st-graph{flex:1;min-width:0;height:24px}.st-prog b{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
 .st-ride summary small{display:block;opacity:.7}
-.st-ride .st-g{margin:6px 0 10px}
+.st-ride .st-g{margin:6px 0 10px;container-type:inline-size;grid-template-columns:repeat(auto-fit,minmax(min(105px,max(88px,calc((100% - 8px) / 2))),1fr))}
+.st-ride .st-b{min-width:0;overflow-wrap:anywhere}
+@container (max-width:217px){.st-ride .st-b{padding:9px 3px}}
+.st-acts{flex:0 0 66px;display:flex;flex-direction:column;gap:6px}
+.st-acts>.st-again,.st-acts>.st-again-sp{flex:none}
+.st-acts>.st-again-sp{min-height:64px}
+.st-acts>.st-ico{display:none;min-height:48px}
+.st-row:has(>.st-ride[open]) .st-ico{display:flex}
+.st-row:has(>.st-ride[open]) .st-det svg{transform:rotate(180deg)}
+#rs-img{display:block;max-width:100%;max-height:40dvh;margin:0 auto 4px;border-radius:12px}
+#rs-dlg{position:fixed;margin:auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:16px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22)}
+#rs-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#rs-dlg header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:20px}
+#rs-dlg button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;border:1px solid #e8d5c6;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#rs-dlg #rs-x{width:44px;min-height:44px;margin:0;border:0;background:#f4e1d3;font-size:26px;font-weight:400}
+#del-dlg{margin:auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:20px 16px 16px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22);text-align:center}
+#del-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#del-dlg b{display:block;font-size:20px}
+#del-dlg p{font-size:14px;line-height:1.45;margin:8px 0 16px}
+#del-dlg div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#del-dlg button{min-height:48px;border:1px solid #e8d5c6;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#del-dlg button[value=ok]{border:0;background:linear-gradient(180deg,#b55430,#933f24);color:#fff}
 .st-bars{display:flex;gap:6px;align-items:flex-end}
 .st-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px}
 .st-bars i{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#e59a78,#b8553a)}
@@ -1739,6 +1760,24 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="scn-seg" data-i="1"><button type="button" data-v="0">Training</button><button type="button" data-v="1">Flach</button><button type="button" data-v="2"><span>Zufall</span><svg class="scn-ico scn-re" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-8-8c2 0 3.6.6 5 1.8"/><path d="M12 1.5 14.5 4 12 6.5"/></svg></button></div>
   </div>
   <button type="button" id="scn-ok">Übernehmen</button>
+</dialog>
+
+<dialog id="del-dlg" aria-labelledby="del-title">
+  <form method="dialog">
+    <b id="del-title">Wirklich löschen?</b>
+    <p id="del-info"></p>
+    <div><button value="cancel" autofocus>Abbrechen</button><button value="ok">OK</button></div>
+  </form>
+</dialog>
+
+<dialog id="rs-dlg" aria-labelledby="rs-title">
+  <header><b id="rs-title">Fahrt teilen</b><button type="button" id="rs-x" aria-label="Schließen">×</button></header>
+  <img id="rs-img" alt="Vorschau der Fahrt">
+  <button type="button" data-via="system"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg>Bild + Link teilen</button>
+  <button type="button" data-via="whatsapp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>WhatsApp</button>
+  <button type="button" data-via="mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>E-Mail</button>
+  <button type="button" data-via="save"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M8 12l4 4 4-4M5 20h14"/></svg>Bild speichern</button>
+  <button type="button" data-via="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Link kopieren</button>
 </dialog>
 
 <dialog id="key-dlg" aria-labelledby="key-title">
@@ -6998,7 +7037,7 @@ function rideGraph(r){
   const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
   return `<span class="st-prog"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${progSvg(svg, p.x)}</svg><b>${progText(cfg, p)}</b></span>`;
 }
-const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)}</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details>${rideCfg(r) ? `<button type="button" class="st-again" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} erneut fahren"><i aria-hidden="true">↻</i>Erneut fahren</button>` : '<span class="st-again-sp" aria-hidden="true"></span>'}</div>`;
+const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)}</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Details</button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
 function renderStats(){
   const body = $('st-body'); if (!body) return;
   const chip = (d, l) => `<button type="button" class="lb-exp" data-days="${d}" aria-pressed="${d === stDays}">${l}</button>`;
@@ -7042,9 +7081,87 @@ $('stats-card').addEventListener('click', e => {
   if (step){ stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 3; renderStats(); }
   if (e.target.id === 'st-more'){ stShown += 20; renderStats(); }
   if (e.target.id === 'st-less'){ stShown = 3; renderStats(); }
+  const det = e.target.closest('[data-det]');
+  if (det){ const d = det.closest('.st-row').querySelector('.st-ride'); d.open = !d.open; }
   const again = e.target.closest('[data-again]');
   if (again) rideAgain(statAll()[+again.dataset.again]);
+  const del = e.target.closest('[data-del]');
+  if (del) rideDelete(statAll()[+del.dataset.del]);
+  const share = e.target.closest('[data-share]');
+  if (share) rideShare(statAll()[+share.dataset.share]);
 });
+let shareData = null;
+const loadImg = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+// Die Fahrt als JPG im Stil der aufgeklappten Karte, 2 Spalten
+async function rideImage(r, cfg){
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1340;
+  const c = cv.getContext('2d');
+  const box = (x, y, w, h, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 36) : c.rect(x, y, w, h); c.fill(); };
+  const text = (t, x, y, size, color = '#34261d', align = 'left', weight = 700, max = 960) => { c.font = `${weight} ${size}px system-ui, sans-serif`; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y, max); };
+  c.fillStyle = '#f6eee4'; c.fillRect(0, 0, 1080, 1340);
+  box(30, 30, 1020, 1280, '#fffaf4');
+  const km = rideKm(r), sec = rideSec(r), w = +r.avgW || 0;
+  text(r.route || 'roomrider', 70, 120, 60);
+  text(`${r.date} · ${r.time}`, 70, 185, 40, '#735d4d', 'left', 400);
+  text(`${km.toFixed(1)} km · ${r.total}`, 1010, 185, 44, '#34261d', 'right', 400);
+  if (cfg){
+    const p = r.prog || estProg(cfg, r);
+    const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
+    const graph = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="750" height="140" viewBox="0 0 300 46" preserveAspectRatio="none">${progSvg(svg, p.x)}</svg>`));
+    c.drawImage(graph, 70, 230, 750, 140);
+    text(progText(cfg, p), 1010, 345, 44, '#34261d', 'right', 700, 170);
+  }
+  [[km.toFixed(2) + ' km', 'Distanz'], [fmtTime(sec), 'Zeit'], [w + ' W', 'Ø Watt'], [Math.round(100 * w / ftp) + ' %', 'vom heutigen FTP'],
+   [sec ? (km / sec * 3600).toFixed(1) : '0', 'Ø km/h'], [r.kcal || 0, 'kcal'], [r.laps || 0, 'Runden'], [r.best || '—', 'Beste Runde']].forEach(([v, l], i) => {
+    const x = 70 + (i % 2) * 482, y = (cfg ? 410 : 240) + Math.floor(i / 2) * 192;
+    box(x, y, 458, 170, '#f5e8dc');
+    text(String(v), x + 229, y + 82, 60, '#34261d', 'center', 700, 420);
+    text(l, x + 229, y + 135, 34, '#735d4d', 'center', 400, 420);
+  });
+  await new Promise(done => { qtDrawLogo(c, { set needsUpdate(v){ done(); } }, 340, 1205, 400); setTimeout(done, 1500); });
+  const blob = await new Promise(done => cv.toBlob(done, 'image/jpeg', .92));
+  return new File([blob], `roomrider-${r.date}.jpg`, { type: 'image/jpeg' });
+}
+async function rideShare(r){
+  if (!r) return;
+  const cfg = rideCfg(r);
+  const local = location.protocol === 'file:' || location.hostname === 'appassets.androidplatform.net';
+  const url = cfg ? (local ? 'https://hausle.de/android/' : location.href.split('#')[0]) + '#i/t/' + encodeCfg(cfg) + routeTag(cfg) : '';
+  let file;
+  try { file = await rideImage(r, cfg); } catch { toast('Das Bild konnte nicht erstellt werden.'); return; }
+  const canFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  shareData = { file, url, text: `roomrider · ${r.route || 'roomrider'}${url ? '\n' + url : ''}` };
+  const show = (via, on) => { $('rs-dlg').querySelector(`[data-via="${via}"]`).style.display = on ? '' : 'none'; };
+  show('system', canFile); show('whatsapp', !canFile); show('mail', !canFile); show('copy', !!url);
+  if ($('rs-img').src) URL.revokeObjectURL($('rs-img').src);
+  $('rs-img').src = URL.createObjectURL(file);
+  $('rs-dlg').showModal();
+}
+$('rs-x').addEventListener('click', () => $('rs-dlg').close());
+$('rs-dlg').addEventListener('click', e => {
+  const via = e.target.closest('[data-via]')?.dataset.via;
+  if (!via || !shareData) return;
+  const { file, url, text } = shareData, ask = () => prompt('Link kopieren:', url);
+  if (via === 'system') navigator.share({ files: [file], text }).catch(err => { if (err.name !== 'AbortError') toast('Teilen nicht möglich. Bitte das Bild speichern.'); });
+  if (via === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  if (via === 'mail') location.href = 'mailto:?subject=' + encodeURIComponent('Meine roomrider-Fahrt') + '&body=' + encodeURIComponent(text);
+  if (via === 'save'){ const a = document.createElement('a'); a.href = $('rs-img').src; a.download = file.name; a.click(); }
+  if (via === 'copy'){ if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link kopiert')).catch(ask); else ask(); }
+  if (via !== 'save') $('rs-dlg').close();
+});
+function rideDelete(r){
+  if (!r) return;
+  const dlg = $('del-dlg');
+  $('del-info').textContent = `${r.route || 'roomrider'} · ${r.date} · ${r.time}. Die Fahrt wird aus allen Statistiken entfernt.`;
+  dlg.returnValue = '';
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    const rows = loadLB(), key = JSON.stringify(r), i = rows.findIndex(x => JSON.stringify(x) === key);
+    if (i < 0) return;
+    rows.splice(i, 1); saveLB(rows); renderStats();
+  };
+  dlg.showModal();
+}
 function rideAgain(r){
   if ($('btn-start').disabled || $('btn-free').disabled) return;
   const cfg = r && rideCfg(r);
@@ -7899,12 +8016,13 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
       if (Math.abs(src.side) > 6) (group.userData.spots ||= []).push([copy.position.x, copy.position.z, src.radius + 2.5]);
     }
   };
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
-  const cx = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128;
+  const cx = cv.getContext('2d'); cx.scale(2, 2);
   cx.fillStyle = '#fbf3ea'; cx.fillRect(0, 0, 512, 64); cx.fillStyle = '#e59a4f'; cx.fillRect(0, 0, 512, 7); cx.fillRect(0, 57, 512, 7);
-  cx.fillStyle = '#883420'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('roomrider  ·  KEEP GOING', 256, 33);
+  cx.fillStyle = '#883420'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('·  KEEP GOING', 385, 33);
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
   const texR = tex.clone(); texR.needsUpdate = true; texR.repeat.x = -1;
+  qtDrawLogo(cx, { set needsUpdate(v){ tex.needsUpdate = texR.needsUpdate = v; } }, 24, 13, 240); // Wortmarke statt Schriftzug
   const bandMat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
   const bandMatR = new THREE.MeshLambertMaterial({ map: texR, side: THREE.DoubleSide });
   const rockMat = new THREE.MeshLambertMaterial({ color: 0x8a857c, side: THREE.DoubleSide });
