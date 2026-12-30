@@ -10666,5 +10666,26 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg:is([
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-tool-field{gap:6px!important;justify-content:flex-start!important}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-tool-field label{width:auto!important;min-width:0!important;flex:0 0 auto!important;margin:0!important}
 </style>
+<style>
+/* Trainings & Bearbeiten: kein äußerer Rahmen, milchiger Hintergrund, volle Breite */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal{padding-left:10px!important;padding-right:10px!important;box-shadow:inset 0 0 0 100vmax rgba(255,252,247,.45)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-card{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;width:100%!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-head{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:4px 0!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-tabs{display:flex!important;flex:1 1 auto!important;min-width:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-tab{flex:1 1 auto!important;justify-content:center!important;min-width:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-head-acts{flex:0 0 auto!important;margin:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-body{padding-left:0!important;padding-right:0!important}
+</style>
+<style>
+/* Weisser Kopfbereich hinter dem Schieberegler, über die ganze Breite */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal{padding:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-card{height:100%!important;max-height:100%!important;margin:0 auto!important;border-radius:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-head{background:#fff!important;border-bottom:1px solid rgba(113,79,23,.18)!important;padding:calc(10px + env(safe-area-inset-top)) 10px 10px!important;margin:0!important;border-radius:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-body{padding-left:10px!important;padding-right:10px!important}
+</style>
+<style>
+/* Kein roter Fokusring beim Öffnen von Landschaft & Strecke */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-x:is(:focus,:focus-visible){outline:none!important}
+</style>
 </body>
 </html>
