@@ -955,12 +955,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-acts>.st-ico{display:none;min-height:48px}
 .st-row:has(>.st-ride[open]) .st-ico{display:flex}
 .st-row:has(>.st-ride[open]) .st-det svg{transform:rotate(180deg)}
-#rs-img{display:block;max-width:100%;max-height:40dvh;margin:0 auto 4px;border-radius:12px}
-#rs-dlg{position:fixed;margin:auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:16px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22)}
-#rs-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#rs-dlg header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:20px}
-#rs-dlg button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;border:1px solid #e8d5c6;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
-#rs-dlg #rs-x{width:44px;min-height:44px;margin:0;border:0;background:#f4e1d3;font-size:26px;font-weight:400}
 #del-dlg{margin:auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:20px 16px 16px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22);text-align:center}
 #del-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #del-dlg b{display:block;font-size:20px}
@@ -1768,16 +1762,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p id="del-info"></p>
     <div><button value="cancel" autofocus>Abbrechen</button><button value="ok">OK</button></div>
   </form>
-</dialog>
-
-<dialog id="rs-dlg" aria-labelledby="rs-title">
-  <header><b id="rs-title">Fahrt teilen</b><button type="button" id="rs-x" aria-label="Schließen">×</button></header>
-  <img id="rs-img" alt="Vorschau der Fahrt">
-  <button type="button" data-via="system"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg>Bild + Link teilen</button>
-  <button type="button" data-via="whatsapp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>WhatsApp</button>
-  <button type="button" data-via="mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>E-Mail</button>
-  <button type="button" data-via="save"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M8 12l4 4 4-4M5 20h14"/></svg>Bild speichern</button>
-  <button type="button" data-via="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Link kopieren</button>
 </dialog>
 
 <dialog id="key-dlg" aria-labelledby="key-title">
@@ -5482,13 +5466,14 @@ const windLines = new THREE.LineSegments(windGeo, windMat);
 scene.add(windLines);
 
 // Wortmarke mit dem Unendlich-oo aus dem Seitenkopf, hell eingefärbt und ohne Fahrtwind-Spuren
-function qtDrawLogo(ctx, tex, x, y, w){
+function qtDrawLogo(ctx, tex, x, y, w, trails = false){
   const logo = document.querySelector('.qt-logo-lockup svg').cloneNode(true);
-  logo.setAttribute('viewBox', '30 20 2500 414');
-  logo.setAttribute('width', '1000'); logo.setAttribute('height', '166');
-  logo.querySelectorAll('[opacity]').forEach(el => el.parentNode.remove());
+  const vw = trails ? 2804 : 2500, h = 414 * 1000 / vw;
+  logo.setAttribute('viewBox', `${trails ? -276 : 30} 20 ${vw} 414`);
+  logo.setAttribute('width', '1000'); logo.setAttribute('height', String(Math.round(h)));
+  if (!trails) logo.querySelectorAll('[opacity]').forEach(el => el.parentNode.remove());
   const img = new Image();
-  img.onload = () => { ctx.drawImage(img, x, y, w, w * 166 / 1000); tex.needsUpdate = true; };
+  img.onload = () => { ctx.drawImage(img, x, y, w, w * h / 1000); tex.needsUpdate = true; };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(logo));
 }
 
@@ -7090,7 +7075,6 @@ $('stats-card').addEventListener('click', e => {
   const share = e.target.closest('[data-share]');
   if (share) rideShare(statAll()[+share.dataset.share]);
 });
-let shareData = null;
 const loadImg = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 // Die Fahrt als JPG im Stil der aufgeklappten Karte, 2 Spalten
 async function rideImage(r, cfg){
@@ -7118,37 +7102,45 @@ async function rideImage(r, cfg){
     text(String(v), x + 229, y + 82, 60, '#34261d', 'center', 700, 420);
     text(l, x + 229, y + 135, 34, '#735d4d', 'center', 400, 420);
   });
-  await new Promise(done => { qtDrawLogo(c, { set needsUpdate(v){ done(); } }, 340, 1205, 400); setTimeout(done, 1500); });
+  await new Promise(done => { qtDrawLogo(c, { set needsUpdate(v){ done(); } }, 305, 1205, 470, true); setTimeout(done, 1500); });
   const blob = await new Promise(done => cv.toBlob(done, 'image/jpeg', .92));
   return new File([blob], `roomrider-${r.date}.jpg`, { type: 'image/jpeg' });
 }
-async function rideShare(r){
-  if (!r) return;
-  const cfg = rideCfg(r);
-  const local = location.protocol === 'file:' || location.hostname === 'appassets.androidplatform.net';
-  const url = cfg ? (local ? 'https://hausle.de/android/' : location.href.split('#')[0]) + '#i/t/' + encodeCfg(cfg) + routeTag(cfg) : '';
-  let file;
-  try { file = await rideImage(r, cfg); } catch { toast('Das Bild konnte nicht erstellt werden.'); return; }
-  const canFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-  shareData = { file, url, text: `roomrider · ${r.route || 'roomrider'}${url ? '\n' + url : ''}` };
-  const show = (via, on) => { $('rs-dlg').querySelector(`[data-via="${via}"]`).style.display = on ? '' : 'none'; };
-  show('system', canFile); show('whatsapp', !canFile); show('mail', !canFile); show('copy', !!url);
-  if ($('rs-img').src) URL.revokeObjectURL($('rs-img').src);
-  $('rs-img').src = URL.createObjectURL(file);
-  $('rs-dlg').showModal();
+// Bild schon beim Aufklappen vorbereiten: das Teilen-Menü muss direkt auf den Fingertipp folgen
+const shareFiles = new Map();
+function prepareShare(r){
+  const key = JSON.stringify(r) + ftp;
+  let e = shareFiles.get(key);
+  if (!e){
+    e = { file: null };
+    e.ready = rideImage(r, rideCfg(r)).then(f => e.file = f);
+    e.ready.catch(() => shareFiles.delete(key));
+    shareFiles.set(key, e);
+  }
+  return e;
 }
-$('rs-x').addEventListener('click', () => $('rs-dlg').close());
-$('rs-dlg').addEventListener('click', e => {
-  const via = e.target.closest('[data-via]')?.dataset.via;
-  if (!via || !shareData) return;
-  const { file, url, text } = shareData, ask = () => prompt('Link kopieren:', url);
-  if (via === 'system') navigator.share({ files: [file], text }).catch(err => { if (err.name !== 'AbortError') toast('Teilen nicht möglich. Bitte das Bild speichern.'); });
-  if (via === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-  if (via === 'mail') location.href = 'mailto:?subject=' + encodeURIComponent('Meine roomrider-Fahrt') + '&body=' + encodeURIComponent(text);
-  if (via === 'save'){ const a = document.createElement('a'); a.href = $('rs-img').src; a.download = file.name; a.click(); }
-  if (via === 'copy'){ if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link kopiert')).catch(ask); else ask(); }
-  if (via !== 'save') $('rs-dlg').close();
-});
+$('stats-card').addEventListener('toggle', ev => {
+  const share = ev.target.open && ev.target.closest('.st-row')?.querySelector('[data-share]');
+  if (share) prepareShare(statAll()[+share.dataset.share]);
+}, true);
+function saveFile(file){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Bild gespeichert.');
+}
+function sendImage(file){
+  if (!(navigator.share && navigator.canShare?.({ files: [file] }))){ saveFile(file); return; }
+  navigator.share({ files: [file] }).catch(err => {
+    if (err.name === 'NotAllowedError') toast('Bitte noch einmal auf Teilen tippen.');
+    else if (err.name !== 'AbortError') saveFile(file);
+  });
+}
+function rideShare(r){
+  if (!r) return;
+  const e = prepareShare(r);
+  if (e.file) sendImage(e.file);
+  else e.ready.then(sendImage).catch(() => toast('Das Bild konnte nicht erstellt werden.'));
+}
 function rideDelete(r){
   if (!r) return;
   const dlg = $('del-dlg');
