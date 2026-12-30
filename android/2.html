@@ -1406,6 +1406,219 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 .scn-seg [aria-pressed=false] .scn-re{display:none}
 #scn-dlg #scn-ok,#key-dlg #key-ok{width:100%;min-height:52px;border:0;background:linear-gradient(180deg,#b55430,#933f24);color:#fff;font-size:17px}
 </style>
+
+<style id="rr-unified-gfx">
+/* === 100% einheitlicher Hauptmenü-Glass-Look für ALLE Bereiche, Untermenüs, Modals & Popups === */
+
+/* 1. Alle teuren backdrop-filter global deaktivieren */
+:root:not(#_):not(#_):not(#_) :is(
+  #start-screen section.qt-panel,
+  #start-screen .lb-card,
+  #start-screen #qt-current-card,
+  #start-screen .qt-recent-card,
+  #start-screen button,
+  #editor-modal, #summary-modal, #stats-modal,
+  #ride-bt, #hud-menu, #room-chat,
+  .pill, .act-btn, .fr-row, .stat, .corner-stat, .av-btn, .tg-morph,
+  dialog
+),
+:root:not(#_):not(#_):not(#_) dialog::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 2. Hauptmenü-Panels & Karten */
+:root:not(#_):not(#_):not(#_) #start-screen :is(section.qt-panel, .lb-card) {
+  background: rgba(255, 252, 247, .58) !important;
+  border: 1px solid rgba(255, 248, 235, .82) !important;
+  border-radius: 32px !important;
+  box-shadow: 0 8px 24px rgba(75, 60, 40, .09) !important;
+}
+:root:not(#_):not(#_):not(#_) #start-screen :is(#qt-current-card, .qt-recent-card) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .90), rgba(255, 255, 255, .76)) !important;
+  border: .5px solid rgba(255, 255, 255, .94) !important;
+  border-radius: 26px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(75, 60, 40, .09) !important;
+}
+
+/* 3. Training-Editor (#editor-modal): exakt derselbe Hintergrund + Glass-Panels wie im Hauptmenü */
+:root:not(#_):not(#_):not(#_) #editor-modal {
+  background:
+    url('rr-bg.webp') center top/cover no-repeat,
+    radial-gradient(circle at 88% 6%, #fff0c2 0%, rgba(255, 200, 125, .65) 18%, rgba(255, 184, 130, 0) 44%),
+    radial-gradient(ellipse 26% 18% at 62% 36%, rgba(176, 146, 111, .72) 0%, rgba(176, 146, 111, 0) 72%),
+    radial-gradient(ellipse 38% 24% at 38% 62%, rgba(176, 146, 111, .78) 0%, rgba(176, 146, 111, 0) 72%),
+    radial-gradient(ellipse 56% 28% at 52% 92%, rgba(176, 146, 111, .85) 0%, rgba(176, 146, 111, 0) 75%),
+    linear-gradient(#dcdde2, #f3d9c6 20%, #a9b096 31%, #748a68 44%) !important;
+  background-color: #748a68 !important;
+  -webkit-overflow-scrolling: touch;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-card {
+  background: rgba(255, 252, 247, .36) !important;
+  border: 1px solid rgba(255, 248, 235, .78) !important;
+  border-radius: 36px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .85), 0 18px 48px rgba(45, 36, 24, .16) !important;
+  padding: 14px !important;
+  color: #3d362d !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-head {
+  background: rgba(255, 252, 247, .58) !important;
+  border: 1px solid rgba(255, 248, 235, .82) !important;
+  border-radius: 32px !important;
+  box-shadow: 0 8px 24px rgba(75, 60, 40, .09) !important;
+  margin-bottom: 12px !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-tabs {
+  background: rgba(255, 255, 255, .55) !important;
+  border: 1px solid rgba(255, 255, 255, .85) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-tab {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  color: #5c5346 !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-tab[aria-selected="true"],
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-tab.is-active {
+  background: var(--gd-bg) !important;
+  color: var(--gd-text) !important;
+  border: .5px solid rgba(255, 255, 255, .92) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 3px 10px rgba(75, 60, 40, .08) !important;
+}
+
+/* Äußere Glass-Panels im Editor (wie section.qt-panel im Hauptmenü) */
+:root:not(#_):not(#_):not(#_) #editor-modal .qt-segments {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal :is(.ed-savebar, .ed-top-bar, .ed-preview, .lib-bar) {
+  background: rgba(255, 252, 247, .58) !important;
+  border: 1px solid rgba(255, 248, 235, .82) !important;
+  border-radius: 32px !important;
+  box-shadow: 0 8px 24px rgba(75, 60, 40, .09) !important;
+  color: #3d362d !important;
+}
+
+/* Innere Weiß-Glas-Karten im Editor (wie #qt-current-card im Hauptmenü) */
+:root:not(#_):not(#_):not(#_) #editor-modal :is(.lib-card, .seg-row, #scn-btn) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .90), rgba(255, 255, 255, .76)) !important;
+  border: .5px solid rgba(255, 255, 255, .94) !important;
+  border-radius: 24px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 6px 18px rgba(75, 60, 40, .07) !important;
+  color: #3d362d !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .seg-row {
+  border-left: 4px solid var(--gd-solid) !important;
+  box-shadow: inset 1px 1px 1px #fff, 0 6px 18px rgba(75, 60, 40, .08) !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .qt-seg-head h3 {
+  padding-left: 12px !important;
+}
+
+/* Editor-Trainingsprofil (#ed-chart): exakt die Gold/Oliv-Farben vom Hauptmenü (kein Orange mehr) */
+:root:not(#_):not(#_):not(#_) #editor-modal #ed-chart {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .74)) !important;
+  border: .5px solid rgba(255, 255, 255, .94) !important;
+  border-radius: 20px !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal #ed-chart polygon {
+  fill: #b08846 !important;
+  fill-opacity: .30 !important;
+  stroke: #8a6420 !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal #ed-chart :is(polyline, path[stroke], line) {
+  stroke: #8a6420 !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal #ed-chart text {
+  fill: #3d362d !important;
+}
+
+/* 4. Summary & Stats Modals */
+:root:not(#_):not(#_):not(#_) :is(#summary-modal, #stats-modal) {
+  background: rgba(28, 24, 18, .44) !important;
+  -webkit-overflow-scrolling: touch;
+}
+:root:not(#_):not(#_):not(#_) :is(#summary-modal .sum-card, #stats-modal .st-card) {
+  background: rgba(255, 252, 247, .88) !important;
+  border: 1px solid rgba(255, 248, 235, .92) !important;
+  border-radius: 32px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 18px 44px rgba(45, 36, 24, .20) !important;
+  color: #3d362d !important;
+}
+:root:not(#_):not(#_):not(#_) #summary-modal :is(.sum-row, .sum-stat) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .76)) !important;
+  border: .5px solid rgba(255, 255, 255, .95) !important;
+  border-radius: 22px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 4px 14px rgba(75, 60, 40, .06) !important;
+}
+
+/* 5. Alle Dialog-Popups (#scn-dlg, #key-dlg, #backup-dlg, #video-dlg, #share-dlg, #scale-dlg, #del-dlg) */
+:root:not(#_):not(#_):not(#_) dialog::backdrop {
+  background: rgba(28, 24, 18, .48) !important;
+}
+:root:not(#_):not(#_):not(#_) dialog {
+  background: rgba(255, 252, 247, .90) !important;
+  border: 1px solid rgba(255, 248, 235, .95) !important;
+  border-radius: 32px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 18px 44px rgba(36, 24, 18, .22) !important;
+  color: #3d362d !important;
+  -webkit-overflow-scrolling: touch;
+}
+:root:not(#_):not(#_):not(#_) dialog :is(.scn-sec, .key-tip, .key-menu) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .76)) !important;
+  border: .5px solid rgba(255, 255, 255, .95) !important;
+  border-radius: 22px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 4px 14px rgba(75, 60, 40, .06) !important;
+}
+
+/* 6. Einheitliche Pill-Buttons, Inputs & Selects in allen Untermenüs & Popups */
+:root:not(#_):not(#_):not(#_) :is(#editor-modal, #summary-modal, #stats-modal, dialog) :is(button:not(.ed-tab):not(#scn-btn), select, input[type="text"], input[type="number"], input[type="search"]) {
+  border-radius: 999px !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .76)) !important;
+  border: .5px solid rgba(255, 255, 255, .95) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 4px 12px rgba(75, 60, 40, .07) !important;
+  color: #3d362d !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+:root:not(#_):not(#_):not(#_) :is(#editor-modal, #summary-modal, #stats-modal, dialog) :is(
+  button.pri,
+  button.accent,
+  button.is-primary,
+  button.is-active,
+  button[aria-pressed="true"],
+  .ed-btn.pri,
+  .ed-btn.accent,
+  .sum-close:not(.sum-pause)
+) {
+  background: var(--gd-bg) !important;
+  color: var(--gd-text) !important;
+  border: .5px solid rgba(255, 255, 255, .92) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 4px 14px rgba(113, 79, 23, .12) !important;
+}
+
+/* 7. Fahrt-Menü (#hud-menu), #ride-bt & HUD-Elemente */
+:root:not(#_):not(#_):not(#_) #hud-menu {
+  background: rgba(255, 252, 247, .92) !important;
+  border: 1px solid rgba(255, 248, 235, .95) !important;
+  border-radius: 26px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 12px 32px rgba(40, 28, 16, .18) !important;
+}
+:root:not(#_):not(#_):not(#_) #ride-bt {
+  background: rgba(15, 22, 34, .92) !important;
+  border-radius: 26px !important;
+  -webkit-overflow-scrolling: touch;
+}
+:root:not(#_):not(#_):not(#_) :is(#start-screen button, .pill, .act-btn, .stat, .corner-stat, .av-btn) {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+</style>
 </head>
 <style id="rr-glass">
 html #start-screen button:is(#btn-bike,#btn-right,#btn-left){background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;border-radius:22px!important;color:#3d362d!important}
