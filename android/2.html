@@ -1663,6 +1663,243 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 :root:not(#_):not(#_):not(#_) #start-screen :is(#btn-current-start, #btn-resume .rs-go, #qt-home-riders button) {
   background-image: none !important;
 }
+
+/* === 11. Bestwerte: ohne weißen Hintergrund, mit 2 dezenten vertikalen Trennstrichen === */
+:root:not(#_):not(#_):not(#_) #stats-card .st-best {
+  background: transparent !important;
+  gap: 0 !important;
+}
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best > *,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best > * > * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best > * {
+  padding: 6px 8px !important;
+}
+:root:not(#_):not(#_):not(#_) #stats-card .st-best > *:not(:first-child) {
+  border-left: 1px solid rgba(113, 79, 23, .22) !important;
+}
+
+/* === 12. Fahrten im Zeitraum: inneren dunklen Rahmen entfernen (nur weiße Linie außen bleibt) === */
+:root:not(#_):not(#_):not(#_) #stats-card details.st-ride,
+:root:not(#_):not(#_):not(#_) #stats-card details.st-ride summary {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* === 13. "Für andere sichtbar": kein Hintergrund, weißer Rahmen bis unter "Sichtbar für Gruppe" === */
+:root:not(#_):not(#_):not(#_) .qt-vis-wrap {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, .92) !important;
+  border-radius: 22px !important;
+  padding: 10px 14px !important;
+}
+:root:not(#_):not(#_):not(#_) .qt-vis-wrap :is(.qt-visibility, #qt-scope) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* === 14. Editor #ed-keepbar.dirty: pulsiert wie Start-Button (abgehende Welle) + #ed-save dunkler === */
+@keyframes rr-keep-wave {
+  0% { transform: translateZ(0) scale(1); opacity: 0; }
+  18% { opacity: .62; }
+  75% { transform: translateZ(0) scale(1.03, 1.12); opacity: 0; }
+  100% { transform: translateZ(0) scale(1.03, 1.12); opacity: 0; }
+}
+:root:not(#_):not(#_):not(#_) #editor-modal #ed-keepbar.dirty {
+  position: relative !important;
+  overflow: visible !important;
+  isolation: isolate;
+  border: 1.5px solid #8f6724 !important;
+  animation: none !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal #ed-keepbar.dirty::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 2px solid rgba(176, 136, 70, .9);
+  box-shadow: 0 0 12px rgba(176, 136, 70, .45);
+  border-radius: 32px;
+  pointer-events: none;
+  opacity: 0;
+  animation: rr-keep-wave 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+html:not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar button#ed-save.ed-btn {
+  background: #8f6724 !important;
+  background-color: #8f6724 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .82) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4), 0 6px 18px rgba(113, 79, 23, .32) !important;
+}
+
+/* === 15. Schiebe-Regler "Trainings / Bearbeiten" (.ed-tabs) & "Landschaft & Strecke" (.scn-seg) === */
+:root:not(#_):not(#_):not(#_) :is(#editor-modal .ed-tabs, #scn-dlg .scn-seg) {
+  background: rgba(92, 75, 50, .12) !important;
+  border: 1px solid rgba(255, 255, 255, .75) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+  box-shadow: inset 0 2px 6px rgba(60, 45, 25, .16) !important;
+}
+:root:not(#_):not(#_):not(#_) :is(#editor-modal .ed-tab, #scn-dlg .scn-seg button) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  color: #5c5346 !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .ed-tab:is([aria-selected="true"], .is-active) {
+  background: rgba(255, 255, 255, .94) !important;
+  color: var(--gd-text) !important;
+  border: .5px solid #fff !important;
+  box-shadow: 0 3px 10px rgba(60, 45, 25, .15), inset 0 1px 1px #fff !important;
+}
+:root:not(#_):not(#_):not(#_) #scn-dlg .scn-seg button:is(.is-active, .on, [aria-pressed="true"]) {
+  background: var(--gd-bg) !important;
+  color: var(--gd-text) !important;
+  border: .5px solid rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 3px 10px rgba(113, 79, 23, .16), inset 0 1px 1px #fff !important;
+  font-weight: 800 !important;
+}
+
+/* === 16. Landschaft & Strecke: gelbe Hintergründe der Profil-Grafiken weg, nur Linie/Punkte bleiben === */
+:root:not(#_):not(#_):not(#_) #scn-dlg :is(#scn-big, #scn-prof) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#_):not(#_) #scn-dlg :is(#scn-big, #scn-prof) rect {
+  fill: transparent !important;
+}
+
+/* === 17. Bereich Trainings: "+ Neu" & "Importieren" je 50% Breite + beiger Hintergrund über Grafik weg === */
+:root:not(#_):not(#_):not(#_) #editor-modal .lib-bar-acts {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .lib-bar-acts button {
+  width: 100% !important;
+  justify-content: center !important;
+}
+:root:not(#_):not(#_):not(#_) #editor-modal .lib-card :is(svg, .lib-svg, .lib-head, .lib-top) {
+  background: transparent !important;
+}
+
+/* === 18. Einheitliche Trainingsgrafik-Farbe überall (wie bei Aktuelles Training) === */
+:root:not(#_):not(#_):not(#_) :is(#ed-chart, .lib-card svg, .seg-row svg) polygon {
+  fill: #b08846 !important;
+  fill-opacity: .35 !important;
+  stroke: #b08846 !important;
+}
+:root:not(#_):not(#_):not(#_) :is(#ed-chart, .lib-card svg, .seg-row svg) polyline {
+  stroke: #8a6420 !important;
+}
+/* Abgebrochenes Training fortsetzen: noch nicht gefahrener Bereich ohne obere dunkle Linie */
+
+
+/* === 19. Hauptmenü: Start-Icons etwas größer + Buttons volle Breite (Mehr/Weniger, apk, Fortsetzen) === */
+:root:not(#_):not(#_):not(#_) #start-screen :is(#btn-current-start, .qt-recent-acts .is-start) svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+:root:not(#_):not(#_):not(#_) #start-screen .qt-recent-acts .is-start {
+  font-size: 16px !important;
+}
+:root:not(#_):not(#_):not(#_) :is(#st-more, #st-less, #apk-link, #btn-resume .rs-go) {
+  display: flex !important;
+  width: 100% !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 46px !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+}
+
+/* === 20. Weiß-auf-Weiß vermeiden: dezente Kontur & feiner Schatten für alle hellen Buttons & Inputs === */
+html:not(#_):not(#_):not(#_) body :is(
+  #start-screen .qt-recent-acts button:not(.is-start):not(#btn-current-start),
+  #start-screen #qt-current-card .qt-recent-acts button:not(.is-start):not(#btn-current-start),
+  #start-screen .lb-exp,
+  #start-screen #btn-free,
+  #start-screen .qt-dev-head button,
+  #editor-modal button:not(.ed-tab):not(#ed-save):not(.pri):not(.accent):not(#scn-btn),
+  #summary-modal button:not(.sum-close),
+  #stats-modal button,
+  dialog button:not(.is-active):not(.on):not([aria-pressed="true"]):not(.pri)
+) {
+  border: 1px solid rgba(113, 79, 23, .16) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 2px 6px rgba(60, 45, 25, .10), 0 1px 2px rgba(60, 45, 25, .07) !important;
+}
+html:not(#_):not(#_):not(#_) body :is(#start-screen, #editor-modal, #stats-modal, dialog) :is(input[type="text"], input[type="number"], input[type="search"], select) {
+  border: 1px solid rgba(113, 79, 23, .20) !important;
+  box-shadow: inset 0 1px 3px rgba(60, 45, 25, .08), 0 1px 0 rgba(255, 255, 255, .9) !important;
+}
+
+/* === 21. Abgebrochenes Training (#rs-profile): nativ wie .st-graph === */
+
+/* Fortsetzen-Button (.rs-go): exakt wie Start-Button (volle Breite, saubere Schriftgröße & Rahmen) */
+html:not(#_):not(#_):not(#_) body #start-screen #btn-resume .rs-go {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-height: 50px !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  background: var(--gd-bg) !important;
+  background-image: none !important;
+  color: var(--gd-text) !important;
+  border: .5px solid #fff !important;
+  box-shadow: inset 0 1px 1px #fff !important;
+  font: 800 16px/1 var(--font) !important;
+}
+html:not(#_):not(#_):not(#_) body #start-screen #btn-resume .rs-go svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+}
+
+/* === 22. #btn-resume: exakt derselbe Weiß-Glas-Kartenhintergrund wie #qt-current-card === */
+html:not(#_):not(#_):not(#_) body #start-screen #btn-resume {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .90), rgba(255, 255, 255, .76)) !important;
+  border: .5px solid rgba(255, 255, 255, .94) !important;
+  border-radius: 26px !important;
+  box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(75, 60, 40, .09) !important;
+  color: #3d362d !important;
+}
+
+/* === 23. #summary-modal .sum-row: kein doppelter Karten-Hintergrund hinter den Buttons === */
+html:not(#_):not(#_):not(#_) body #summary-modal .sum-row {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* === 24. #ed-save im gleichen Gold-Glas-Ton wie Trainings/Bearbeiten-Tab === */
+html:not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar button#ed-save.ed-btn {
+  background: var(--gd-bg) !important;
+  background-color: var(--gd-bg) !important;
+  background-image: none !important;
+  color: var(--gd-text) !important;
+  border: .5px solid rgba(255, 255, 255, .92) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 4px 14px rgba(113, 79, 23, .14) !important;
+  font-weight: 800 !important;
+}
+
+
 </style>
 </head>
 <style id="rr-glass">
@@ -1716,7 +1953,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 :root:not(#_):not(#_):not(#_) :is(#stats-modal button[aria-pressed=true],#editor-modal .ed-btn.pri,#editor-modal .ed-btn.active,#editor-modal .ed-tab[aria-selected=true],#editor-modal .ed-tab-cnt,#editor-modal .lib-pill,#editor-modal .seg-idx,#start-screen .lib-pill,#summary-modal .sum-close:not(.sum-pause),#scn-ok,#key-ok,#del-dlg button[value=ok],#scale-ok,#voice-picker-go,#qt-share .act-btn[aria-pressed=true],#scn-dlg .scn-seg [aria-pressed=true],#gender-toggle [aria-pressed=true],#hud-menu [aria-pressed=true]){background:var(--gd-bg)!important;background-image:linear-gradient(160deg,#ffffff70,#ffffff1f 50%,#00000008)!important;background-color:var(--gd-bg)!important;color:var(--gd-text)!important;border:1px solid var(--gd-line)!important;font-weight:800}
 /* sechs Statistik-Felder ohne Auswahl */
 :root:not(#_):not(#_):not(#_) #start-screen #stats-card button.st-b[aria-pressed=false]{background:var(--gl-bg)!important;color:var(--gl-text)!important;border:1px solid #fff!important}
-:root:not(#_):not(#_):not(#_) #start-screen #stats-card div.st-b{background:var(--gl-bg)!important;border:1px solid #fff}
+
 :root:not(#_):not(#_):not(#_) #summary-modal .sum-pause{background:var(--gl-bg)!important;color:var(--gd-text)!important;border:1px solid var(--gd-line)!important}
 
 /* Texteingaben und Auswahllisten leicht durchsichtig */
@@ -1779,7 +2016,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 
   <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><linearGradient id="rr-a" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="-100" y2="900"><stop offset="0" stop-color="#b06a2e"/><stop offset=".45" stop-color="#6e3a1c"/><stop offset="1" stop-color="#45210f"/></linearGradient><linearGradient id="rr-b" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="1350" y2="500"><stop offset="0" stop-color="#f0b04e"/><stop offset=".45" stop-color="#bd7426"/><stop offset="1" stop-color="#8f5118"/></linearGradient><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="url(#rr-a)" opacity=".16"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="url(#rr-a)" opacity=".34"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="url(#rr-a)" opacity=".58"/></g><g fill="url(#rr-a)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="url(#rr-b)"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"><button type="button" id="qt-page-reload" title="Neu laden" aria-label="Neu laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></div></div>
 <div class="qt-home-grid">
-<section class="qt-panel qt-launch"><div class="qt-launch-head"><h2>Aktuelles Training</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><span class="lib-pill" id="qt-current-invite" hidden style="align-self:flex-start;justify-self:start;width:fit-content">Einladung</span><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
+<section class="qt-panel qt-launch"><div class="qt-launch-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Aktuelles Training</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><span class="lib-pill" id="qt-current-invite" hidden style="align-self:flex-start;justify-self:start;width:fit-content">Einladung</span><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
   <div class="qt-recent-card is-active" id="qt-current-card">
     <button type="button" class="qt-recent-btn" id="btn-current-edit-top">
       <span class="qt-recent-name"><span class="qt-save-ico" id="qt-current-save-ico"></span><span id="menu-route-name">Standard 2 km</span></span>
@@ -1803,13 +2040,13 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 <div id="qt-home-riders" aria-label="Fahrer, die gerade online sind"></div>
 
 </section><section class="qt-panel qt-ride">
-  <div class="qt-all-head"><h2>Alle Trainings</h2><div class="qt-pager"><button type="button" id="qt-page-prev" aria-label="Vorherige Trainings">‹</button><span id="qt-page-num" aria-live="polite">1 / 1</span><button type="button" id="qt-page-next" aria-label="Weitere Trainings">›</button></div></div>
+  <div class="qt-all-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Alle Trainings</h2><div class="qt-pager"><button type="button" id="qt-page-prev" aria-label="Vorherige Trainings">‹</button><span id="qt-page-num" aria-live="polite">1 / 1</span><button type="button" id="qt-page-next" aria-label="Weitere Trainings">›</button></div></div>
   <div class="qt-recent-wrap">
     <div class="qt-recent-list" id="qt-recent-list"></div>
   </div>
-  <button type="button" id="btn-manage-trainings"><svg class="qt-line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Trainings verwalten</span></button>
+  <button type="button" id="btn-manage-trainings"><svg class="qt-line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Trainings verwalten</span></button>
 </section>
-<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2>Geräte verbinden</h2><button type="button" id="btn-other-trainer" title="Andere FTMS-Trainer (Elite / Tacx / Saris / JetBlack)" aria-label="Andere FTMS-Trainer verbinden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="meta-other-trainer" hidden></span></button><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
+<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Geräte verbinden</h2><button type="button" id="btn-other-trainer" title="Andere FTMS-Trainer (Elite / Tacx / Saris / JetBlack)" aria-label="Andere FTMS-Trainer verbinden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="meta-other-trainer" hidden></span></button><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
     <button class="conn-btn" id="btn-bike" type="button">
       <div><div class="qt-icon-label"><svg class="qt-connect-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10.1a5 5 0 1 0 8.3 4.2M7.5 13.7l4.8-9.2h3.1a1.8 1.8 0 0 1 0 3.6h-.6M3.3 5.2h3.9" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bike verbinden</span></div><div class="meta" id="meta-bike">KICKR CORE</div></div>
       <div class="conn-dot"></div>
@@ -1852,11 +2089,11 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
     </div>
   </div>
 <div class="qt-colors" id="qt-colors" role="group" aria-label="Deine Fahrerfarbe"><span>Deine Fahrerfarbe</span></div>
-<div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
+<div class="qt-vis-wrap"><div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
 <fieldset id="qt-scope" aria-label="Sichtbarkeit einschränken">
   <label><input type="radio" name="qt-scope" value="all"> Sichtbar für alle</label>
   <div class="qt-scope-group"><label><input type="radio" name="qt-scope" value="group"> Sichtbar für Gruppe</label><input type="text" id="qt-group-code" maxlength="40" placeholder="Gruppencode" aria-label="Gruppencode" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
-</fieldset>
+</fieldset></div>
 <button type="button" id="key-btn"><span><b>Tastenbelegung</b><small id="key-txt"></small></span><span class="key-mini" aria-hidden="true"><i>+</i><i>A</i><i>B</i><i>Y</i><i>Z</i></span></button>
 </div>
 <div class="lb-card" style="grid-area:auto;grid-column:1/-1" id="backup-card">
@@ -1871,7 +2108,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
   <input id="backup-file" type="file" accept=".json,application/json" hidden>
 </div>
 <div class="lb-card" id="apk-card" style="grid-area:auto;grid-column:1/-1">
-    <div class="lb-head"><h3>Download App für Android</h3></div>
+    <div class="lb-head"><h3><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>Download App für Android</h3></div>
     <a class="lb-exp" id="apk-link" href="roomrider.apk" download style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none"><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>roomrider.apk</a>
     <div class="lb-empty" id="apk-date" style="padding:8px 0 0;text-align:left"></div>
   </div>
@@ -1888,6 +2125,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 })();
 </script>
 </div>
+<footer id="rr-footer" aria-hidden="true">· KEEP GOING ·</footer>
 </div>
 
 <!-- 3D WORLD -->
@@ -7472,7 +7710,7 @@ function rideGraph(r){
   const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
   return `<span class="st-prog"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${progSvg(svg, p.x)}</svg><b>${progText(cfg, p)}</b></span>`;
 }
-const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)}</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Details</button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
+const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)} m</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Details</button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
 // Grafik unter den sechs Feldern: km und Fahrten pro Woche, die anderen Werte pro Fahrt
 let stMetric = 'km', chartData = null;
 const ST_TITLES = { n: 'Fahrten insgesamt', km: 'Kilometer pro Fahrt', sec: 'Minuten pro Fahrt', kcal: 'kcal pro Fahrt', w: 'Ø Watt pro Fahrt', kmh: 'Ø km/h pro Fahrt' };
@@ -7565,7 +7803,7 @@ function renderStats(){
   body.innerHTML = `<h4>${stDays < 0 ? 'Monatsstatistik' : 'Gesamtstatistik'}</h4><div class="st-g">${stBtn('n', rows.length, 'Fahrten') + stBtn('km', sum(rows, rideKm).toFixed(1), 'km') + stBtn('sec', fmtTotalDur(sum(rows, rideSec)), 'Zeit')
       + stBtn('kcal', Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBtn('w', (watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt') + stBtn('kmh', (sum(rows, rideSec) ? (sum(rows.filter(r => rideSec(r) > 0), rideKm) / sum(rows, rideSec) * 3600).toFixed(1) : '0'), 'Ø km/h')}</div>
     <div id="st-chart"></div>
-    ${rows.length ? `<h4><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="15" r="6"/><path d="M8.5 10L5 3h5l2 5 2-5h5l-3.5 7M12 13v4"/></svg> Bestwerte</h4><div class="st-g">${record('Weiteste', rideKm, v => v.toFixed(1) + ' km') + record('Längste', rideSec, fmtTime) + record('Stärkste', r => +r.avgW || 0, v => v + ' W')}</div>` : ''}
+    ${rows.length ? `<h4><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="15" r="6"/><path d="M8.5 10L5 3h5l2 5 2-5h5l-3.5 7M12 13v4"/></svg> Bestwerte</h4><div class="st-g st-best">${record('Weiteste', rideKm, v => v.toFixed(1) + ' km') + record('Längste', rideSec, fmtTime) + record('Stärkste', r => +r.avgW || 0, v => v + ' W')}</div>` : ''}
     <h4>Fahrten im Zeitraum (${listed.length})</h4>${listed.slice(0, stShown).map(r => rideRow(r, all)).join('') || '<div class="lb-empty">Keine Fahrten in diesem Zeitraum.</div>'}
     ${listed.length > stShown ? '<button type="button" class="lb-exp" id="st-more">Mehr anzeigen</button>' : ''}
     ${stShown > 3 && listed.length > 3 ? '<button type="button" class="lb-exp" id="st-less">Weniger anzeigen</button>' : ''}`;
@@ -7753,7 +7991,8 @@ function renderResume(){
   const pct = Math.floor(100 * (laps > 0 ? (r.lap - 1 + inLap) / laps : inLap));
   const min = Math.max(1, Math.ceil(sum(secs) * (1 - inLap + Math.max(0, laps - r.lap)) / 60));
   $('rs-name').textContent = cfg.name;
-  $('rs-profile').innerHTML = `<g opacity=".4">${profileSvg(cfg)}</g><svg width="${x}" height="46" viewBox="0 0 ${x} 46" preserveAspectRatio="none">${profileSvg(cfg).replaceAll('fill-opacity="0.3"', 'fill-opacity="0.95"')}</svg><line x1="${x}" x2="${x}" y1="0" y2="46" stroke="#5a3a28" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  const rsSvg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
+  $('rs-profile').innerHTML = progSvg(rsSvg, x);
   $('rs-progress').textContent = (laps === 1 ? '' : `Runde ${r.lap}${laps > 0 ? '/' + laps : ''} · `) + `${pct} % ${laps > 0 ? 'geschafft' : 'der Runde'} · noch ca. ${min} Min.${laps > 0 ? '' : ' in dieser Runde'}`;
   const at0 = new Date(r.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   $('rs-when').textContent = `Abgebrochen um ${at0} Uhr · bereits ${fmtTime(r.totalTime)} gefahren`;
@@ -10240,5 +10479,170 @@ function loop(ts){
 }
 </script>
 
+<style id="rr-final-overrides">
+/* Bestwerte (3 Felder) & aufgeklappte Fahrt-Felder (details.st-ride): 100% ohne Hintergrund, nur dezente Trennlinien.
+   Monatsstatistik-Buttons bleiben unverändert als Karten! */
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best .st-b,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card details.st-ride .st-g,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card details.st-ride .st-b {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card details.st-ride .st-g {
+  gap: 0 !important;
+}
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best .st-b,
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card details.st-ride .st-b {
+  padding: 8px 6px !important;
+}
+/* 3 Bestwerte: 2 dezente vertikale Trennstriche */
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card .st-best .st-b:not(:first-child) {
+  border-left: 1px solid rgba(113, 79, 23, .22) !important;
+}
+/* Aufgeklappte Fahrt-Felder: responsive Trennlinien für jede Spaltenzahl (2, 3, 4...) */
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card details.st-ride .st-g {
+  overflow: hidden !important;
+}
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card details.st-ride .st-b {
+  box-shadow: -1px 0 0 rgba(113, 79, 23, .18), 0 -1px 0 rgba(113, 79, 23, .16) !important;
+}
+
+/* 6 Monatsstatistik-Buttons (inaktiv): minimaler warmer Rand + dezenter Schatten */
+html:not(#_):not(#_):not(#_) body #start-screen #stats-card button.st-b[aria-pressed="false"] {
+  border: 1px solid rgba(113, 79, 23, .16) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 2px 6px rgba(60, 45, 25, .07) !important;
+}
+
+/* Alle Trainings (.qt-recent-svg): alten CSS-Filter entfernen (verursacht farbige GPU-Kacheln beim Scrollen) */
+html:not(#_):not(#_):not(#_) body #start-screen .qt-recent-svg {
+  filter: none !important;
+  background: transparent !important;
+}
+
+/* Abgebrochenes Training (#btn-resume): deckend heller Hintergrund wie Aktuelles Training */
+html:not(#_):not(#_):not(#_) body #start-screen #btn-resume {
+  background: linear-gradient(160deg, #ffffff, rgba(255, 252, 246, .95)) !important;
+  background-color: #ffffff !important;
+  border: 1px solid #ffffff !important;
+  border-radius: 26px !important;
+  box-shadow: 0 12px 28px rgba(60, 45, 25, .10), inset 0 1.5px 1px #fff !important;
+  color: #3d362d !important;
+  animation: none !important;
+}
+/* Abgebrochenes Training (#rs-profile): 1:1 nativ wie .st-graph in Statistiken */
+html:not(#_):not(#_):not(#_) body #start-screen #rs-profile {
+  filter: sepia(1) saturate(.9) brightness(.9) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* Footer: KEEP GOING groß, leicht transparent mit "room"-Logoverlauf & Logo-Schriftstil */
+#rr-footer {
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 32px 12px 44px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(22px, 6.8vw, 64px);
+  letter-spacing: .05em;
+  white-space: nowrap;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: rgba(110, 58, 28, .15);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .34), 0 -1px 1px rgba(69, 33, 15, .14);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Desktop: Hintergrundbild dehnt sich mit der Breite, zeigt das ganze Motiv statt nur den gelben Himmel; Handy unverändert */
+@media (min-width: 781px) {
+  #rr-bg { background-size: 100% 100%, auto, auto, auto, auto, auto !important; background-position: center top, 0 0, 0 0, 0 0, 0 0, 0 0 !important; }
+}
+
+/* Einheitlicher Hover für alle Buttons (nur Geräte mit Maus) */
+@media (hover: hover) {
+  html:not(#_):not(#_):not(#_) body :is(#start-screen, #editor-modal, #stats-modal, #summary-modal, #qt-share, #qt-online) button:not(:disabled):not(#btn-start):not(#btn-current-start):not(.is-start):not(.rs-go):hover,
+  html:not(#_):not(#_):not(#_) body #start-screen a.lb-exp:hover {
+    filter: brightness(.96) saturate(1.05) !important;
+    box-shadow: 0 3px 10px rgba(60, 45, 25, .16), inset 0 1px 1px #fff !important;
+    cursor: pointer;
+  }
+  html:not(#_):not(#_):not(#_) body :is(#btn-start, #btn-current-start, .rs-go):hover { filter: brightness(1.06) !important; cursor: pointer; }
+}
+
+/* Tastenbelegung: Dropdowns mit Tiefe, Pfeil und Gold/Oliv-Rahmen statt Weiß-in-Weiß */
+html:not(#_):not(#_):not(#_) body #key-dlg select {
+  -webkit-appearance: none; appearance: none;
+  background-color: #f3ead9 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23714f17' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  padding: 0 24px 0 10px !important;
+  border: 1px solid rgba(113, 79, 23, .30) !important;
+  color: #3d362d !important;
+  box-shadow: inset 0 3px 7px rgba(60, 45, 25, .24), inset 0 0 0 1px rgba(113, 79, 23, .10), 0 1px 0 rgba(255, 255, 255, .9) !important;
+}
+html:not(#_):not(#_):not(#_) body #key-dlg select:hover { background-color: #ede1cb !important; }
+html:not(#_):not(#_):not(#_) body #key-dlg select.changed { background-color: #e6d3a8 !important; border-color: #b08846 !important; }
+html:not(#_):not(#_):not(#_) body #key-dlg select.hit { background-color: #d2edda !important; }
+
+/* Pause/Neustart: Zeile ohne eigene Karte (kein "doppelter" Button dahinter) */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_) #summary-modal .sum-row {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_) #summary-modal .sum-row::before,
+:root:not(#_):not(#_):not(#_):not(#_):not(#_) #summary-modal .sum-row::after { content: none !important; }
+:root:not(#_):not(#_):not(#_):not(#_):not(#_) #summary-modal .sum-row .sum-pause { margin-top: 0 !important; }
+</style>
+<style>
+/* Trainings-Popup: Abstand zwischen Beenden, Pause, Neustart */
+html:not(#_):not(#_):not(#_) body #summary-modal .sum-grid{margin-bottom:12px}
+/* Tastenbelegung: kompakter Richtung Überschrift */
+html:not(#_):not(#_):not(#_) body #key-dlg{padding-top:10px}
+html:not(#_):not(#_):not(#_) body #key-dlg .scn-head{margin-bottom:2px}
+html:not(#_):not(#_):not(#_) body #key-dlg h4{margin-bottom:3px}
+html:not(#_):not(#_):not(#_) body #key-dlg .key-grid{row-gap:5px;padding-top:6px;padding-bottom:6px}
+html:not(#_):not(#_):not(#_) body #key-dlg details{margin-bottom:4px}
+html:not(#_):not(#_):not(#_) body #key-dlg .key-tip{margin-bottom:8px;padding-top:6px;padding-bottom:6px}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #key-dlg select{min-height:40px;border:1px solid rgba(113,79,23,.5)!important}
+</style>
+<style>
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #summary-modal .sum-row{margin-top:14px!important;gap:12px!important}
+/* Trainingskarten: Weiß etwas durchsichtiger */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#qt-current-card,.qt-recent-card){background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.56))!important}
+</style>
+<style>
+/* „Training beenden“ im Gold-Ton wie #ed-save im Editor */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #summary-modal #sum-close{background:var(--gd-bg)!important;color:var(--gd-text)!important;border:.5px solid rgba(255,255,255,.92)!important;box-shadow:inset 0 1px 1px #fff,0 4px 14px rgba(113,79,23,.14)!important;font-weight:800!important}
+</style>
+<style>
+/* Editor: Pfeile in den Zahlenfeldern ohne Rahmen */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .num-step button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
+<style>
+/* Editor: ein ▼ pro Dropdown, bündig mit den Zahlenfeld-Pfeilen; Felder mit 1px-Rahmen */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal select{-webkit-appearance:none!important;-moz-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7' viewBox='0 0 8 7'%3E%3Cpath d='M0 0h8L4 7z' fill='%23714f17'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:30px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal select::-ms-expand{display:none}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color])){border:1px solid rgba(113,79,23,.38)!important}
+</style>
 </body>
 </html>
