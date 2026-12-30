@@ -8090,7 +8090,7 @@ function fillSummary(completedAll, completedLaps, saved, prog){
     <div class="sum-box"><div class="v">${t.best}</div><div class="l">Bestzeit</div></div>`;
   $('sum-close').textContent = completedAll ? 'Training abschließen ✓' : 'Training beenden';
   $('sum-x').hidden = completedAll;
-  $('summary-modal').classList.remove('hidden');
+  $('summary-modal').classList.remove('hidden'); document.querySelector('.hud-actions').classList.remove('open'); // „…“-Menü schließen
   document.querySelector('#summary-modal .sum-card').scrollTop = 0;
 }
 let sumOpen = null; // Auswertung offen, Training noch nicht beendet
