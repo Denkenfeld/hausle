@@ -10687,5 +10687,13 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-body
 /* Kein roter Fokusring beim Öffnen von Landschaft & Strecke */
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-x:is(:focus,:focus-visible){outline:none!important}
 </style>
+<style>
+/* Rampe (Start → Ende): bleibt neben Steuerung, Zahlen vollständig sichtbar */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-val-pair{gap:2px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-val-pair>span:not(.num-step){font-size:10px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-val-pair .num-step{flex:1 1 0!important;min-width:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-val-pair .num-step input{padding:0 2px 0 15px!important;text-align:left!important;font-size:15px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-val-pair .num-step>span{background:transparent!important}
+</style>
 </body>
 </html>
