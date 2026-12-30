@@ -891,12 +891,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #start-screen #qt-start-profile polyline{stroke:#ffe3c4}
 #qt-start-axis{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
 #user-card .qt-visibility{flex-wrap:nowrap;margin-top:12px;padding:4px 12px;border:1px solid var(--ui-line);border-radius:var(--r-ctl);font-size:14px}
-#user-card .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
+:is(#user-card,#qt-share) .qt-visibility>span::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--ui-main);-webkit-mask:var(--people) center/contain no-repeat;mask:var(--people) center/contain no-repeat;--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6'/%3E%3C/svg%3E")}
 #start-screen #qt-home-visible[aria-checked=true] i{background:#c8602f}
 #start-screen #btn-start>:is(#qt-start-route,#qt-start-duration){grid-column:1/-1;text-align:center}
 #start-screen #btn-start>#qt-start-duration{margin-top:2px}
-#user-card .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
-#user-card .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
+:is(#user-card,#qt-share) .qt-visibility>span{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
+:is(#user-card,#qt-share) .qt-visibility>span::before{flex:0 0 26px;width:26px;height:26px;margin:0}
 /* Plus in einer Flucht mit den Leuchtpunkten */
 #start-screen .qt-devices  .conn-btn{padding-right:18px}
 /* Die drei Spaltenüberschriften auf einer Linie */
@@ -1971,7 +1971,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 /* Sichtbar-Schalter */
 :root:not(#_):not(#_):not(#_) .qt-visibility [role=switch][aria-checked=true] i{background:var(--gd-solid)!important;border-color:var(--gd-solid)!important}
 :root:not(#_):not(#_):not(#_) #user-card .qt-visibility{background:var(--gl-bg);border-color:#fff}
-:root:not(#_):not(#_):not(#_) #user-card .qt-visibility>span::before{background:var(--gd-text)}
+:root:not(#_):not(#_):not(#_) :is(#user-card,#qt-share) .qt-visibility>span::before{background:var(--gd-text)}
 
 /* Mann/Frau-Schalter */
 :root:not(#_):not(#_):not(#_) #gender-toggle{background:var(--gl-bg)!important;border:1px solid #fff}
@@ -2014,7 +2014,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 <script>addEventListener('scroll',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=e.target===document?scrollY:e.target.scrollTop;if(e.target===document||e.target===document.body||e.target.id==='start-screen')document.getElementById('rr-bg').style.transform='translate3d(0,'+-Math.min(t*.35,330)+'px,0)'},{capture:true,passive:true})</script>
 
 
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><linearGradient id="rr-a" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="-100" y2="900"><stop offset="0" stop-color="#b06a2e"/><stop offset=".45" stop-color="#6e3a1c"/><stop offset="1" stop-color="#45210f"/></linearGradient><linearGradient id="rr-b" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="1350" y2="500"><stop offset="0" stop-color="#f0b04e"/><stop offset=".45" stop-color="#bd7426"/><stop offset="1" stop-color="#8f5118"/></linearGradient><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="url(#rr-a)" opacity=".16"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="url(#rr-a)" opacity=".34"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="url(#rr-a)" opacity=".58"/></g><g fill="url(#rr-a)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="url(#rr-b)"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"><button type="button" id="qt-page-reload" title="Neu laden" aria-label="Neu laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></div></div>
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><linearGradient id="rr-a" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="-100" y2="900"><stop offset="0" stop-color="#b06a2e"/><stop offset=".45" stop-color="#6e3a1c"/><stop offset="1" stop-color="#45210f"/></linearGradient><linearGradient id="rr-b" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="1350" y2="500"><stop offset="0" stop-color="#f0b04e"/><stop offset=".45" stop-color="#bd7426"/><stop offset="1" stop-color="#8f5118"/></linearGradient><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="url(#rr-a)" opacity=".16"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="url(#rr-a)" opacity=".34"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="url(#rr-a)" opacity=".58"/></g><g fill="url(#rr-a)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="url(#rr-b)"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"></div></div>
 <div class="qt-home-grid">
 <section class="qt-panel qt-launch"><div class="qt-launch-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Aktuelles Training</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><span class="lib-pill" id="qt-current-invite" hidden style="align-self:flex-start;justify-self:start;width:fit-content">Einladung</span><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
   <div class="qt-recent-card is-active" id="qt-current-card">
@@ -2046,7 +2046,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
   </div>
   <button type="button" id="btn-manage-trainings"><svg class="qt-line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Trainings verwalten</span></button>
 </section>
-<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Geräte verbinden</h2><button type="button" id="btn-other-trainer" title="Andere FTMS-Trainer (Elite / Tacx / Saris / JetBlack)" aria-label="Andere FTMS-Trainer verbinden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="meta-other-trainer" hidden></span></button><button type="button" id="qt-bt-reset" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
+<section class="qt-panel qt-devices"><div class="qt-dev-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Geräte verbinden</h2><button type="button" id="btn-other-trainer" title="Andere FTMS-Trainer (Elite / Tacx / Saris / JetBlack)" aria-label="Andere FTMS-Trainer verbinden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="meta-other-trainer" hidden></span></button><button type="button" id="qt-page-reload" title="Neu laden" aria-label="Neu laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button><button type="button" id="qt-bt-reset" style="display:none!important" title="Bluetooth zurücksetzen" aria-label="Bluetooth zurücksetzen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></button></div>  <div class="conn-stack">
     <button class="conn-btn" id="btn-bike" type="button">
       <div><div class="qt-icon-label"><svg class="qt-connect-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10.1a5 5 0 1 0 8.3 4.2M7.5 13.7l4.8-9.2h3.1a1.8 1.8 0 0 1 0 3.6h-.6M3.3 5.2h3.9" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bike verbinden</span></div><div class="meta" id="meta-bike">KICKR CORE</div></div>
       <div class="conn-dot"></div>
@@ -2429,19 +2429,17 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 </dialog>
 
 <dialog id="qt-share" aria-labelledby="qt-share-title">
- <header><h2 id="qt-share-title">Route teilen</h2><button id="qt-share-close" type="button" aria-label="Schließen">×</button></header>
- <div class="qt-visibility"><span>Sichtbarkeit</span><button id="qt-share-toggle" type="button" role="switch" aria-label="Bei den Online-Routen sichtbar" aria-checked="false"><span>Offline</span><i aria-hidden="true"></i><span>Online</span></button></div>
+ <header><h2 id="qt-share-title" tabindex="-1" autofocus style="outline:none">Route teilen</h2><div class="qt-head-icons"><button class="act-btn" id="btn-ride-bt" type="button" title="Bluetooth" aria-label="Bluetooth"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></button><button class="act-btn" id="btn-share" type="button" title="Training teilen" aria-label="Training teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button><button id="qt-share-close" type="button" aria-label="Schließen">×</button></div></header>
+ <div class="qt-vis-wrap"><div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-share-toggle" type="button" role="switch" aria-label="Bei den Online-Routen sichtbar" aria-checked="false"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
  <fieldset id="qt-share-scope" aria-label="Sichtbarkeit einschränken">
   <label><input type="radio" name="qt-share-scope" value="all"> Sichtbar für alle</label>
   <div class="qt-scope-group"><label><input type="radio" name="qt-share-scope" value="group"> Sichtbar für Gruppe</label><input type="text" id="qt-share-code" maxlength="40" placeholder="Gruppencode" aria-label="Gruppencode" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
   <p id="qt-share-group" role="status"></p>
- </fieldset>
+ </fieldset></div>
  <p id="qt-share-status" role="status"></p>
         <button class="act-btn" id="btn-tempo" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 14l4-4"/></svg><span class="hud-menu-label"></span></button>
- <button class="act-btn" id="btn-share" type="button">↗ Training teilen</button>
  <div id="qt-online-list" aria-label="Online-Routen"></div>
         <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Zwischen 3D-Modell und Standard-Fahrer wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">Standard-Fahrer</span></button><button class="act-btn" id="btn-glb-upload" type="button" title="Eigenes 3D-Modell (.glb) hochladen" aria-label="Eigenes 3D-Modell hochladen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg></button></div>
-        <button class="act-btn" id="btn-ride-bt" type="button"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span class="hud-menu-label">Bluetooth</span></button>
 </dialog>
 <script type="module">
 import { deflateSync, inflateSync, strToU8, strFromU8 } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
@@ -2638,8 +2636,21 @@ function isCancelErr(e){
   return (e && e.name === 'NotFoundError') || /cancel|cancelled|abgebrochen|user/i.test(m);
 }
 let qtKnown = null; // beim automatischen Verbinden: gespeichertes Gerät statt Auswahl
+// Manche Browser melden das Abbrechen der Auswahl nie zurück. Darum zählt immer nur die neueste Auswahl.
+let qtPickSeq = 0, qtPickAt = 0;
+const qtStale = () => new Error('cancelled');
 async function pickDevice(filters, optional, label, bf){
   if (qtKnown) return window.qtNative.device(qtKnown.id, qtKnown.name);
+  if (Date.now() - qtPickAt < 1500) throw qtStale(); // Doppeltipp
+  qtPickAt = Date.now();
+  const seq = ++qtPickSeq;
+  try {
+    const dev = await openPicker(filters, optional, label, bf);
+    if (seq !== qtPickSeq) throw qtStale();
+    return dev;
+  } finally { if (seq === qtPickSeq) qtPickAt = 0; }
+}
+async function openPicker(filters, optional, label, bf){
   if (isBluefy()){
     if (bf && !filterMiss[label]){
       try { return await navigator.bluetooth.requestDevice({ filters: bf, optionalServices: optional }); }
@@ -2769,11 +2780,13 @@ async function connectBike(other = false){
   const btnId = other ? 'btn-other-trainer' : 'btn-bike';
   const metaId = other ? 'meta-other-trainer' : 'meta-bike';
   if (!navigator.bluetooth){ toast('Web Bluetooth nicht verfügbar (Bluefy / Chrome nutzen).'); return; }
+  let locked = false;
   try {
     const otherFilters = [{ services: [FTMS] }, ...['Elite', 'ELITE', 'Direto', 'DIRETO', 'Suito', 'SUITO', 'Tacx', 'TACX', 'NEO', 'FLUX', 'Saris', 'SARIS', 'Hammer', 'JetBlack', 'JETBLACK', 'VOLT', 'Victory'].map(namePrefix => ({ namePrefix }))];
     const dev = other
       ? await pickDevice(otherFilters, [FTMS], 'Andere Trainer', otherFilters)
       : await pickDevice([{ services: [FTMS] }], [FTMS], 'Trainer', [{ namePrefix: 'KICKR' }]);
+    if (!qtAutoBusy) qtLock(locked = true);
     qtBluetoothDevices.add(dev);
     T.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
@@ -2810,7 +2823,7 @@ async function connectBike(other = false){
   } catch (e){
     const em = (e && e.message) ? e.message : String(e || 'Abbruch');
     if (!isCancelErr(e)) toast('Bike: ' + em, 4000);
-  }
+  } finally { if (locked) qtLock(false); }
 }
 
 function decodeClick(v){
@@ -3072,11 +3085,13 @@ async function writeCtrl(X, arr){
 
 async function connectClick(X, btnId, metaId){
   if (!navigator.bluetooth){ toast('Web Bluetooth nicht verfügbar (Bluefy / Chrome nutzen).'); return; }
+  let locked = false;
   try {
     const dev = await pickDevice(
       [{ services: [ZW_LEGACY] }, { services: [ZW_NEW] }, { namePrefix: 'Zwift Click' }, { namePrefix: 'Zwift Play' }],
       [ZW_LEGACY, ZW_NEW], 'Controller', [{ namePrefix: 'Zwift' }, { namePrefix: 'Click' }]
     );
+    if (!qtAutoBusy) qtLock(locked = true);
     qtBluetoothDevices.add(dev);
     X.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
@@ -3154,17 +3169,12 @@ async function connectClick(X, btnId, metaId){
   } catch (e){
     const em = (e && e.message) ? e.message : String(e || 'Abbruch');
     if (!isCancelErr(e)) toast(X.label + ': ' + em, 4000);
-  }
+  } finally { if (locked) qtLock(false); }
 }
 
 const qtBluetoothButtons = ['btn-bike','btn-other-trainer','btn-right','btn-left','qt-bt-reset'].map($);
-function qtConnect(task){
-  return async () => {
-    qtBluetoothButtons.forEach(btn => btn.disabled = true);
-    try { await task(); }
-    finally { qtBluetoothButtons.forEach(btn => btn.disabled = false); }
-  };
-}
+function qtLock(on){ qtBluetoothButtons.forEach(btn => btn.disabled = on); }
+function qtConnect(task){ return () => task(); }
 $('btn-bike').addEventListener('click', qtConnect(() => connectBike()));
 $('btn-other-trainer').addEventListener('click', qtConnect(() => connectBike(true)));
 $('btn-right').addEventListener('click', qtConnect(() => connectClick(C_RIGHT, 'btn-right', 'meta-right')));
@@ -3182,17 +3192,18 @@ window.qtAutoConnect = async () => {
   if (!jobs.length) return;
   qtAutoBusy = true;
   jobs.forEach(j => $(j[1]).classList.add('qt-connecting'));
-  await qtConnect(async () => {
+  qtLock(true);
+  try {
     for (const [, shown, dev, , connect] of jobs){
       qtKnown = dev;
       try { await connect(); } finally { qtKnown = null; $(shown).classList.remove('qt-connecting'); }
     }
-  })();
-  qtAutoBusy = false;
+  } finally { qtLock(false); qtAutoBusy = false; }
 };
 setTimeout(window.qtAutoConnect, 500);
 
 $('qt-bt-reset').addEventListener('click', () => {
+  qtPickSeq++; qtPickAt = 0; // offene Auswahl verwerfen
   clearTimeout(T.shiftTimer);
   Object.assign(T, { dev:null, ctrl:null, connected:false, shiftTimer:null });
   for (const controller of [C_RIGHT, C_LEFT]){
@@ -10731,5 +10742,42 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keep
   }, true);
 })();
 </script>
+<style>
+/* Geräte-Menü während der Fahrt im hellen Glass-Look (ohne Blur, schont die 3D-Ansicht) */
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt{background:linear-gradient(160deg,rgba(255,253,249,.95),rgba(246,240,229,.9))!important;color:var(--gl-text)!important;border:1px solid #fff!important;border-radius:24px!important;box-shadow:inset 0 1px 1px #fff,0 14px 36px rgba(40,28,16,.28)!important}
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt button{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.62))!important;color:var(--gl-text)!important;border:1px solid rgba(113,79,23,.24)!important;border-radius:16px!important;box-shadow:inset 0 1px 1px #fff,0 3px 9px rgba(60,45,25,.12)!important}
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt em{color:var(--gd-text)}
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt :is(button[data-on=true],.rb-add[data-on=true]){background:#dcefe0!important;border-color:#398351!important}
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt button[data-on=true] em{color:#23603a}
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt .rb-reset{background:var(--gd-bg)!important;color:var(--gd-text)!important;border-color:var(--gd-line)!important}
+:root:not(#_):not(#_):not(#_):not(#_) body #ride-bt button:disabled{opacity:.55}
+</style>
+<style>
+/* Geräte-Kopf: + und Neu laden als zwei runde Knöpfe rechts nebeneinander */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen .qt-dev-head{display:flex!important;align-items:center!important;gap:8px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen .qt-dev-head h2{margin-right:auto!important;min-width:0}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen .qt-dev-head :is(#btn-other-trainer,#qt-page-reload){box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0!important;border-radius:50%!important}
+</style>
+<style>
+/* Sichtbarkeit: Haupt- und Online-Menü gleich, Rahmen oben bündiger */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body :is(#user-card,#qt-share) .qt-vis-wrap{margin-top:12px!important;padding:4px 14px 10px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body :is(#user-card,#qt-share) .qt-vis-wrap .qt-visibility{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important;margin:0!important;padding:4px 0!important;font-size:14px!important;font-weight:650!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-vis-wrap{margin-bottom:10px!important;box-shadow:0 0 0 1px rgba(113,79,23,.14),0 4px 12px rgba(60,45,25,.08)!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-scope{display:flex!important;flex-direction:column!important;gap:6px!important;margin:4px 0 0!important;padding:0 4px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:14px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-scope label{min-height:36px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-group:empty{display:none!important}
+</style>
+<style>
+/* An/Aus-Schalter im Online-Menü wie im Hauptmenü: ohne eigene Pille */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-toggle,:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-toggle:is(:hover,:focus,:active){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-toggle span{line-height:1.4!important}
+</style>
+<style>
+/* Bluetooth und Teilen als runde Symbole neben dem X */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons{display:flex;align-items:center;gap:8px;margin-left:auto}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons button{box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:50%!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons button[hidden]{display:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons svg{width:20px;height:20px;flex:none;margin:0}
+</style>
 </body>
 </html>
