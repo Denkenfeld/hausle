@@ -936,7 +936,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #st-body h4{margin:18px 0 8px;font-size:14px}
 .st-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
 .st-b{padding:9px;border-radius:12px;background:#88342012;text-align:center}
-.st-b b{display:block;font-size:18px}.st-b span{font-size:11px;opacity:.75}
+.st-b b{display:block;font-size:18px}
+button.st-b{border:1px solid transparent;color:inherit;font:inherit;cursor:pointer}
+button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9916f}
+.st-title{display:grid}.st-title>span{grid-area:1/1}.st-title>.st-off{visibility:hidden}
+#st-chart .st-line{height:124px;overflow:hidden;font-size:12px}
+#st-chart .st-line svg{display:block}
+.st-b span{font-size:11px;opacity:.75}
 .st-row{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px}
 .st-ride{flex:1;min-width:0;border:1px solid var(--border);border-radius:12px;padding:0 10px}
 .st-again{flex:0 0 66px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border:1px solid var(--border);border-radius:12px;background:#88342012;color:inherit;font:inherit;font-size:11px;font-weight:700;line-height:1.15;cursor:pointer}
@@ -946,7 +952,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-ride summary{flex-wrap:wrap;row-gap:2px;padding:5px 0;line-height:1.25}
 .st-prog{flex:0 0 100%;display:flex;align-items:center;gap:8px}.st-graph{flex:1;min-width:0;height:24px}.st-prog b{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
 .st-ride summary small{display:block;opacity:.7}
-.st-ride .st-g{margin:6px 0 10px}
+.st-ride .st-g{margin:6px 0 10px;container-type:inline-size;grid-template-columns:repeat(auto-fit,minmax(min(105px,max(88px,calc((100% - 8px) / 2))),1fr))}
+.st-ride .st-b{min-width:0;overflow-wrap:anywhere}
+@container (max-width:217px){.st-ride .st-b{padding:9px 3px}}
+.st-acts{flex:0 0 66px;display:flex;flex-direction:column;gap:6px}
+.st-acts>.st-again,.st-acts>.st-again-sp{flex:none}
+.st-acts>.st-again-sp{min-height:64px}
+.st-acts>.st-ico{display:none;min-height:48px}
+.st-row:has(>.st-ride[open]) .st-ico{display:flex}
+.st-row:has(>.st-ride[open]) .st-det svg{transform:rotate(180deg)}
+#del-dlg{margin:auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:20px 16px 16px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22);text-align:center}
+#del-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#del-dlg b{display:block;font-size:20px}
+#del-dlg p{font-size:14px;line-height:1.45;margin:8px 0 16px}
+#del-dlg div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#del-dlg button{min-height:48px;border:1px solid #e8d5c6;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#del-dlg button[value=ok]{border:0;background:linear-gradient(180deg,#b55430,#933f24);color:#fff}
 .st-bars{display:flex;gap:6px;align-items:flex-end}
 .st-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px}
 .st-bars i{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#e59a78,#b8553a)}
@@ -1386,11 +1407,40 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #scn-dlg #scn-ok,#key-dlg #key-ok{width:100%;min-height:52px;border:0;background:linear-gradient(180deg,#b55430,#933f24);color:#fff;font-size:17px}
 </style>
 </head>
+<style id="rr-glass">
+html #start-screen button:is(#btn-bike,#btn-right,#btn-left){background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;border-radius:22px!important;color:#3d362d!important}
+body{background:transparent!important}
+#start-screen{background:transparent!important;--text:#3d362d;--muted:#5c5346;color:#3d362d}
+#start-screen .qt-panel{background:transparent!important;border:0!important;box-shadow:none!important}
+#start-screen .qt-recent-card,#start-screen .conn-btn,#start-screen .lb-card,#start-screen #btn-resume,#start-screen #qt-current-card{background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;border-radius:26px!important;color:#3d362d!important;animation:none!important}
+#start-screen .qt-panel h2,#start-screen #btn-resume *,#start-screen #qt-current-card .qt-recent-btn *{color:#3d362d!important}
+#start-screen .qt-recent-card button,#start-screen #qt-current-card .qt-recent-acts button,#start-screen #btn-free,#start-screen .qt-pager button,#start-screen #btn-manage-trainings{border-radius:999px}
+#start-screen .qt-recent-acts button,#start-screen #qt-current-card .qt-recent-acts button,#start-screen #btn-free,#start-screen .qt-pager button,#start-screen #btn-manage-trainings{background:rgba(255,255,255,.5)!important;border:.5px solid #fff!important;color:#3d362d!important;box-shadow:inset 0 1px 1px #fff!important;min-height:44px}
+#start-screen .qt-recent-acts button.is-start,#start-screen #qt-current-card .qt-recent-acts button.is-start{background:rgba(176,136,70,.22)!important;color:#714f17!important;animation:none!important}
+#start-screen .qt-recent-acts{border:0!important}
+#start-screen .qt-recent-btn{background:transparent!important}
+#start-screen .qt-recent-svg,#start-screen #rs-profile{background:transparent!important;border:0!important;filter:sepia(1) saturate(.8) brightness(.85)}
+#rr-bg{position:fixed;inset:-60px -60px -420px;z-index:-1;pointer-events:none;overflow:hidden;filter:blur(36px) saturate(90%) brightness(1.12);background:linear-gradient(#dcdde2,#f3d9c6 20%,#a9b096 31%,#748a68 44%)}
+#rr-bg svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 360px);overflow:visible}
+#rr-bg b{position:absolute;width:640px;height:640px;right:-222px;top:calc(env(safe-area-inset-top,0px) - 222px);border-radius:50%;background:radial-gradient(circle,#fff0c2 0%,#ffe0a0 13%,rgba(255,200,125,.75) 26%,rgba(255,184,130,.3) 46%,rgba(255,184,130,0) 70%)}
+#rr-bg .dash{animation:rr-road 1.2s linear infinite}
+@keyframes rr-road{to{stroke-dashoffset:-110px}}
+#rr-bg i{position:absolute;top:300px;left:50%;margin-left:-35px;width:70px;height:100px;border-radius:50%;background:#677d58;opacity:0;animation:rr-tree 9s cubic-bezier(.55,.1,.85,.6) infinite}
+@keyframes rr-tree{0%{transform:translate(var(--a),0) scale(.1);opacity:0}30%{opacity:1}75%{opacity:1}100%{transform:translate(calc(var(--a)*10),24vh) scale(2.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){#rr-bg .dash,#rr-bg i{animation:none}}
+#start-screen:is(#start-screen) section.qt-panel{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,248,235,.75)!important;border-radius:32px!important;padding:14px!important}
+#start-screen:is(#start-screen) #qt-recent-list .qt-recent-card{background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;border-radius:26px!important;color:#3d362d!important}
+#start-screen:is(#start-screen) .qt-home-header{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;min-width:46px;min-height:46px;justify-content:center;border-radius:999px!important;color:#3d362d!important}
+</style>
 <body>
 
 <!-- START SCREEN -->
 <div id="start-screen">
-  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="#48190C" opacity="0.1"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#48190C" opacity="0.22"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#48190C" opacity="0.42"/></g><g fill="#48190C"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="#AA4A1B"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"><button type="button" id="qt-page-reload" title="Neu laden" aria-label="Neu laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></div></div>
+<div id="rr-bg" aria-hidden="true"><svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice"><defs><radialGradient id="rr-sun"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffce82" stop-opacity=".85"/><stop offset="1" stop-color="#ffb882" stop-opacity="0"/></radialGradient><linearGradient id="rr-land" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="340"><stop offset="0" stop-color="#748a68" stop-opacity="0"/><stop offset="1" stop-color="#748a68"/></linearGradient></defs><g transform="translate(0 90)"><path d="M-90 190L20 95L75 145L135 75L205 165L265 105L320 150L375 85L480 170V230H-90Z" fill="#a4a9b0" opacity=".6"/><path d="M-90 185C20 135 70 140 130 172S250 140 310 160S400 140 480 165V1400H-90Z" fill="url(#rr-land)"/><path d="M192 165C196 220 275 270 218 360C140 470-70 560-70 904V1400H470V904C250 620 300 500 325 380C350 280 218 220 200 165Z" fill="#b0926f"/><g opacity="0"><ellipse rx="42" ry="9" fill="#c4aa87"><animateTransform attributeName="transform" type="scale" values=".08;1.7" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-0.0s" repeatCount="indefinite"/></ellipse><animateMotion path="M196 165C208 220 310 275 270 370C220 485 80 590 200 904" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-0.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.9;1" dur="4s" begin="-0.0s" repeatCount="indefinite"/></g><g opacity="0"><ellipse rx="42" ry="9" fill="#c4aa87"><animateTransform attributeName="transform" type="scale" values=".08;1.7" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-0.8s" repeatCount="indefinite"/></ellipse><animateMotion path="M196 165C208 220 310 275 270 370C220 485 80 590 200 904" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.9;1" dur="4s" begin="-0.8s" repeatCount="indefinite"/></g><g opacity="0"><ellipse rx="42" ry="9" fill="#c4aa87"><animateTransform attributeName="transform" type="scale" values=".08;1.7" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-1.6s" repeatCount="indefinite"/></ellipse><animateMotion path="M196 165C208 220 310 275 270 370C220 485 80 590 200 904" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.9;1" dur="4s" begin="-1.6s" repeatCount="indefinite"/></g><g opacity="0"><ellipse rx="42" ry="9" fill="#c4aa87"><animateTransform attributeName="transform" type="scale" values=".08;1.7" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-2.4s" repeatCount="indefinite"/></ellipse><animateMotion path="M196 165C208 220 310 275 270 370C220 485 80 590 200 904" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.9;1" dur="4s" begin="-2.4s" repeatCount="indefinite"/></g><g opacity="0"><ellipse rx="42" ry="9" fill="#c4aa87"><animateTransform attributeName="transform" type="scale" values=".08;1.7" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-3.2s" repeatCount="indefinite"/></ellipse><animateMotion path="M196 165C208 220 310 275 270 370C220 485 80 590 200 904" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".55 .1 .85 .6" dur="4s" begin="-3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.9;1" dur="4s" begin="-3.2s" repeatCount="indefinite"/></g></g></svg><i style="--a:44px;animation-delay:-0.0s"></i><i style="--a:-44px;animation-delay:-1.5s"></i><i style="--a:44px;animation-delay:-3.0s"></i><i style="--a:-44px;animation-delay:-4.5s"></i><i style="--a:44px;animation-delay:-6.0s"></i><i style="--a:-44px;animation-delay:-7.5s"></i><b></b></div>
+<script>if(matchMedia('(prefers-reduced-motion: reduce)').matches){const s=document.querySelector('#rr-bg svg');s.setCurrentTime(2);s.pauseAnimations()}</script><script>addEventListener('scroll',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=e.target===document?scrollY:e.target.scrollTop;if(e.target===document||e.target===document.body||e.target.id==='start-screen')document.getElementById('rr-bg').style.transform='translateY('+-Math.min(t*.35,330)+'px)'},{capture:true,passive:true})</script>
+
+  <div class="qt-home-header"><button type="button" class="qt-brand" id="qt-home" aria-label="roomrider-Startseite"><span class="qt-logo-lockup" aria-hidden="true"><svg viewBox="-276 20 2804 414" width="2804" height="414" aria-hidden="true"><defs><linearGradient id="rr-a" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="-100" y2="900"><stop offset="0" stop-color="#b06a2e"/><stop offset=".45" stop-color="#6e3a1c"/><stop offset="1" stop-color="#45210f"/></linearGradient><linearGradient id="rr-b" gradientUnits="userSpaceOnUse" x1="2560" y1="0" x2="1350" y2="500"><stop offset="0" stop-color="#f0b04e"/><stop offset=".45" stop-color="#bd7426"/><stop offset="1" stop-color="#8f5118"/></linearGradient><mask id="qt-ghost0" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost1" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="#000" stroke="#000" stroke-width="24"/></mask><mask id="qt-ghost2" maskUnits="userSpaceOnUse" x="-300" y="0" width="900" height="460"><rect x="-300" width="900" height="460" fill="#fff"/><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(0 0)" fill="#000" stroke="#000" stroke-width="24"/></mask></defs><g mask="url(#qt-ghost0)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-300 0)" fill="url(#rr-a)" opacity=".16"/></g><g mask="url(#qt-ghost1)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-200 0)" fill="url(#rr-a)" opacity=".34"/></g><g mask="url(#qt-ghost2)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z" transform="translate(-100 0)" fill="url(#rr-a)" opacity=".58"/></g><g fill="url(#rr-a)"><path d="M44 409 L85 219 C97 165 142 134 201 134 H287 L272 204 H185 C162 204 154 214 149 236 L113 409 Z"/><path d="M563 197 L521 243 C498 211 473 193 441 193 C394 193 356 232 356 279 C356 320 383 350 421 350 C456 350 483 329 523 284 L581 217 C630 160 675 129 735 129 C809 129 864 188 864 261 C864 345 795 414 711 414 C662 414 624 389 593 347 L636 299 C658 332 683 351 715 351 C762 351 800 312 800 264 C800 222 773 193 735 193 C699 193 673 214 634 259 L575 327 C526 383 481 414 420 414 C347 414 292 355 292 282 C292 198 359 129 442 129 C492 129 532 155 563 197 Z"/><path d="M879 409 L928 180 C934 150 950 134 978 134 H1220 C1272 134 1301 164 1301 208 C1301 217 1300 225 1298 235 L1262 409 H1193 L1229 237 C1234 214 1228 204 1204 204 H1149 L1105 409 H1036 L1079 204 H992 L949 409 Z"/></g><g fill="url(#rr-b)"><path d="M1310 409 L1351 219 C1363 165 1408 134 1467 134 H1553 L1539 204 H1451 C1428 204 1420 214 1415 236 L1380 409 Z"/><path d="M1596 134 H1666 L1608 409 H1538 Z"/><path d="M1616 39 H1686 L1672 109 H1602 Z"/><path d="M1922 39 H1993 L1924 369 C1918 395 1900 409 1872 409 H1730 C1690 409 1666 385 1666 348 C1666 338 1667 328 1669 319 L1686 238 C1699 172 1742 134 1807 134 H1902 Z M1791 204 C1768 204 1758 213 1754 234 L1738 315 C1734 333 1740 340 1757 340 H1860 L1888 204 Z"/><path d="M2237 340 L2223 409 H2064 C2008 409 1976 385 1976 339 C1976 327 1977 316 1980 303 L1998 223 C2012 167 2058 134 2117 134 H2185 C2237 134 2263 160 2263 209 C2263 222 2261 237 2258 253 C2250 289 2232 306 2202 306 H2047 C2043 330 2048 339 2068 339 Z M2062 237 H2191 C2194 214 2190 204 2169 204 H2105 C2080 204 2067 214 2062 237 Z"/><path d="M2266 409 L2307 219 C2319 165 2364 134 2423 134 H2509 L2494 204 H2407 C2384 204 2376 214 2371 236 L2335 409 Z"/></g></svg></span></button><div class="qt-home-head-acts"><button type="button" id="qt-page-reload" title="Neu laden" aria-label="Neu laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></div></div>
 <div class="qt-home-grid">
 <section class="qt-panel qt-launch"><div class="qt-launch-head"><h2>Aktuelles Training</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><span class="lib-pill" id="qt-current-invite" hidden style="align-self:flex-start;justify-self:start;width:fit-content">Einladung</span><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
   <div class="qt-recent-card is-active" id="qt-current-card">
@@ -1455,7 +1505,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <input id="ftp" type="number" min="80" max="500" inputmode="numeric" style="width:100%;">
         </div>
         <div style="flex:1;min-width:0;">
-          <label>Fahrer</label>
+          <label id="gender-label">Fahrer</label>
           <div id="gender-toggle" class="scn-seg" role="group" aria-label="Fahrer">
             <button type="button" data-gender="m" title="Mann" aria-pressed="true"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></svg></button>
             <button type="button" data-gender="f" title="Frau" aria-pressed="false"><svg class="scn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></svg></button>
@@ -1739,6 +1789,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="scn-seg" data-i="1"><button type="button" data-v="0">Training</button><button type="button" data-v="1">Flach</button><button type="button" data-v="2"><span>Zufall</span><svg class="scn-ico scn-re" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-8-8c2 0 3.6.6 5 1.8"/><path d="M12 1.5 14.5 4 12 6.5"/></svg></button></div>
   </div>
   <button type="button" id="scn-ok">Übernehmen</button>
+</dialog>
+
+<dialog id="del-dlg" aria-labelledby="del-title">
+  <form method="dialog">
+    <b id="del-title">Wirklich löschen?</b>
+    <p id="del-info"></p>
+    <div><button value="cancel" autofocus>Abbrechen</button><button value="ok">OK</button></div>
+  </form>
 </dialog>
 
 <dialog id="key-dlg" aria-labelledby="key-title">
@@ -5443,14 +5501,93 @@ const windLines = new THREE.LineSegments(windGeo, windMat);
 scene.add(windLines);
 
 // Wortmarke mit dem Unendlich-oo aus dem Seitenkopf, hell eingefärbt und ohne Fahrtwind-Spuren
-function qtDrawLogo(ctx, tex, x, y, w){
+function qtDrawLogo(ctx, tex, x, y, w, trails = false){
   const logo = document.querySelector('.qt-logo-lockup svg').cloneNode(true);
-  logo.setAttribute('viewBox', '30 20 2500 414');
-  logo.setAttribute('width', '1000'); logo.setAttribute('height', '166');
-  logo.querySelectorAll('[opacity]').forEach(el => el.parentNode.remove());
+  const vw = trails ? 2804 : 2500, h = 414 * 1000 / vw;
+  logo.setAttribute('viewBox', `${trails ? -276 : 30} 20 ${vw} 414`);
+  logo.setAttribute('width', '1000'); logo.setAttribute('height', String(Math.round(h)));
+  if (!trails) logo.querySelectorAll('[opacity]').forEach(el => el.parentNode.remove());
   const img = new Image();
-  img.onload = () => { ctx.drawImage(img, x, y, w, w * 166 / 1000); tex.needsUpdate = true; };
+  img.onload = () => { ctx.drawImage(img, x, y, w, w * h / 1000); tex.needsUpdate = true; };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(logo));
+}
+
+// ===== Schafherden: süsse Low-Poly-Schafe mit Wollbüscheln, grasend oder mit erhobenem Kopf =====
+let sheepKit = null;
+function sheepGeo(grazing){
+  const P = [], Nn = [], C = [], col = new THREE.Color();
+  const add = (geo, color, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => {
+    const g = geo.toNonIndexed();
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz)));
+    col.set(color);
+    P.push(...g.attributes.position.array); Nn.push(...g.attributes.normal.array);
+    for (let i = 0; i < g.attributes.position.count; i++) C.push(col.r, col.g, col.b);
+    g.dispose(); geo.dispose();
+  };
+  const ball = (color, r, x, y, z, sx, sy, sz, rx, rz) => add(new THREE.SphereGeometry(r, 10, 7), color, x, y, z, sx, sy, sz, rx, rz);
+  const WOOL = 0xfbf6ec, SKIN = 0x4a372e;
+  ball(WOOL, .36, 0, .62, 0, 1, .95, 1.25); // Körper
+  for (const [x, y, z, r] of [[.22,.78,.22,.2],[-.22,.78,.22,.2],[.24,.76,-.18,.21],[-.24,.76,-.18,.21],[0,.9,.04,.22],[0,.82,-.34,.21],[.29,.58,.04,.19],[-.29,.58,.04,.19],[0,.66,.4,.2],[0,.56,-.42,.2]]) ball(WOOL, r, x, y, z);
+  ball(WOOL, .11, 0, .72, -.62); // Schwänzchen
+  for (const x of [-.18, .18]) for (const z of [-.24, .24]){
+    add(new THREE.CylinderGeometry(.055, .05, .36, 7), SKIN, x, .21, z);
+    ball(0x2a1d17, .065, x, .05, z + .01, 1, .75, 1.15);
+  }
+  const hy = grazing ? .36 : .94, hz = grazing ? .68 : .55, t = grazing ? .65 : 0; // Kopf
+  ball(SKIN, .19, 0, hy, hz, .92, 1.08, .95, t);
+  ball(0xc9a18c, .11, 0, hy - .09, hz + .12, 1.15, .8, .8); // Schnäuzchen
+  for (const s of [-1, 1]){
+    ball(SKIN, .1, s * .22, hy + .04, hz - .03, 1.35, .48, .7, 0, -s * .45); // Ohren
+    ball(0xe9a3a0, .06, s * .23, hy + .045, hz + .025, 1.3, .4, .4, 0, -s * .45);
+    ball(0xffffff, .056, s * .08, hy + .045, hz + .155); // Augen
+    ball(0x17100d, .034, s * .08, hy + .04, hz + .2);
+    ball(0xffffff, .011, s * .07, hy + .058, hz + .233);
+    ball(0x3a2a22, .016, s * .04, hy - .075, hz + .208); // Nüstern
+  }
+  for (const [x, y, z, r] of [[0,.19,0,.11],[.09,.15,-.02,.085],[-.09,.15,-.02,.085]]) ball(WOOL, r, x, hy + y, hz + z); // Wollschopf
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return g;
+}
+// spot(a, b) liefert den Bodenpunkt [x, y, z] für eine Zufallslage in der Herde (-1…1) oder null
+function sheepHerd(spot, seed){
+  sheepKit ||= { up: sheepGeo(false), down: sheepGeo(true), mat: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x17130f }) };
+  let t = seed * 7919 + 13;
+  const rnd = () => (t = (t * 16807) % 2147483647) / 2147483647;
+  rnd(); rnd();
+  const count = 6 + Math.floor(rnd() * (isMobileGPU ? 3 : 6)), poses = [[], []], o = new THREE.Object3D();
+  for (let n = 0; n < count; n++){
+    // Raster 4 × 3 mit etwas Zufall, damit sich die Schafe nicht durchdringen
+    const p = spot((n % 4 - 1.5) / 1.5 + (rnd() - .5) * .3, (Math.floor(n / 4) - 1) + (rnd() - .5) * .5);
+    const lamb = n % 5 === 3, turn = rnd() * Math.PI * 2, pose = rnd() < .55 ? 1 : 0;
+    if (!p) continue;
+    o.position.set(p[0], p[1] - .02, p[2]); o.rotation.y = turn; o.scale.setScalar(lamb ? .8 : 1.3); o.updateMatrix();
+    poses[pose].push(o.matrix.clone());
+  }
+  const herd = [];
+  poses.forEach((list, q) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(q ? sheepKit.down : sheepKit.up, sheepKit.mat, list.length);
+    list.forEach((m, i) => im.setMatrixAt(i, m));
+    im.castShadow = !isMobileGPU; im.receiveShadow = true; im.computeBoundingSphere(); herd.push(im);
+  });
+  return herd;
+}
+
+// Herden auf der Rundstrecke: etwa alle 400 m, abwechselnd links und rechts, nicht im Wasser und nicht in Häusern
+for (let k = 0; k < 5; k++){
+  const s = sampleAt((120 + k * 400) % LAP_M), nx = -s.tan.z, nz = s.tan.x, l = Math.hypot(nx, nz), side = k % 2 ? 1 : -1;
+  const houses = [];
+  for (let i = 0; i < N; i += 28){ const h = sampleAt(i * DS), side2 = i % 56 === 0 ? 1 : -1, hl = Math.hypot(h.tan.z, h.tan.x); houses.push([h.p.x - h.tan.z / hl * side2 * 16.5, h.p.z + h.tan.x / hl * side2 * 16.5]); }
+  const spot = (a, b) => {
+    const off = side * (14 + b * 3.5), along = a * 6;
+    const x = s.p.x + nx / l * off + nz / l * along, z = s.p.z + nz / l * off - nx / l * along, y = terrainHeight(x, z);
+    return y < .2 || y > 38 || nearestTrack(x, z).d < 8 || houses.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 8) ? null : [x, y, z];
+  };
+  const herd = sheepHerd(spot, k + 1);
+  if (herd.length) scene.add(...herd);
 }
 
 // 9. ROUVY-STYLE RACE EVENT DRESSING (Start/Finish Barriers + Teardrop Beachflags)
@@ -5466,7 +5603,7 @@ function qtDrawLogo(ctx, tex, x, y, w){
   barrierTex.wrapS = THREE.RepeatWrapping; barrierTex.wrapT = THREE.ClampToEdgeWrapping;
   barrierTex.colorSpace = THREE.SRGBColorSpace;
   barrierTex.anisotropy = 8;
-  qtDrawLogo(bc, barrierTex, 24, 42, 240);
+  qtDrawLogo(bc, barrierTex, 40, 47, 210, true);
   const barrierMat = new THREE.MeshStandardMaterial({ map: barrierTex, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide });
   const barrierTopMat = new THREE.MeshStandardMaterial({ color: 0xf0914a, roughness: 0.45, metalness: 0.15 });
 
@@ -5558,7 +5695,7 @@ function qtDrawLogo(ctx, tex, x, y, w){
 const myMesh = makeCyclist(myColor, null);
 
 // 10. Eigener Fahrer: cyclist_detailed.glb (Standard, liegt neben index.html), eingebauter Fahrer oder eigene .glb
-const STD_GLB = './cyclist_detailed.glb?v=4'; // ?v= hochzählen, wenn sich das Modell ändert
+const STD_GLB = './cyclist_detailed.glb?v=9'; // ?v= hochzählen, wenn sich das Modell ändert
 let gltfMixer = null, gltfRoot = null, glbSource = 'classic';
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
@@ -5626,40 +5763,99 @@ function tintGlb(){
 function makePonytail(){
   const g = new THREE.Group();
   g.name = 'ponytail';
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.482, 0.428),
-    new THREE.Vector3(0, 0.455, 0.335),
-    new THREE.Vector3(0, 0.398, 0.255),
-    new THREE.Vector3(0, 0.320, 0.195),
-    new THREE.Vector3(0, 0.240, 0.165),
-  ]);
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.62, metalness: 0.05 });
-  const tubeGeo = new THREE.TubeGeometry(curve, 18, 0.032, 10, false);
-  const pos = tubeGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++){
-    const z = pos.getZ(i);
-    const t = Math.max(0, Math.min(1, (0.428 - z) / 0.263));
-    const scale = 1.0 - 0.68 * Math.pow(t, 1.3);
-    const c = curve.getPoint(t);
-    pos.setX(i, c.x + (pos.getX(i) - c.x) * scale);
-    pos.setY(i, c.y + (pos.getY(i) - c.y) * scale);
+
+  // Helleres Kastanienbraun mit feinen blonden Strähnen
+  const hairCv = document.createElement('canvas');
+  hairCv.width = 256; hairCv.height = 128;
+  const hctx = hairCv.getContext('2d');
+  const hGrad = hctx.createLinearGradient(0, 0, 256, 0);
+  hGrad.addColorStop(0, '#6b4426');
+  hGrad.addColorStop(0.5, '#825531');
+  hGrad.addColorStop(1, '#96653c');
+  hctx.fillStyle = hGrad;
+  hctx.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 48; i++){
+    const y = (i * 2.7) % 128;
+    hctx.fillStyle = i % 2 ? 'rgba(78,48,24,0.20)' : 'rgba(168,122,74,0.26)';
+    hctx.fillRect(0, y, 256, 1.4);
   }
-  tubeGeo.computeVertexNormals();
-  const tail = new THREE.Mesh(tubeGeo, hairMat);
+  const streaks = [
+    [8, 4.0, 'rgba(227,192,120,0.72)'],
+    [23, 2.5, 'rgba(242,214,148,0.65)'],
+    [41, 4.2, 'rgba(218,179,104,0.68)'],
+    [57, 2.4, 'rgba(245,218,154,0.60)'],
+    [74, 3.8, 'rgba(232,196,124,0.72)'],
+    [93, 2.8, 'rgba(240,210,142,0.64)'],
+    [111, 3.6, 'rgba(222,184,110,0.68)']
+  ];
+  for (const [y, h, c] of streaks){
+    const sg = hctx.createLinearGradient(0, 0, 256, 0);
+    sg.addColorStop(0, 'rgba(130,85,49,0.20)');
+    sg.addColorStop(0.18, c);
+    sg.addColorStop(0.85, c);
+    sg.addColorStop(1, 'rgba(246,222,162,0.82)');
+    hctx.fillStyle = sg;
+    hctx.fillRect(0, y, 256, h);
+  }
+  const hairTex = new THREE.CanvasTexture(hairCv);
+  hairTex.colorSpace = THREE.SRGBColorSpace;
+  hairTex.wrapS = hairTex.wrapT = THREE.RepeatWrapping;
+  const hairMat = new THREE.MeshStandardMaterial({ map: hairTex, roughness: 0.54, metalness: 0.05 });
+
+  // Mehrere geschwungene Haarsträhnen statt einer dicken Röhre
+  const strandDefs = [
+    { ox:  0.000, oy:  0.000, r: 0.020, len: 1.00, spreadX:  0.000, spreadY:  0.000, wave:  0.004 },
+    { ox: -0.011, oy:  0.005, r: 0.013, len: 0.94, spreadX: -0.018, spreadY:  0.008, wave:  0.008 },
+    { ox:  0.011, oy:  0.005, r: 0.013, len: 0.92, spreadX:  0.019, spreadY:  0.006, wave: -0.007 },
+    { ox: -0.015, oy: -0.004, r: 0.011, len: 0.84, spreadX: -0.026, spreadY: -0.010, wave: -0.006 },
+    { ox:  0.015, oy: -0.004, r: 0.011, len: 0.86, spreadX:  0.025, spreadY: -0.009, wave:  0.007 },
+    { ox:  0.000, oy:  0.011, r: 0.012, len: 0.90, spreadX:  0.005, spreadY:  0.016, wave:  0.009 },
+    { ox: -0.005, oy: -0.010, r: 0.011, len: 0.78, spreadX: -0.009, spreadY: -0.016, wave:  0.005 },
+    { ox:  0.006, oy: -0.010, r: 0.011, len: 0.80, spreadX:  0.011, spreadY: -0.015, wave: -0.005 }
+  ];
+
+  for (const s of strandDefs){
+    const L = s.len;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(s.ox * 0.4, 0.450 + s.oy * 0.4, 0.490),
+      new THREE.Vector3(s.ox + s.spreadX * 0.25, 0.418 + s.oy + s.spreadY * 0.2, 0.445),
+      new THREE.Vector3(s.ox + s.spreadX * 0.65 + s.wave, 0.376 + s.oy + s.spreadY * 0.5, 0.490 - 0.095 * L),
+      new THREE.Vector3(s.ox + s.spreadX * 0.95 - s.wave * 0.8, 0.352 + s.oy + s.spreadY * 0.8, 0.490 - 0.165 * L),
+      new THREE.Vector3(s.ox + s.spreadX * 1.15, 0.340 + s.oy + s.spreadY, 0.490 - 0.235 * L)
+    ]);
+    const geo = new THREE.TubeGeometry(curve, 16, s.r, 8, false);
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++){
+      const t = Math.max(0, Math.min(1, uv.getX(i)));
+      // Direkt hinter dem Haargummi leicht auffächern, dann fein spitz zulaufen
+      const profile = Math.sin(Math.min(1, t * 2.2) * Math.PI * 0.5) * 0.25 + 0.85;
+      const taper = Math.max(0, 1.0 - Math.pow(t, 1.25));
+      const scale = profile * taper;
+      const c = curve.getPoint(t);
+      pos.setX(i, c.x + (pos.getX(i) - c.x) * scale * 1.15);
+      pos.setY(i, c.y + (pos.getY(i) - c.y) * scale * 0.85);
+      pos.setZ(i, c.z + (pos.getZ(i) - c.z) * scale);
+    }
+    geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, hairMat));
+  }
+
   const band = new THREE.Mesh(
-    new THREE.TorusGeometry(0.028, 0.010, 8, 16),
+    new THREE.TorusGeometry(0.026, 0.009, 8, 16),
     new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.35 })
   );
-  band.position.set(0, 0.482, 0.428);
+  band.position.set(0, 0.45, 0.49);
   band.rotation.x = Math.PI * 0.45;
-  g.add(tail, band);
+  g.add(band);
+  g.position.y = -0.020;
   return g;
 }
 function applyJerseyBustMorph(body, isFemale){
   body.traverse(o => {
     if (!o.isMesh || !o.material || o.material.name !== 'Jersey') return;
     // Nur Torso-Jersey (nicht die Arm-Meshes)
-    if (o.parent && (o.parent.name === 'ArmL' || o.parent.name === 'ArmR')) return;
+    for (let q = o.parent; q; q = q.parent) if (/^Arm[LR]$/.test(q.name)) return;
     const geo = o.geometry;
     const pos = geo?.attributes?.position;
     const nrm = geo?.attributes?.normal;
@@ -5726,6 +5922,8 @@ function applyJerseyBustMorph(body, isFemale){
 function getGender(){ return localStorage.getItem('qt_gender') === 'f' ? 'f' : 'm'; }
 function updateGenderToggle(){
   const g = getGender();
+  const lbl = document.getElementById('gender-label');
+  if (lbl) lbl.textContent = g === 'f' ? 'Fahrerin' : 'Fahrer';
   const box = document.getElementById('gender-toggle');
   if (!box) return;
   box.querySelectorAll('button').forEach(btn => {
@@ -5737,7 +5935,7 @@ function dressGlb(){
   const xmas = isNikolausTime(), body = gltfRoot.getObjectByName('UpperBody');
   if (!body) return;
   let hat = body.getObjectByName('santa');
-  if (xmas && !hat){ hat = makeSantaHat(); hat.position.set(0, .527, .535); body.add(hat); }
+  if (xmas && !hat){ hat = makeSantaHat(); hat.position.set(0, .472, .59); body.add(hat); }
   if (hat) hat.visible = xmas;
   body.traverse(o => { if (o.isMesh && o.material.name.startsWith('Helmet')) o.visible = !xmas; });
   const isFemale = getGender() === 'f';
@@ -5747,6 +5945,113 @@ function dressGlb(){
   const oldBust = body.getObjectByName('femaleBust');
   if (oldBust) oldBust.removeFromParent();
   applyJerseyBustMorph(body, isFemale);
+  // Oberkörper und Schultern beim Mann etwas breiter machen
+  const torso = body.getObjectByName('Torso');
+  if (torso){
+    if (torso.userData.baseScaleX == null) torso.userData.baseScaleX = torso.scale.x;
+    torso.scale.x = torso.userData.baseScaleX * (isFemale ? 1 : 1.12);
+  }
+  for (const an of ['ArmL', 'ArmR']){
+    const arm = body.getObjectByName(an);
+    if (!arm) continue;
+    if (arm.userData.baseX == null) arm.userData.baseX = arm.position.x;
+    arm.position.x = arm.userData.baseX * (isFemale ? 1 : 1.07);
+  }
+  // Feinkorrektur für Mann- und Frau-Kopf (etwas zurück, etwas tiefer, leicht nach vorne/unten geneigt)
+  if (!body.getObjectByName('headPivot')){
+    const pivot = new THREE.Group();
+    pivot.name = 'headPivot';
+    pivot.position.set(0, 0.41, 0.59);
+    body.add(pivot);
+    body.updateMatrixWorld(true);
+    for (const n of ['Gesicht', 'Auge0', 'Auge1', 'GesichtF', 'Auge0F', 'Auge1F']){
+      const part = body.getObjectByName(n);
+      if (part) pivot.attach(part);
+    }
+    // Mann/Frau-Werte werden unten direkt je nach Geschlecht gesetzt
+    // Alte im UpperBody-Matte-Mesh verbliebene rote Lippen entfernen
+    body.traverse(o => {
+      if (!o.isMesh || o.material?.name !== 'Matte' || !o.geometry?.attributes?.color) return;
+      const col = o.geometry.attributes.color, idx = o.geometry.index;
+      const isLip = i => {
+        const r = col.getX(i), g = col.getY(i), b = col.getZ(i);
+        return r > 0.35 && r > g * 1.4 && r > b * 1.4;
+      };
+      if (idx){
+        const kept = [];
+        for (let i = 0; i < idx.count; i += 3){
+          const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+          if (!isLip(a) && !isLip(b) && !isLip(c)) kept.push(a, b, c);
+        }
+        if (kept.length !== idx.count) o.geometry.setIndex(kept);
+      }
+    });
+  }
+  // Eingestellte Kopfpositionen für Frau und Mann anwenden
+  const headPivot = body.getObjectByName('headPivot');
+  if (headPivot){
+    const cfg = isFemale ? { hy: -0.039, hz: -0.029, hp: 0.01 } : { hy: -0.047, hz: -0.029, hp: -0.03 };
+    headPivot.position.set(0, 0.41 + cfg.hy, 0.59 + cfg.hz);
+    headPivot.rotation.x = cfg.hp;
+  }
+  if (tail){ tail.position.y = -0.020; tail.position.z = 0; }
+  // Eingestellte Helm-, Brillen- und Kinnband-Werte für Frau und Mann anwenden
+  const gear = isFemale
+    ? { my: -0.037, mz: 0.005, mp: 0.01, gy: -0.033, gz: -0.01, sy: -0.06, sz: -0.05, ss: 0.85 }
+    : { my: -0.042, mz: 0.005, mp: 0.17, gy: -0.053, gz: -0.01, sy: -0.06, sz: -0.021, ss: 0.85 };
+  const cosP = Math.cos(gear.mp), sinP = Math.sin(gear.mp), hcy = 0.46, hcz = 0.56;
+  body.traverse(o => {
+    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    const mat = o.material?.name || '';
+    if (!['Helmet', 'HelmetDark', 'Metal', 'Matte'].includes(mat)) return;
+    const p = o.parent;
+    if (!p || (p !== body && p.parent !== body)) return;
+    if (/^(Hips|Torso|Arm|Fore|Elbow|Sleeve|Neck|Collar)/i.test(o.name) || /^(Hips|Torso|Arm|Fore|Elbow|Sleeve|Neck|Collar)/i.test(p.name)) return;
+    let pos = o.geometry.attributes.position;
+    if (!o.userData.origHeadPos){
+      const arr = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++){
+        arr[i*3] = pos.getX(i); arr[i*3+1] = pos.getY(i); arr[i*3+2] = pos.getZ(i);
+      }
+      o.userData.origHeadPos = new Float32Array(arr);
+      pos = new THREE.BufferAttribute(arr, 3);
+      o.geometry.setAttribute('position', pos);
+    }
+    const src = o.userData.origHeadPos, holder = (p === body) ? o : p;
+    const sx = holder.scale.x || 1, sy = holder.scale.y || 1, sz = holder.scale.z || 1;
+    const px = holder.position.x, py = holder.position.y, pz = holder.position.z;
+    for (let i = 0; i < pos.count; i++){
+      const ox = src[i*3], oy = src[i*3+1], oz = src[i*3+2];
+      const bx = ox * sx + px, by = oy * sy + py, bz = oz * sz + pz;
+      let nbx = bx, nby = by, nbz = bz;
+      const isHelmet = (mat === 'Helmet') || (mat === 'HelmetDark' && (by > 0.435 || bz < 0.52));
+      const isGlasses = (mat === 'Metal' && by > 0.37) || (mat === 'Matte' && by > 0.38 && bz > 0.56) || (mat === 'HelmetDark' && by > 0.38 && by <= 0.435 && bz > 0.61);
+      const isStrap = (mat === 'HelmetDark' && by <= 0.435 && bz >= 0.52 && !isGlasses) || (mat === 'Metal' && by <= 0.37);
+      if (isHelmet){
+        const dy = by - hcy, dz = bz - hcz;
+        nby = hcy + (dy * cosP - dz * sinP) + gear.my;
+        nbz = hcz + (dy * sinP + dz * cosP) + gear.mz;
+      } else if (isGlasses){
+        nby = by + gear.gy;
+        nbz = bz + gear.gz;
+      } else if (isStrap){
+        const scy = 0.35, scz = 0.57;
+        nbx = bx * gear.ss;
+        nby = scy + (by - scy) * gear.ss + gear.sy;
+        nbz = scz + (bz - scz) * gear.ss + gear.sz;
+      }
+      pos.setXYZ(i, (nbx - px) / sx, (nby - py) / sy, (nbz - pz) / sz);
+    }
+    pos.needsUpdate = true;
+  });
+  // Beide Köpfe stecken im Modell, je nach Einstellung ist einer sichtbar
+  for (const n of ['Gesicht', 'Auge0', 'Auge1', 'Neck']){
+    const m = body.getObjectByName(n), f = body.getObjectByName(n + 'F');
+    if (m) m.visible = !isFemale;
+    if (f) f.visible = isFemale;
+  }
+  // Hautton von Armen, Beinen und Hals an den jeweiligen Kopf anpassen
+  gltfRoot.traverse(o => { if (o.isMesh && o.material.name === 'Skin') o.material.color.setRGB(...(isFemale ? [1.223, 1.397, 1.543] : [1, 1, 1])); });
   updateGenderToggle();
 }
 document.addEventListener('click', e => {
@@ -5758,6 +6063,7 @@ document.addEventListener('click', e => {
 });
 setTimeout(updateGenderToggle, 0);
 
+
 // DU-Symbol, eingebauter Fahrer und GLB folgen Farbe und Name
 addEventListener('qt-look', () => { myMesh.userData.setColor(myColor); tintGlb(); });
 
@@ -5768,6 +6074,7 @@ function initStand(model, wrapper){
   const get = n => model.getObjectByName(n);
   const legs = ['L','R'].map(k => ({ hip:get('Hip'+k), knee:get('Knee'+k), ankle:get('Ankle'+k), pedal:get('Pedal'+k) }));
   const body = get('UpperBody'), arms = [['ArmL',-1], ['ArmR',1]].map(([n, side]) => ({ node:get(n), side }));
+  for (const a of arms) a.elbow = get('Elbow' + a.node?.name.slice(-1));
   if (!body || legs.some(l => Object.values(l).some(o => !o)) || arms.some(a => !a.node)) return null;
   const restPos = body.position.clone(), restQuat = body.quaternion.clone();
   for (const a of arms){
@@ -5789,7 +6096,7 @@ function stretchLegs(st, f){
 }
 /* Sporthaltung: ab 20 km/h leicht nach vorne, ab 30 km/h tief in den Unterlenker */
 const AERO_KMH = [20, 30];          // Schwellen
-const AERO_WINKEL = [0, .11, .24];  // Vorbeuge je Stufe (rad): normal, sportlich, sehr sportlich
+const AERO_WINKEL = [0, .08, .17];  // Vorbeuge je Stufe (rad): normal, sportlich, sehr sportlich
 function poseStand(dt, phase, on, kmh){
   const st = stand; if (!st) return;
   // 1 km/h Hysterese, damit die Haltung an der Schwelle nicht flattert
@@ -5799,7 +6106,7 @@ function poseStand(dt, phase, on, kmh){
   st.k += ((on ? 1 : 0) - st.k) * Math.min(1, dt * 3);
   const k = st.k < .002 ? 0 : st.k, s = Math.sin(phase);
   st.wrapper.rotation.z = .1 * k * s;
-  for (const a of st.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); }
+  for (const a of st.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); a.elbow?.quaternion.identity(); }
   stretchLegs(st, 1);
   const aero = st.aero * (1 - k); // im Wiegetritt aufrecht wie bisher
   if (!k && aero < .002) return;
@@ -5836,6 +6143,18 @@ function poseStand(dt, phase, on, kmh){
     const aim = a.grip.clone().sub(shoulder);
     aim.y -= .055 * drop; // Hände greifen tiefer (Unterlenker)
     aim.applyQuaternion(inv);
+    if (a.elbow){ // Zwei-Gelenk-IK: Ellbogen beugen statt den Arm zu strecken
+      const up = a.elbow.position, fore = a.rest.clone().sub(up), L1 = up.length(), L2 = fore.length();
+      const len = clamp(aim.length(), .1, L1 + L2 - .002), dir = aim.normalize();
+      const pole = new THREE.Vector3(.55 * Math.sign(a.node.position.x), -.6, -.55);
+      pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+      const x = (L1*L1 - L2*L2 + len*len) / (2 * len);
+      const elbow = dir.clone().multiplyScalar(x).addScaledVector(pole, Math.sqrt(Math.max(0, L1*L1 - x*x)));
+      a.node.quaternion.setFromUnitVectors(up.clone().normalize(), elbow.clone().normalize());
+      const rest = dir.clone().multiplyScalar(len).sub(elbow).applyQuaternion(a.node.quaternion.clone().invert());
+      a.elbow.quaternion.setFromUnitVectors(fore.normalize(), rest.normalize());
+      continue;
+    }
     a.node.scale.setScalar(clamp(aim.length() / a.rest.length(), .9, 1.12));
     a.node.quaternion.setFromUnitVectors(a.rest.clone().normalize(), aim.normalize());
   }
@@ -5887,7 +6206,7 @@ function mountCustomCyclistGLB(url, source, title, onError){
     const center = new THREE.Vector3(); box.getCenter(center);
 
     // Höhe auf ~1,68 m, X/Z zentrieren, Unterkante auf y=0
-    const scale = size.y > 0.01 ? (1.68 / size.y) : 1.0;
+    const scale = size.y > 0.01 ? (1.68 / (size.y + (model.userData.roomriderTint ? .055 : 0))) : 1.0;
     const wrapper = new THREE.Group();
     model.position.set(-center.x, -box.min.y, -center.z);
     wrapper.add(model);
@@ -5921,16 +6240,16 @@ function mountCustomCyclistGLB(url, source, title, onError){
     glbLabel(title);
   }, undefined, fail);
 }
-// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v4.js
+// Lokal per Doppelklick (file://) darf der Browser keine .glb nachladen: dann steckt dasselbe Modell in cyclist_detailed_v9.js
 function loadStandardGlb(onError){
   const mount = url => mountCustomCyclistGLB(url, 'detailed', 'cyclist_detailed', onError);
   if (location.protocol.startsWith('http')) return mount(STD_GLB);
   const use = () => mount('data:model/gltf-binary;base64,' + window.QT_CYCLIST_GLB);
   if (window.QT_CYCLIST_GLB) return use();
   const version = ++glbLoadVersion, script = document.createElement('script');
-  script.src = './cyclist_detailed_v4.js';
+  script.src = './cyclist_detailed_v9.js';
   script.onload = () => { if (version === glbLoadVersion) use(); };
-  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v4.js fehlt neben der index.html.', 6000)))(); };
+  script.onerror = () => { script.remove(); if (version === glbLoadVersion) (onError || (() => toast('cyclist_detailed_v9.js fehlt neben der index.html.', 6000)))(); };
   document.head.append(script);
 }
 if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
@@ -5938,7 +6257,7 @@ if (localStorage.getItem('qt_model') !== 'classic') loadStandardGlb();
 $('btn-glb').addEventListener('click', () => {
   if (glbSource === 'classic'){
     localStorage.setItem('qt_model', 'detailed');
-    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v4.js wurde nicht gefunden.'));
+    loadStandardGlb(() => toast(location.protocol.startsWith('http') ? 'cyclist_detailed.glb wurde nicht gefunden.' : 'cyclist_detailed_v9.js wurde nicht gefunden.'));
   } else {
     localStorage.setItem('qt_model', 'classic');
     showClassicCyclist();
@@ -6816,7 +7135,69 @@ function rideGraph(r){
   const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
   return `<span class="st-prog"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${progSvg(svg, p.x)}</svg><b>${progText(cfg, p)}</b></span>`;
 }
-const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)}</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details>${rideCfg(r) ? `<button type="button" class="st-again" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} erneut fahren"><i aria-hidden="true">↻</i>Erneut fahren</button>` : '<span class="st-again-sp" aria-hidden="true"></span>'}</div>`;
+const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)}</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Details</button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
+// Grafik unter den sechs Feldern: km und Fahrten pro Woche, die anderen Werte pro Fahrt
+let stMetric = 'km', chartData = null;
+const ST_TITLES = { n: 'Fahrten insgesamt', km: 'Kilometer pro Fahrt', sec: 'Minuten pro Fahrt', kcal: 'kcal pro Fahrt', w: 'Ø Watt pro Fahrt', kmh: 'Ø km/h pro Fahrt' };
+const stBtn = (m, v, l) => `<button type="button" class="st-b" data-metric="${m}" aria-pressed="${m === stMetric}"><b>${esc(v)}</b><span>${l}</span></button>`;
+const TREND = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="${d > 0 ? 'M3 17l6-6 4 4 8-8M15 7h6v6' : d < 0 ? 'M3 7l6 6 4-4 8 8M15 17h6v-6' : 'M4 12h16M15 7l5 5-5 5'}"/></svg>`;
+function drawChart(){
+  const box = $('st-chart'); if (!box || !chartData) return;
+  const { rows } = chartData;
+  const value = { km: rideKm, sec: r => rideSec(r) / 60, kcal: r => +r.kcal || 0, w: r => +r.avgW || 0, kmh: r => rideSec(r) ? rideKm(r) / rideSec(r) * 3600 : 0 }[stMetric];
+  // immer nur die Fahrten des gewählten Zeitraums, älteste links
+  const pts = [...rows].sort((a, b) => rideDate(a) - rideDate(b)).map((r, k) => ({ v: stMetric === 'n' ? k + 1 : value(r), label: String(r.date).split('.').slice(0, 2).map(Number).join('.') + '.' }));
+  // alle Titel liegen übereinander, so bleibt die Höhe beim Umschalten gleich
+  const monthName = d => d.toLocaleDateString('de-DE', d.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' });
+  const names = { ...ST_TITLES, n: stDays < 0 ? `Fahrten im ${monthName(stMonth)}` : 'Fahrten insgesamt' };
+  const n0 = pts.length, ordered = [...rows].sort((a, b) => rideDate(a) - rideDate(b));
+  const VAL = { km: rideKm, sec: r => rideSec(r) / 60, kcal: r => +r.kcal || 0, w: r => +r.avgW || 0, kmh: r => rideSec(r) ? rideKm(r) / rideSec(r) * 3600 : 0 };
+  const WORDS = { km: ['längere Strecken', 'kürzere Strecken'], sec: ['längere Fahrten', 'kürzere Fahrten'], kcal: ['mehr kcal', 'weniger kcal'], w: ['mehr Watt', 'weniger Watt'], kmh: ['mehr Tempo', 'weniger Tempo'] };
+  // eine kurze Einordnung zu den gezeigten Daten: [Richtung, Satz]
+  const analyse = m => {
+    if (!n0) return null;
+    if (m === 'n'){
+      if (stDays < 0){
+        const prevMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() - 1, 1);
+        const d = n0 - statAll().filter(r => inMonth(rideDate(r), prevMonth)).length;
+        return [d, d ? `${Math.abs(d)} ${d > 0 ? 'mehr' : 'weniger'} als im ${monthName(prevMonth)}` : `Gleich viele wie im ${monthName(prevMonth)}`];
+      }
+      const weeks = Math.max(1, (Date.now() - rideDate(ordered[0])) / 6048e5);
+      return [0, `Im Schnitt ${(n0 / weeks).toFixed(1).replace('.', ',')} pro Woche`];
+    }
+    if (n0 === 1) return [0, 'Für einen Trend fehlt eine Fahrt'];
+    // neuere Hälfte der Fahrten gegen die ältere
+    const mean = a => a.reduce((x, r) => x + VAL[m](r), 0) / a.length, half = Math.floor(n0 / 2);
+    const old = mean(ordered.slice(0, half)), d = old ? Math.round((mean(ordered.slice(half)) / old - 1) * 100) : 0;
+    return Math.abs(d) < 3 ? [0, 'Zuletzt ziemlich konstant'] : [d, `Zuletzt ${Math.abs(d)} % ${WORDS[m][d > 0 ? 0 : 1]}`];
+  };
+  const titles = Object.entries(names).map(([m, t]) => {
+    const a = analyse(m);
+    return `<span${m === stMetric ? '' : ' class="st-off"'}>${t}${a ? ` · ${TREND(a[0])} ${a[1]}` : ''}</span>`;
+  }).join('');
+  box.innerHTML = `<h4 class="st-title">${titles}</h4><div class="st-line"></div>`;
+  const el = box.querySelector('.st-line');
+  if (!pts.length){ el.textContent = 'Keine Fahrten in diesem Zeitraum.'; return; }
+  // in echten Pixeln zeichnen: alle Fahrten passen immer in die Breite
+  const W = el.clientWidth || 300, n = pts.length;
+  const max = Math.max(1, ...pts.map(p => p.v));
+  const X = k => n === 1 ? W / 2 : 14 + k * (W - 28) / (n - 1), Y = v => 102 - v / max * 82;
+  const fmt = v => stMetric === 'km' ? v.toFixed(1) : String(Math.round(v));
+  const xy = pts.map((p, k) => `${X(k).toFixed(1)},${Y(p.v).toFixed(1)}`);
+  const txt = (x, y, t, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10" fill="currentColor">${t}</text>`;
+  const few = n <= Math.floor(W / 30); // nur dann ist jede Fahrt beschriftbar
+  el.innerHTML = `<svg width="${W}" height="124" role="img" aria-label="${names[stMetric]}">
+    <g stroke="currentColor" opacity=".09">${Array.from({ length: Math.floor(W / 24) + 1 }, (_, k) => `<line x1="${k * 24 + .5}" x2="${k * 24 + .5}" y1="6" y2="102"/>`).join('')}<line x1="0" x2="${W}" y1="61.5" y2="61.5"/><line x1="0" x2="${W}" y1="20.5" y2="20.5"/></g>
+    <line x1="0" x2="${W}" y1="102" y2="102" stroke="currentColor" opacity=".25"/>
+    ${n > 1 ? `<polygon points="${X(0)},102 ${xy.join(' ')} ${X(n - 1)},102" fill="#b8553a" opacity=".15"/><polyline points="${xy.join(' ')}" fill="none" stroke="#b8553a" stroke-width="2" stroke-linejoin="round"/>` : ''}
+    ${n <= 60 ? pts.map((p, k) => `<circle cx="${X(k)}" cy="${Y(p.v)}" r="3" fill="#b8553a"/>`).join('') : ''}
+    ${few ? pts.map((p, k) => txt(X(k), Y(p.v) - 7, fmt(p.v)) + txt(X(k), 118, p.label)).join('')
+      : txt(0, 10, 'max. ' + fmt(max), 'start') + txt(0, 118, pts[0].label, 'start') + txt(W, 118, pts[n - 1].label, 'end')}
+  </svg>`;
+}
+// neu zeichnen, sobald sich die Breite ändert (Drehen, Fenster, Aufklappen)
+let chartW = 0;
+new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== chartW){ chartW = w; drawChart(); } }).observe($('stats-card'));
 function renderStats(){
   const body = $('st-body'); if (!body) return;
   const chip = (d, l) => `<button type="button" class="lb-exp" data-days="${d}" aria-pressed="${d === stDays}">${l}</button>`;
@@ -6844,14 +7225,15 @@ function renderStats(){
     const top = rows.reduce((a, r) => !a || f(r) > f(a) ? r : a, null);
     return top ? stBox(fmt(f(top)), `${label} · ${esc(top.date)}`) : '';
   };
-  body.innerHTML = `<h4>${stDays < 0 ? 'Monatsstatistik' : 'Gesamtstatistik'}</h4><div class="st-g">${stBox(rows.length, 'Fahrten') + stBox(sum(rows, rideKm).toFixed(1), 'km') + stBox(fmtTotalDur(sum(rows, rideSec)), 'Zeit')
-      + stBox(Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBox((watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt') + stBox((sum(rows, rideSec) ? (sum(rows.filter(r => rideSec(r) > 0), rideKm) / sum(rows, rideSec) * 3600).toFixed(1) : '0'), 'Ø km/h')}</div>
-    <h4>Kilometer pro Woche${streak > 1 ? ` · 🔥 ${streak} Wochen in Folge` : ''}</h4>
-    <div class="st-bars">${weeks.map(w => `<div><small>${Math.round(w.km)}</small><i style="height:${Math.round(w.km / max * 60) + 2}px"></i><small>${w.label}</small></div>`).join('')}</div>
+  body.innerHTML = `<h4>${stDays < 0 ? 'Monatsstatistik' : 'Gesamtstatistik'}</h4><div class="st-g">${stBtn('n', rows.length, 'Fahrten') + stBtn('km', sum(rows, rideKm).toFixed(1), 'km') + stBtn('sec', fmtTotalDur(sum(rows, rideSec)), 'Zeit')
+      + stBtn('kcal', Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBtn('w', (watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt') + stBtn('kmh', (sum(rows, rideSec) ? (sum(rows.filter(r => rideSec(r) > 0), rideKm) / sum(rows, rideSec) * 3600).toFixed(1) : '0'), 'Ø km/h')}</div>
+    <div id="st-chart"></div>
     ${rows.length ? `<h4><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="15" r="6"/><path d="M8.5 10L5 3h5l2 5 2-5h5l-3.5 7M12 13v4"/></svg> Bestwerte</h4><div class="st-g">${record('Weiteste', rideKm, v => v.toFixed(1) + ' km') + record('Längste', rideSec, fmtTime) + record('Stärkste', r => +r.avgW || 0, v => v + ' W')}</div>` : ''}
     <h4>Fahrten im Zeitraum (${listed.length})</h4>${listed.slice(0, stShown).map(r => rideRow(r, all)).join('') || '<div class="lb-empty">Keine Fahrten in diesem Zeitraum.</div>'}
     ${listed.length > stShown ? '<button type="button" class="lb-exp" id="st-more">Mehr anzeigen</button>' : ''}
     ${stShown > 3 && listed.length > 3 ? '<button type="button" class="lb-exp" id="st-less">Weniger anzeigen</button>' : ''}`;
+  chartData = { weeks, rows, streak };
+  drawChart();
 }
 $('stats-card').addEventListener('click', e => {
   const chip = e.target.closest('[data-days]');
@@ -6860,9 +7242,100 @@ $('stats-card').addEventListener('click', e => {
   if (step){ stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 3; renderStats(); }
   if (e.target.id === 'st-more'){ stShown += 20; renderStats(); }
   if (e.target.id === 'st-less'){ stShown = 3; renderStats(); }
+  const det = e.target.closest('[data-det]');
+  if (det){ const d = det.closest('.st-row').querySelector('.st-ride'); d.open = !d.open; }
+  const metric = e.target.closest('[data-metric]');
+  if (metric){
+    stMetric = metric.dataset.metric;
+    $('stats-card').querySelectorAll('[data-metric]').forEach(b => b.setAttribute('aria-pressed', String(b === metric)));
+    drawChart();
+  }
   const again = e.target.closest('[data-again]');
   if (again) rideAgain(statAll()[+again.dataset.again]);
+  const del = e.target.closest('[data-del]');
+  if (del) rideDelete(statAll()[+del.dataset.del]);
+  const share = e.target.closest('[data-share]');
+  if (share) rideShare(statAll()[+share.dataset.share]);
 });
+const loadImg = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+// Die Fahrt als JPG im Stil der aufgeklappten Karte, 2 Spalten
+async function rideImage(r, cfg){
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1340;
+  const c = cv.getContext('2d');
+  const box = (x, y, w, h, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 36) : c.rect(x, y, w, h); c.fill(); };
+  const text = (t, x, y, size, color = '#34261d', align = 'left', weight = 700, max = 960) => { c.font = `${weight} ${size}px system-ui, sans-serif`; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y, max); };
+  c.fillStyle = '#f6eee4'; c.fillRect(0, 0, 1080, 1340);
+  box(30, 30, 1020, 1280, '#fffaf4');
+  const km = rideKm(r), sec = rideSec(r), w = +r.avgW || 0;
+  text(r.route || 'roomrider', 70, 120, 60);
+  text(`${r.date} · ${r.time}`, 70, 185, 40, '#735d4d', 'left', 400);
+  text(`${km.toFixed(1)} km · ${r.total}`, 1010, 185, 44, '#34261d', 'right', 400);
+  if (cfg){
+    const p = r.prog || estProg(cfg, r);
+    const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
+    const graph = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="750" height="140" viewBox="0 0 300 46" preserveAspectRatio="none">${progSvg(svg, p.x)}</svg>`));
+    c.drawImage(graph, 70, 230, 750, 140);
+    text(progText(cfg, p), 1010, 345, 44, '#34261d', 'right', 700, 170);
+  }
+  [[km.toFixed(2) + ' km', 'Distanz'], [fmtTime(sec), 'Zeit'], [w + ' W', 'Ø Watt'], [Math.round(100 * w / ftp) + ' %', 'vom heutigen FTP'],
+   [sec ? (km / sec * 3600).toFixed(1) : '0', 'Ø km/h'], [r.kcal || 0, 'kcal'], [r.laps || 0, 'Runden'], [r.best || '—', 'Beste Runde']].forEach(([v, l], i) => {
+    const x = 70 + (i % 2) * 482, y = (cfg ? 410 : 240) + Math.floor(i / 2) * 192;
+    box(x, y, 458, 170, '#f5e8dc');
+    text(String(v), x + 229, y + 82, 60, '#34261d', 'center', 700, 420);
+    text(l, x + 229, y + 135, 34, '#735d4d', 'center', 400, 420);
+  });
+  await new Promise(done => { qtDrawLogo(c, { set needsUpdate(v){ done(); } }, 305, 1205, 470, true); setTimeout(done, 1500); });
+  const blob = await new Promise(done => cv.toBlob(done, 'image/jpeg', .92));
+  return new File([blob], `roomrider-${r.date}.jpg`, { type: 'image/jpeg' });
+}
+// Bild schon beim Aufklappen vorbereiten: das Teilen-Menü muss direkt auf den Fingertipp folgen
+const shareFiles = new Map();
+function prepareShare(r){
+  const key = JSON.stringify(r) + ftp;
+  let e = shareFiles.get(key);
+  if (!e){
+    e = { file: null };
+    e.ready = rideImage(r, rideCfg(r)).then(f => e.file = f);
+    e.ready.catch(() => shareFiles.delete(key));
+    shareFiles.set(key, e);
+  }
+  return e;
+}
+$('stats-card').addEventListener('toggle', ev => {
+  const share = ev.target.open && ev.target.closest('.st-row')?.querySelector('[data-share]');
+  if (share) prepareShare(statAll()[+share.dataset.share]);
+}, true);
+function saveFile(file){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Bild gespeichert.');
+}
+function sendImage(file){
+  if (!(navigator.share && navigator.canShare?.({ files: [file] }))){ saveFile(file); return; }
+  navigator.share({ files: [file] }).catch(err => {
+    if (err.name === 'NotAllowedError') toast('Bitte noch einmal auf Teilen tippen.');
+    else if (err.name !== 'AbortError') saveFile(file);
+  });
+}
+function rideShare(r){
+  if (!r) return;
+  const e = prepareShare(r);
+  if (e.file) sendImage(e.file);
+  else e.ready.then(sendImage).catch(() => toast('Das Bild konnte nicht erstellt werden.'));
+}
+function rideDelete(r){
+  if (!r) return;
+  const dlg = $('del-dlg');
+  $('del-info').textContent = `${r.route || 'roomrider'} · ${r.date} · ${r.time}. Die Fahrt wird aus allen Statistiken entfernt.`;
+  dlg.returnValue = '';
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    const rows = loadLB(), key = JSON.stringify(r), i = rows.findIndex(x => JSON.stringify(x) === key);
+    if (i < 0) return;
+    rows.splice(i, 1); saveLB(rows); renderStats();
+  };
+  dlg.showModal();
+}
 function rideAgain(r){
   if ($('btn-start').disabled || $('btn-free').disabled) return;
   const cfg = r && rideCfg(r);
@@ -7717,12 +8190,13 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
       if (Math.abs(src.side) > 6) (group.userData.spots ||= []).push([copy.position.x, copy.position.z, src.radius + 2.5]);
     }
   };
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
-  const cx = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128;
+  const cx = cv.getContext('2d'); cx.scale(2, 2);
   cx.fillStyle = '#fbf3ea'; cx.fillRect(0, 0, 512, 64); cx.fillStyle = '#e59a4f'; cx.fillRect(0, 0, 512, 7); cx.fillRect(0, 57, 512, 7);
-  cx.fillStyle = '#883420'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('roomrider  ·  KEEP GOING', 256, 33);
+  cx.fillStyle = '#883420'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('·  KEEP GOING', 385, 33);
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
   const texR = tex.clone(); texR.needsUpdate = true; texR.repeat.x = -1;
+  qtDrawLogo(cx, { set needsUpdate(v){ tex.needsUpdate = texR.needsUpdate = v; } }, 47, 14, 203, true); // Wortmarke statt Schriftzug
   const bandMat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
   const bandMatR = new THREE.MeshLambertMaterial({ map: texR, side: THREE.DoubleSide });
   const rockMat = new THREE.MeshLambertMaterial({ color: 0x8a857c, side: THREE.DoubleSide });
@@ -7753,6 +8227,23 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
       const p = point(i), t = dir(i);
       return Array.from({ length: 11 }, (_, c) => { const a = c / 10 * Math.PI, o = 6.2 * Math.cos(a); return [p.x - t.z * o, p.y - .2 + 5.5 * Math.sin(a), p.z + t.x * o]; });
     }, rockMat, 8, 28);
+  };
+  // Schafherde auf der Wiese neben der Straße, auf der ersten freien Seite ohne Haus
+  const flock = (group, k) => {
+    const row = k * ROWS + 12, first = k % 2 ? 1 : -1;
+    const taken = (x, z) => group.userData.spots?.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r);
+    const place = (side, a, b) => {
+      const f = row + a * 1.4, i = Math.floor(f), t = f - i, q = point(i), n = point(i + 1);
+      const o = side * (13 + b * 3.5), x = q.x + (n.x - q.x) * t + o, z = q.z + (n.z - q.z) * t;
+      const cols = section(i), c = Math.max(1, cols.findIndex(v => v[0] - q.x >= o)), v0 = cols[c - 1], v1 = cols[c];
+      return [x, v0[1] + (v1[1] - v0[1]) * clamp((x - v0[0]) / (v1[0] - v0[0]), 0, 1) + (n.y - q.y) * t, z];
+    };
+    const side = [first, -first].find(sd => { const c = place(sd, 0, 0); return !taken(c[0], c[2]); });
+    if (!side) return;
+    const herd = sheepHerd((a, b) => { const p = place(side, a, b); return taken(p[0], p[2]) ? null : p; }, k + 11);
+    if (!herd.length) return;
+    group.add(...herd);
+    const c = place(side, 0, 0); (group.userData.spots ||= []).push([c[0], c[2], 9]); // keine Bäume in der Herde
   };
   const build = k => {
     const group = new THREE.Group();
@@ -7786,6 +8277,7 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
       post.position.set(p.x - t.z * o, p.y + .4, p.z + t.x * o); group.add(post);
     }
     if (k % 9 !== 6 && !hasRiver(k)) furnish(group, k); // im Tunnel-/Flussabschnitt keine Bauten; vor dem Bewuchs, damit nichts in Häusern wächst
+    if (k % 3 === 0 && k % 9 !== 6 && !hasRiver(k)) flock(group, k);
     plant(group, k, KIT.grass, 320, 5, 13, 4, 0);
     plant(group, k, KIT.rock, 7, 7, 24, 2, .3);
     plant(group, k, KIT.pine, 36, 10, 45, 5, 0);
@@ -9410,5 +9902,6 @@ function loop(ts){
   qtRender();
 }
 </script>
+
 </body>
 </html>
