@@ -2309,7 +2309,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
             <span>Trainingsprofil (1 Runde)</span>
             <div class="ed-preview-stats" id="ed-stats"></div>
           </div>
-          <svg id="ed-chart" viewBox="0 0 600 96" preserveAspectRatio="none"></svg>
+          <svg id="ed-chart" viewBox="-18 0 636 108" preserveAspectRatio="none"></svg>
           <div class="ed-field ed-tool-field">
             <label for="ed-tool-sel">Tools:</label>
             <select id="ed-tool-sel">
@@ -3487,7 +3487,7 @@ function renderEditorChart(){
 
   const W = 600, H = 96;
   let x = 0, out = '';
-  const sx = (svg.clientWidth || W) / W, sy = (svg.clientHeight || H) / H;
+  const sx = (svg.clientWidth || W) / 636, sy = (svg.clientHeight || H) / 108;
   segs.forEach((s, i) => {
     const w = (weights[i] / totalW) * W;
     const isW = s.targetType === 'watt';
@@ -10643,6 +10643,28 @@ html:not(#_):not(#_):not(#_) body #key-dlg .key-tip{margin-bottom:8px;padding-to
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal select{-webkit-appearance:none!important;-moz-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7' viewBox='0 0 8 7'%3E%3Cpath d='M0 0h8L4 7z' fill='%23714f17'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:30px!important}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal select::-ms-expand{display:none}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color])){border:1px solid rgba(113,79,23,.38)!important}
+</style>
+<style>
+/* Rundkurs / A nach B: gleiche Optik wie der Schieberegler Trainings / Bearbeiten */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg.scn-art{gap:4px!important;padding:4px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg.scn-art button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:38px!important;height:38px!important;padding:9px 14px!important;font-size:16px!important;font-weight:700!important;line-height:1!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#5c5346!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg.scn-art button[aria-pressed=true]{background-color:var(--gd-bg)!important;background-image:linear-gradient(160deg,#ffffff70,#ffffff1f 50%,#00000008)!important;border:1px solid var(--gd-line)!important;box-shadow:0 3px 10px rgba(60,45,25,.15),inset 0 1px 1px #fff!important;color:var(--gd-text)!important;font-weight:800!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg.scn-art .scn-ico{width:16px!important;height:16px!important;stroke-width:1.8!important}
+@media(max-width:420px){html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg.scn-art button{padding-left:8px!important;padding-right:8px!important;gap:5px!important}}
+</style>
+<style>
+/* Streckenverlauf: dezente Rasterpunkte hinter der Grafik */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-big{background-image:radial-gradient(circle,rgba(113,79,23,.22) 1px,transparent 1.5px)!important;background-size:14px 14px!important;background-position:center!important;background-repeat:repeat!important}
+</style>
+<style>
+/* Streckenverlauf & Höhenprofil: gewählten Button deutlich markieren */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg:is([data-i="1"],[data-i="3"]) button[aria-pressed]{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:#5c5346!important;font-weight:600!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-seg:is([data-i="1"],[data-i="3"]) button[aria-pressed=true]{background:rgba(176,136,70,.34)!important;border-color:rgba(138,100,32,.6)!important;box-shadow:0 2px 6px rgba(80,55,15,.14)!important;color:#62450f!important;font-weight:800!important}
+</style>
+<style>
+/* Tools-Auswahl weiter nach links */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-tool-field{gap:6px!important;justify-content:flex-start!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-tool-field label{width:auto!important;min-width:0!important;flex:0 0 auto!important;margin:0!important}
 </style>
 </body>
 </html>
