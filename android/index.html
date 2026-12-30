@@ -5483,6 +5483,84 @@ function qtDrawLogo(ctx, tex, x, y, w, trails = false){
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(logo));
 }
 
+// ===== Schafherden: süsse Low-Poly-Schafe mit Wollbüscheln, grasend oder mit erhobenem Kopf =====
+let sheepKit = null;
+function sheepGeo(grazing){
+  const P = [], Nn = [], C = [], col = new THREE.Color();
+  const add = (geo, color, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => {
+    const g = geo.toNonIndexed();
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz)));
+    col.set(color);
+    P.push(...g.attributes.position.array); Nn.push(...g.attributes.normal.array);
+    for (let i = 0; i < g.attributes.position.count; i++) C.push(col.r, col.g, col.b);
+    g.dispose(); geo.dispose();
+  };
+  const ball = (color, r, x, y, z, sx, sy, sz, rx, rz) => add(new THREE.SphereGeometry(r, 10, 7), color, x, y, z, sx, sy, sz, rx, rz);
+  const WOOL = 0xfbf6ec, SKIN = 0x4a372e;
+  ball(WOOL, .36, 0, .62, 0, 1, .95, 1.25); // Körper
+  for (const [x, y, z, r] of [[.22,.78,.22,.2],[-.22,.78,.22,.2],[.24,.76,-.18,.21],[-.24,.76,-.18,.21],[0,.9,.04,.22],[0,.82,-.34,.21],[.29,.58,.04,.19],[-.29,.58,.04,.19],[0,.66,.4,.2],[0,.56,-.42,.2]]) ball(WOOL, r, x, y, z);
+  ball(WOOL, .11, 0, .72, -.62); // Schwänzchen
+  for (const x of [-.18, .18]) for (const z of [-.24, .24]){
+    add(new THREE.CylinderGeometry(.055, .05, .36, 7), SKIN, x, .21, z);
+    ball(0x2a1d17, .065, x, .05, z + .01, 1, .75, 1.15);
+  }
+  const hy = grazing ? .36 : .94, hz = grazing ? .68 : .55, t = grazing ? .65 : 0; // Kopf
+  ball(SKIN, .19, 0, hy, hz, .92, 1.08, .95, t);
+  ball(0xc9a18c, .11, 0, hy - .09, hz + .12, 1.15, .8, .8); // Schnäuzchen
+  for (const s of [-1, 1]){
+    ball(SKIN, .1, s * .22, hy + .04, hz - .03, 1.35, .48, .7, 0, -s * .45); // Ohren
+    ball(0xe9a3a0, .06, s * .23, hy + .045, hz + .025, 1.3, .4, .4, 0, -s * .45);
+    ball(0xffffff, .056, s * .08, hy + .045, hz + .155); // Augen
+    ball(0x17100d, .034, s * .08, hy + .04, hz + .2);
+    ball(0xffffff, .011, s * .07, hy + .058, hz + .233);
+    ball(0x3a2a22, .016, s * .04, hy - .075, hz + .208); // Nüstern
+  }
+  for (const [x, y, z, r] of [[0,.19,0,.11],[.09,.15,-.02,.085],[-.09,.15,-.02,.085]]) ball(WOOL, r, x, hy + y, hz + z); // Wollschopf
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return g;
+}
+// spot(a, b) liefert den Bodenpunkt [x, y, z] für eine Zufallslage in der Herde (-1…1) oder null
+function sheepHerd(spot, seed){
+  sheepKit ||= { up: sheepGeo(false), down: sheepGeo(true), mat: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x17130f }) };
+  let t = seed * 7919 + 13;
+  const rnd = () => (t = (t * 16807) % 2147483647) / 2147483647;
+  rnd(); rnd();
+  const count = 6 + Math.floor(rnd() * (isMobileGPU ? 3 : 6)), poses = [[], []], o = new THREE.Object3D();
+  for (let n = 0; n < count; n++){
+    // Raster 4 × 3 mit etwas Zufall, damit sich die Schafe nicht durchdringen
+    const p = spot((n % 4 - 1.5) / 1.5 + (rnd() - .5) * .3, (Math.floor(n / 4) - 1) + (rnd() - .5) * .5);
+    const lamb = n % 5 === 3, turn = rnd() * Math.PI * 2, pose = rnd() < .55 ? 1 : 0;
+    if (!p) continue;
+    o.position.set(p[0], p[1] - .02, p[2]); o.rotation.y = turn; o.scale.setScalar(lamb ? .8 : 1.3); o.updateMatrix();
+    poses[pose].push(o.matrix.clone());
+  }
+  const herd = [];
+  poses.forEach((list, q) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(q ? sheepKit.down : sheepKit.up, sheepKit.mat, list.length);
+    list.forEach((m, i) => im.setMatrixAt(i, m));
+    im.castShadow = !isMobileGPU; im.receiveShadow = true; im.computeBoundingSphere(); herd.push(im);
+  });
+  return herd;
+}
+
+// Herden auf der Rundstrecke: etwa alle 400 m, abwechselnd links und rechts, nicht im Wasser und nicht in Häusern
+for (let k = 0; k < 5; k++){
+  const s = sampleAt((120 + k * 400) % LAP_M), nx = -s.tan.z, nz = s.tan.x, l = Math.hypot(nx, nz), side = k % 2 ? 1 : -1;
+  const houses = [];
+  for (let i = 0; i < N; i += 28){ const h = sampleAt(i * DS), side2 = i % 56 === 0 ? 1 : -1, hl = Math.hypot(h.tan.z, h.tan.x); houses.push([h.p.x - h.tan.z / hl * side2 * 16.5, h.p.z + h.tan.x / hl * side2 * 16.5]); }
+  const spot = (a, b) => {
+    const off = side * (14 + b * 3.5), along = a * 6;
+    const x = s.p.x + nx / l * off + nz / l * along, z = s.p.z + nz / l * off - nx / l * along, y = terrainHeight(x, z);
+    return y < .2 || y > 38 || nearestTrack(x, z).d < 8 || houses.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 8) ? null : [x, y, z];
+  };
+  const herd = sheepHerd(spot, k + 1);
+  if (herd.length) scene.add(...herd);
+}
+
 // 9. ROUVY-STYLE RACE EVENT DRESSING (Start/Finish Barriers + Teardrop Beachflags)
 {
   // Procedural Sponsor Barrier Texture ("ROOMRIDER · KEEP GOING")
@@ -8121,6 +8199,23 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
       return Array.from({ length: 11 }, (_, c) => { const a = c / 10 * Math.PI, o = 6.2 * Math.cos(a); return [p.x - t.z * o, p.y - .2 + 5.5 * Math.sin(a), p.z + t.x * o]; });
     }, rockMat, 8, 28);
   };
+  // Schafherde auf der Wiese neben der Straße, auf der ersten freien Seite ohne Haus
+  const flock = (group, k) => {
+    const row = k * ROWS + 12, first = k % 2 ? 1 : -1;
+    const taken = (x, z) => group.userData.spots?.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r);
+    const place = (side, a, b) => {
+      const f = row + a * 1.4, i = Math.floor(f), t = f - i, q = point(i), n = point(i + 1);
+      const o = side * (13 + b * 3.5), x = q.x + (n.x - q.x) * t + o, z = q.z + (n.z - q.z) * t;
+      const cols = section(i), c = Math.max(1, cols.findIndex(v => v[0] - q.x >= o)), v0 = cols[c - 1], v1 = cols[c];
+      return [x, v0[1] + (v1[1] - v0[1]) * clamp((x - v0[0]) / (v1[0] - v0[0]), 0, 1) + (n.y - q.y) * t, z];
+    };
+    const side = [first, -first].find(sd => { const c = place(sd, 0, 0); return !taken(c[0], c[2]); });
+    if (!side) return;
+    const herd = sheepHerd((a, b) => { const p = place(side, a, b); return taken(p[0], p[2]) ? null : p; }, k + 11);
+    if (!herd.length) return;
+    group.add(...herd);
+    const c = place(side, 0, 0); (group.userData.spots ||= []).push([c[0], c[2], 9]); // keine Bäume in der Herde
+  };
   const build = k => {
     const group = new THREE.Group();
     strip(group, k, i => {
@@ -8153,6 +8248,7 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
       post.position.set(p.x - t.z * o, p.y + .4, p.z + t.x * o); group.add(post);
     }
     if (k % 9 !== 6 && !hasRiver(k)) furnish(group, k); // im Tunnel-/Flussabschnitt keine Bauten; vor dem Bewuchs, damit nichts in Häusern wächst
+    if (k % 3 === 0 && k % 9 !== 6 && !hasRiver(k)) flock(group, k);
     plant(group, k, KIT.grass, 320, 5, 13, 4, 0);
     plant(group, k, KIT.rock, 7, 7, 24, 2, .3);
     plant(group, k, KIT.pine, 36, 10, 45, 5, 0);
