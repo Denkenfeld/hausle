@@ -735,11 +735,11 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 #qt-share #qt-online-status[data-state=online] svg{color:#267044}
 #qt-share #qt-online-list article button,#qt-share #qt-online-list article button+button{background:#8c3c25;color:#fff;display:flex;align-items:center;gap:8px}
 #qt-share .qt-visibility{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650}
-#qt-share-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
-#qt-share-toggle i{display:block;position:relative;width:42px;height:24px;border-radius:20px;background:#a19084}
-#qt-share-toggle i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
-#qt-share-toggle[aria-checked=true] i{background:#267044}
-#qt-share-toggle[aria-checked=true] i::after{left:21px}
+:is(#qt-share-toggle,#btn-tempo){display:inline-flex;align-items:center;gap:7px;min-height:44px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+:is(#qt-share-toggle,#btn-tempo) i{display:block;position:relative;width:42px;height:24px;border-radius:20px;background:#a19084}
+:is(#qt-share-toggle,#btn-tempo) i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+:is(#qt-share-toggle,#btn-tempo)[aria-checked=true] i{background:#267044}
+:is(#qt-share-toggle,#btn-tempo)[aria-checked=true] i::after{left:21px}
 #qt-share #qt-online-list article{box-sizing:border-box;min-height:158px}
 #qt-share #qt-online-list .qt-room-placeholder p{display:flex;align-items:center;gap:8px;font-size:14px}
 #qt-share .qt-room-placeholder svg{width:20px;height:20px;color:#a76b00;flex:none}
@@ -1114,8 +1114,6 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 #qt-share-code{flex:1;min-width:130px;min-height:40px;padding:6px 10px;border:1px solid #a88e7e;border-radius:10px;background:#fff;color:#34261d;font:inherit;font-size:16px}
 #qt-share-group{margin:4px 0 0;font-weight:700}
 #qt-share-group:empty{display:none}
-#qt-share #btn-tempo{display:flex;align-items:center;justify-content:center;gap:8px}
-#qt-share #btn-tempo svg{width:18px;height:18px}
 /* Menü: kräftigere Magnet-Tasten und Trennlinien */
 #hud-menu #btn-magnet-down:disabled,#hud-menu #btn-magnet-up:disabled{opacity:.45}
 #hud-menu .hud-zoom-row,#hud-menu div:has(>#magnet-lbl){border-bottom:1px solid #b3927a!important;padding-bottom:6px;margin-bottom:4px}
@@ -1128,7 +1126,7 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 #qt-share-scope:disabled{opacity:.4}
 #qt-share-scope:disabled label{cursor:default}
 #qt-share-status{margin:8px 2px 14px;font-size:13px;color:#6d5345}
-#qt-share #btn-tempo,#qt-share #btn-share{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;margin:0 0 8px;padding:0 14px;font-size:15px;font-weight:650;border-radius:12px}
+#qt-share #btn-share{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;margin:0 0 8px;padding:0 14px;font-size:15px;font-weight:650;border-radius:12px}
 #qt-share #qt-online-list{margin-top:8px;min-height:0;font-size:14px}
 </style>
 <style>
@@ -1140,7 +1138,6 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 #qt-share-status{display:none}
 #qt-share-scope{margin-bottom:10px}
 </style>
-<style>#qt-share #btn-tempo{margin-top:8px!important}</style>
 <style>
 /* Heller Verlauf auf Buttons und Flächen */
 .pill,.act-btn:not(#hud-menu .act-btn),.stat:not(.hud-power-row .gear-btns .stat),.hud-power-row .gear-btns,.hud-power-row .gear-btns button,#interval-hud,#toast,#hud-menu,.hud-top .hud-lap-clock{
@@ -2135,13 +2132,13 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
   <div id="vid-bar" hidden><div id="vid-fabs"><button type="button" id="btn-vid-exit" aria-label="Video beenden"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="btn-vid-pause" aria-label="Video pausieren"><svg class="i-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button type="button" id="btn-vid-mute" aria-label="Video-Ton an"><svg class="i-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg><svg class="i-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button><button type="button" id="btn-vid-menu" aria-label="Video wählen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><span id="vid-cur">0:00</span><input type="range" id="vid-seek" min="0" max="100" value="0" aria-label="Videoposition"><span id="vid-dur">0:00</span></div>
   <div class="hud-top">
     <div class="pill-group">
-      <div class="hud-lap-clock" role="group" aria-label="Runde und Zeit"><span id="h-lap" aria-label="Runde">1</span><span id="h-time" aria-label="Zeit">0:00</span></div>
+      <div class="hud-lap-clock" id="h-lapclock" role="button" tabindex="0" aria-pressed="false" title="Umschalten: Restzeit bis Trainingsende"><span id="h-lap" aria-label="Runde">1</span><span id="h-time" aria-label="Zeit">0:00</span><span id="h-left" aria-label="Verbleibende Gesamtzeit"></span></div>
     </div>
     <div class="hud-actions">
   <button id="voice-quick" hidden class="act-btn" type="button" title="Mitfahrer anrufen" aria-label="Mitfahrer anrufen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>
   <button id="room-chat-toggle" hidden class="act-btn" type="button" aria-expanded="false" aria-controls="room-chat">Chat</button>
       <button class="act-btn" id="btn-pause" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
-      <button class="act-btn" id="qt-share-open" type="button" aria-haspopup="dialog" aria-label="Route teilen">↗</button>
+      <button class="act-btn" id="qt-share-open" type="button" aria-haspopup="dialog" aria-label="Online-Menü">Offline</button>
       <button class="act-btn" id="btn-menu" type="button" title="Mehr Optionen">⋯</button>
       <div class="hud-menu" id="hud-menu">
         <div class="hud-zoom-row hud-step">
@@ -2215,6 +2212,11 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
       <button class="act-btn" id="voice-picker-go" type="button">Anrufen</button>
     </div>
   </aside>
+  <div id="qt-restart" hidden role="alertdialog" aria-labelledby="qt-restart-text">
+    <strong id="qt-restart-text"></strong>
+    <span>Möchtest du mit neu starten?</span>
+    <div><button class="act-btn" id="qt-restart-no" type="button">Weiterfahren</button><button class="act-btn" id="qt-restart-yes" type="button">Mit neu starten</button></div>
+  </div>
   <div id="voice-box" hidden>
     <div id="voice-text" role="status" aria-live="polite"></div>
     <button class="act-btn" id="voice-accept" type="button">Annehmen</button>
@@ -2429,15 +2431,15 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 </dialog>
 
 <dialog id="qt-share" aria-labelledby="qt-share-title">
- <header><h2 id="qt-share-title" tabindex="-1" autofocus style="outline:none">Route teilen</h2><div class="qt-head-icons"><button class="act-btn" id="btn-ride-bt" type="button" title="Bluetooth" aria-label="Bluetooth"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></button><button class="act-btn" id="btn-share" type="button" title="Training teilen" aria-label="Training teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button><button id="qt-share-close" type="button" aria-label="Schließen">×</button></div></header>
+ <header><h2 id="qt-share-title" tabindex="-1" autofocus style="outline:none"><i id="qt-share-dot" aria-hidden="true"></i><span id="qt-share-word">Offline</span></h2><div class="qt-head-icons"><button class="act-btn" id="btn-ride-bt" type="button" title="Bluetooth" aria-label="Bluetooth"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></button><button class="act-btn" id="btn-share" type="button" title="Training teilen" aria-label="Training teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button><button id="qt-share-close" type="button" aria-label="Schließen">×</button></div></header>
  <div class="qt-vis-wrap"><div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-share-toggle" type="button" role="switch" aria-label="Bei den Online-Routen sichtbar" aria-checked="false"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
  <fieldset id="qt-share-scope" aria-label="Sichtbarkeit einschränken">
   <label><input type="radio" name="qt-share-scope" value="all"> Sichtbar für alle</label>
   <div class="qt-scope-group"><label><input type="radio" name="qt-share-scope" value="group"> Sichtbar für Gruppe</label><input type="text" id="qt-share-code" maxlength="40" placeholder="Gruppencode" aria-label="Gruppencode" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
   <p id="qt-share-group" role="status"></p>
- </fieldset></div>
+ </fieldset>
+ <div class="qt-visibility qt-tempo-row"><span>Tempo teilen</span><button id="btn-tempo" type="button" role="switch" aria-label="Tempo teilen" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div></div>
  <p id="qt-share-status" role="status"></p>
-        <button class="act-btn" id="btn-tempo" type="button" aria-pressed="true"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 14l4-4"/></svg><span class="hud-menu-label"></span></button>
  <div id="qt-online-list" aria-label="Online-Routen"></div>
         <div class="hud-glb-row"><button class="act-btn" id="btn-glb" type="button" title="Zwischen 3D-Modell und Standard-Fahrer wechseln"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span class="hud-menu-label">Standard-Fahrer</span></button><button class="act-btn" id="btn-glb-upload" type="button" title="Eigenes 3D-Modell (.glb) hochladen" aria-label="Eigenes 3D-Modell hochladen"><svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg></button></div>
 </dialog>
@@ -4469,13 +4471,12 @@ $('qt-share-code').addEventListener('change', e => qtChangeScope('group', e.targ
 let qtTempRoom = false, qtOwnRoute = null, qtJoin = null, qtBoost = null, qtDistOffset = 0;
 let mqttClient = null, qtHostRoom = '', qtHostRoute = '', qtLastPresence = 0, qtLiveRoom = false;
 const rideOptions = {};
-for (const [key, title] of [['tempo', 'Tempo Teilen']]){
+for (const key of ['tempo']){
   const button = $('btn-' + key);
   try { rideOptions[key] = localStorage.getItem('qt_opt_' + key) !== 'off'; }
   catch { rideOptions[key] = true; }
   const paint = () => {
-    button.setAttribute('aria-pressed', String(rideOptions[key]));
-    button.querySelector('.hud-menu-label').textContent = title + (rideOptions[key] ? ': An' : ': Aus');
+    button.setAttribute('aria-checked', String(rideOptions[key]));
   };
   paint();
   button.addEventListener('click', () => {
@@ -4518,6 +4519,12 @@ function leaveRoomForRouteChange(){
   try { client?.end(false); } catch {} // letzte Abmeldung noch senden
 }
 
+// Uhrenabstand zum Mitfahrer: das schnellste Paket zählt, so verschieben langsame Pakete die Figur nicht
+function clockOff(prev, d){
+  if (!Number.isFinite(d.ts)) return undefined;
+  const off = Date.now() - d.ts;
+  return prev?.off === undefined || Math.abs(off - prev.off) > 5000 ? off : Math.min(off, prev.off + 1);
+}
 function connectRoom(id, publishCfg = false, writeLink = true){
   if (!id) return;
   roomId = id;
@@ -4557,7 +4564,7 @@ function connectRoom(id, publishCfg = false, writeLink = true){
         const d = JSON.parse(msg.toString());
         if (!d || d.id === S.myId) return;
         if (d.bye === true){ friends.delete(d.id); return; }
-        const prev = friends.get(d.id); friends.set(d.id, { ...(prev || {}), ...d, c: isHex(d.col) ? d.col : colorOf(d.id), seen: Date.now() });
+        const prev = friends.get(d.id); friends.set(d.id, { ...(prev || {}), ...d, c: isHex(d.col) ? d.col : colorOf(d.id), seen: Date.now(), off: clockOff(prev, d) });
       } catch {}
     });
   } catch {}
@@ -4585,13 +4592,24 @@ function shareInvite(){
 const qtShareDialog = $('qt-share');
 function qtDrawShare(){
   const btn = $('qt-share-open');
-  btn.textContent = qtPublicRide ? '↗ Online' : '↗';
+  btn.textContent = qtPublicRide ? 'Online' : 'Offline';
   btn.dataset.public = String(qtPublicRide);
-  btn.setAttribute('aria-label',`Route teilen · ${qtPublicRide ? 'Öffentlich' : 'Privat'}`);
+  btn.setAttribute('aria-label',`Online-Menü · ${qtPublicRide ? 'Öffentlich' : 'Privat'}`);
   const online = qtPublicRide || !!roomId;
   $('qt-share-toggle').setAttribute('aria-checked',String(online));
   $('qt-share-scope').disabled = !online;
+  $('btn-tempo').disabled = !online;
+  $('qt-share-word').textContent = online ? 'Online' : 'Offline';
+  $('qt-share-dot').classList.toggle('on', online);
+  paintMyFly(online);
   $('qt-share-status').textContent = qtPublicRide ? `Andere sehen dich und „${rideName(roomId)}“ unter den Online-Routen, sobald die Verbindung steht.` : roomId ? 'Du fährst mit anderen, stehst aber nicht bei den Online-Routen.' : 'Offline: Du fährst allein.';
+}
+function paintMyFly(online){
+  const title = document.getElementById('fly-title');
+  if (!title) return;
+  title.querySelector('i').classList.toggle('on', online);
+  title.querySelector('span').textContent = online ? 'Du bist online' : 'Du bist offline';
+  title.parentNode.querySelector('[role=switch]').setAttribute('aria-checked', String(online));
 }
 function qtHidePresence(){
   if(qtPublicRide && roomId && mqttClient?.connected && qtPubBase())
@@ -4662,6 +4680,7 @@ drawSnd();
 $('btn-snd').addEventListener('click', () => { initAudio(); SND.on = !SND.on; saveEnv({ snd: SND.on }); drawSnd(); if (SND.master) SND.master.gain.value = SND.on ? 0.55 : 0; });
 
 /* ================= 2 KM QUICKTOUR TRACK (1 km Flach + 1 km Bergauf, geschlossener Loop) ================= */
+const ROAD_SUB = 4; // Zwischenschritte der Straße je Streckenpunkt
 const LAP_M = 2000, DS = 5, N = LAP_M / DS; // 400 Punkte
 const trackPts = [];
 {
@@ -4692,13 +4711,36 @@ const trackTan = trackPts.map((_, i) => {
 const _sp = new THREE.Vector3(), _st = new THREE.Vector3();
 const KIT = { rim: { value: .85 } }; // rim: Ausblenden am Weltrand // Bausteine der Rundkurs-Welt, für die endlose Strecke wiederverwendet
 let endless = null; // A nach B in „Echt“: eigene, fortlaufend gebaute Strecke
+// runde Linie durch die Streckenpunkte: Ort und Richtung ohne Knicke
+function splineAt(p0, p1, p2, p3, t){
+  const c = (a, b, c, d) => b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  const v = (a, b, c, d) => .5 * (c - a) + t * (2 * a - 5 * b + 4 * c - d) + 1.5 * t * t * (3 * (b - c) + d - a);
+  return {
+    p: new THREE.Vector3(c(p0.x, p1.x, p2.x, p3.x), c(p0.y, p1.y, p2.y, p3.y), c(p0.z, p1.z, p2.z, p3.z)),
+    tan: new THREE.Vector3(v(p0.x, p1.x, p2.x, p3.x), v(p0.y, p1.y, p2.y, p3.y), v(p0.z, p1.z, p2.z, p3.z)).normalize()
+  };
+}
+function loopAt(f){
+  const i = Math.floor(f), t = f - i, at = k => trackPts[((i + k) % N + N) % N];
+  return splineAt(at(-1), at(0), at(1), at(2), t);
+}
 function sampleAt(distM){
   if (endless) return endless.at(distM);
-  const m = ((distM % LAP_M) + LAP_M) % LAP_M;
-  const f = m / DS, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, t = f - Math.floor(f);
-  _sp.lerpVectors(trackPts[i0], trackPts[i1], t);
-  _st.lerpVectors(trackTan[i0], trackTan[i1], t).normalize();
-  return { p: _sp.clone(), tan: _st.clone(), grade: ((trackPts[i1].y - trackPts[i0].y) / DS) * 100 };
+  const f = (((distM % LAP_M) + LAP_M) % LAP_M) / DS, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N;
+  return { ...loopAt(f), grade: ((trackPts[i1].y - trackPts[i0].y) / DS) * 100 };
+}
+// Straßenband des Rundkurses auf dieselbe Linie legen, auf der gefahren wird
+function roadFit(){
+  const g = window._roadGeo; if (!g) return;
+  const pos = g.attributes.position, side = g.attributes.aSide;
+  for (let r = 0; r <= N * ROAD_SUB; r++){
+    const s = loopAt(r / ROAD_SUB), l = Math.hypot(s.tan.x, s.tan.z) || 1, x = -s.tan.z / l * 4.4, z = s.tan.x / l * 4.4;
+    pos.setXYZ(r * 2, s.p.x - x, s.p.y + .05, s.p.z - z);
+    pos.setXYZ(r * 2 + 1, s.p.x + x, s.p.y + .05, s.p.z + z);
+    side.setXY(r * 2, -x, -z); side.setXY(r * 2 + 1, x, z);
+  }
+  pos.needsUpdate = side.needsUpdate = true;
+  g.computeVertexNormals();
 }
 function visualTrackGrade(distM){
   if (endless){ // A nach B: Steigung der sichtbaren Straße, über 16 m geglättet
@@ -5151,22 +5193,18 @@ uniform float uRim;
   rTex.colorSpace = THREE.SRGBColorSpace;
 
   const pos = [], uvs = [], idx = [];
-  for (let i = 0; i <= N; i++){
-    const p = trackPts[i % N], pNext = trackPts[(i + 1) % N];
-    const t = new THREE.Vector3().subVectors(pNext, p).normalize();
-    const n = new THREE.Vector3(-t.z, 0, t.x).normalize();
-    const L = p.clone().addScaledVector(n, -4.4), R = p.clone().addScaledVector(n, 4.4);
-    pos.push(L.x, L.y + 0.05, L.z, R.x, R.y + 0.05, R.z);
-    uvs.push(0, i * 0.45, 1, i * 0.45);
-    if (i < N){ const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  for (let r = 0; r <= N * ROAD_SUB; r++){
+    pos.push(0, 0, 0, 0, 0, 0);
+    uvs.push(0, r / ROAD_SUB * 0.45, 1, r / ROAD_SUB * 0.45);
+    if (r < N * ROAD_SUB){ const b = r * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  const side = [];
-  for (let i = 0; i <= N; i++){ const k = i * 6; const x = (pos[k] - pos[k + 3]) / 2, z = (pos[k + 2] - pos[k + 5]) / 2; side.push(x, z, -x, -z); }
-  geo.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 2));
+  geo.setAttribute('aSide', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  geo.setIndex(idx);
+  window._roadGeo = geo;
+  roadFit();
   GFX.uNarrow = { value: 1 };
 
   const roadMat = new THREE.MeshStandardMaterial({
@@ -6282,7 +6320,7 @@ const myMesh = makeCyclist(myColor, null);
 
 // 10. Eigener Fahrer: cyclist_detailed.glb (Standard, liegt neben index.html), eingebauter Fahrer oder eigene .glb
 const STD_GLB = './cyclist_detailed.glb?v=9'; // ?v= hochzählen, wenn sich das Modell ändert
-let gltfMixer = null, gltfRoot = null, glbSource = 'classic';
+let gltfMixer = null, gltfRoot = null, glbSource = 'classic', glbClip = null;
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/');
@@ -6818,7 +6856,8 @@ function mountCustomCyclistGLB(url, source, title, onError){
 
     if (gltf.animations && gltf.animations.length){
       gltfMixer = new THREE.AnimationMixer(model);
-      gltfMixer.clipAction(gltf.animations[0]).play();
+      glbClip = gltf.animations[0];
+      gltfMixer.clipAction(glbClip).play();
       stand = initStand(model, wrapper);
       if (stand) stand.dur = gltf.animations[0].duration;
     }
@@ -6856,6 +6895,101 @@ $('glb-file').addEventListener('change', (e) => {
   if (!file) return;
   mountCustomCyclistGLB(URL.createObjectURL(file), 'custom', file.name.replace(/\.(glb|gltf)$/i, ''), () => toast('Diese Datei konnte nicht geladen werden.'));
 });
+/* ===== Profil: Avatar oben rechts mit Einstellungen, Backup, App und 3D-Vorschau ===== */
+{
+  const open = document.createElement('button');
+  open.type = 'button'; open.id = 'prof-open'; open.setAttribute('aria-label', 'Profil und Einstellungen'); open.setAttribute('aria-expanded', 'false');
+  open.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>';
+  document.querySelector('.qt-home-head-acts').append(open);
+  const panel = document.createElement('div');
+  panel.id = 'prof-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Profil');
+  panel.innerHTML = '<div class="prof-body"><div class="prof-head"><strong>Profil</strong><button type="button" id="prof-close" aria-label="Schließen">✕</button></div><canvas id="prof-view" aria-label="Vorschau deines Fahrers"></canvas></div>';
+  $('start-screen').append(panel);
+  panel.firstChild.append($('user-card'), $('backup-card'), $('apk-card'));
+  $('key-btn').before($('btn-glb').closest('.hud-glb-row'));
+  const paint = () => open.style.borderColor = myColor;
+  paint(); addEventListener('qt-look', paint);
+
+  let view = null;
+  // Kopie des eigenen Fahrers: teilt Geometrie und Material, zeigt also Farbe, Trikot und Geschlecht wie in der Fahrt
+  function copyRider(){
+    const saved = [];
+    myMesh.traverse(o => { saved.push([o, o.userData]); o.userData = {}; }); // userData enthält Objekte, die sich nicht kopieren lassen
+    const c = myMesh.clone(true);
+    for (const [o, u] of saved) o.userData = u;
+    const twin = new Map(), pair = (a, b) => { twin.set(a, b); a.children.forEach((x, i) => pair(x, b.children[i])); };
+    pair(myMesh, c);
+    const u = myMesh.userData, leg = l => ({ hip: twin.get(l.hip), knee: twin.get(l.knee), shoe: twin.get(l.shoe) });
+    c.userData = { legL: leg(u.legL), legR: leg(u.legR), crank: twin.get(u.crank), pedals: u.pedals.map(p => twin.get(p)), wheels: [twin.get(u.wF), twin.get(u.wR)] };
+    if (gltfRoot && glbClip){
+      c.userData.mixer = new THREE.AnimationMixer(twin.get(gltfRoot).children[0]);
+      c.userData.mixer.clipAction(glbClip).play();
+    }
+    const tags = []; c.traverse(o => { if (o.isSprite) tags.push(o); }); tags.forEach(o => o.removeFromParent());
+    c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true;
+    return c;
+  }
+  function stop(){
+    if (!view) return;
+    cancelAnimationFrame(view.raf); view.renderer.dispose();
+    view = null;
+  }
+  // Ziehen dreht, Mausrad oder zwei Finger zoomen. Nach 8 s ohne Eingabe dreht sich der Fahrer wieder selbst.
+  const cam = { yaw: 1.1, pitch: .08, dist: 3.5, used: -1e9 }, touches = new Map();
+  const zoom = f => cam.dist = clamp(cam.dist * f, 1.6, 6);
+  const cv = panel.querySelector('#prof-view');
+  const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); cam.used = performance.now(); };
+  cv.onpointermove = e => {
+    const p = touches.get(e.pointerId); if (!p) return;
+    const before = touches.size === 2 ? spread() : 0, dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY; cam.used = performance.now();
+    if (touches.size === 1){ cam.yaw += dx * .012; cam.pitch = clamp(cam.pitch + dy * .008, -.15, 1.2); }
+    else if (before){ const now = spread(); if (now) zoom(before / now); }
+  };
+  cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => { if (touches.delete(e.pointerId)) cam.used = performance.now(); };
+  cv.addEventListener('wheel', e => { e.preventDefault(); cam.used = performance.now(); zoom(Math.exp(e.deltaY * .0015)); }, { passive: false });
+  function close(){ panel.hidden = true; open.setAttribute('aria-expanded', 'false'); stop(); }
+  function start(){
+    const canvas = $('prof-view');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2, .1, 30), turn = new THREE.Group();
+    const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(2, 4, 3);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7560, 2), sun, turn);
+    Object.assign(cam, { yaw: 1.1, pitch: .08, dist: 3.5, used: -1e9 }); touches.clear();
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let copied = -1e9, rider = null, last = 0;
+    const frame = t => {
+      if (!canvas.getClientRects().length) return close();
+      if (t - copied > 300){ copied = t; turn.clear(); turn.add(rider = copyRider()); }
+      // gemütlich treten: eine Kurbelumdrehung in rund 1,5 Sekunden
+      const phase = still ? .6 : t / 240, a = rider.userData;
+      qtPedal(rider, phase);
+      if (a.mixer) a.mixer.setTime(phase / (2 * Math.PI) * glbClip.duration);
+      a.wheels.forEach(wheel => wheel.rotation.x = phase * 2.5);
+      if (!touches.size && t - cam.used > 8000 && !still && last) cam.yaw += (t - last) / 2200;
+      last = t;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      turn.rotation.y = cam.yaw;
+      camera.position.set(0, .85 + Math.sin(cam.pitch) * cam.dist, Math.cos(cam.pitch) * cam.dist); camera.lookAt(0, .85, 0);
+      renderer.render(scene, camera);
+      view.raf = requestAnimationFrame(frame);
+    };
+    view = { renderer, raf: requestAnimationFrame(frame) };
+  }
+  open.onclick = () => { panel.hidden = false; open.setAttribute('aria-expanded', 'true'); start(); };
+  $('prof-close').onclick = close;
+  panel.onclick = e => { if (e.target === panel) close(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
+}
+// Editor: Training, Runden, Landschaft, Profil und Tools in einem gemeinsamen Rahmen
+{
+  const top = document.querySelector('#editor-modal .ed-top-bar'), box = document.createElement('div');
+  box.className = 'ed-merged'; top.before(box);
+  box.append(top, document.querySelector('#editor-modal .ed-tools'), document.querySelector('#editor-modal .ed-preview'));
+}
 const friendMeshes = new Map();
 
 /* ================= RIDE LOOP, INTERVALL-ENGINE & ANALYSE ================= */
@@ -6917,6 +7051,7 @@ function qtSwitchRideRoom(id, snapshot){
     syncChatRoom();
   }
   const rider = qtDirectoryRows().get(id)?.host;
+  qtLeader = null; qtAskRestart(false);
   if (rider) qtJoin = { rider: rider.topic.split('/').pop(), name: rider.n, sync: !!snapshot, waited: 0 };
   if (snapshot){
     qtJoinedMidTraining = true;
@@ -6952,8 +7087,8 @@ function qtRenderDirectory(){
   qtRenderHome();
   if (!qtDirectory.open) return;
   const rooms = qtDirectoryRows();
-  const key = rooms.size ? JSON.stringify([...rooms].map(([id,r]) => [id,r.count,r.host?.n,r.snapshot?.cfg.name,id === roomId])) : qtDirectoryState;
-  if (key === qtDirectoryKey) return;
+  const key = rooms.size ? JSON.stringify([...rooms].map(([id,r]) => [id,r.count,r.host?.n,r.host?.cfg,r.snapshot?.cfg.name,id === roomId])) : qtDirectoryState;
+  if (key === qtDirectoryKey){ qtDrawRoomProgress(rooms); return; }
   qtDirectoryKey = key;
   const list = $('qt-online-list'); list.replaceChildren();
   if (!rooms.size){
@@ -6972,12 +7107,17 @@ function qtRenderDirectory(){
   }
   for (const [id,r] of rooms){
     const card = document.createElement('article'), title = document.createElement('strong'), detail = document.createElement('p');
-    title.textContent = rideName(id) + (id === roomId ? ' · Du bist dabei' : '') + ` · ${r.count} ${r.count === 1 ? 'anderer Fahrer' : 'andere Fahrer'}`;
+    title.textContent = `${r.count} ${r.count === 1 ? 'anderer Fahrer' : 'andere Fahrer'}` + (id === roomId ? ' · Du bist dabei' : '');
     detail.textContent = r.snapshot ? `Training „${r.snapshot.cfg.name}“ von ${r.host.n}` : 'Gerade kein Training zum Übernehmen verfügbar.';
     card.classList.add('qt-room-found');
     const online = document.createElement('span');
     online.className = 'qt-room-online-dot'; online.setAttribute('role','img'); online.setAttribute('aria-label','Route online');
     card.append(title,detail,online);
+    if (r.snapshot){
+      const [graph, progress] = qtTrainingGraph(r.snapshot.cfg, `qt-room-clip-${id}`);
+      card.dataset.room = id;
+      card.append(graph, progress);
+    }
     for (const [symbol,label,take] of [['➜','Mitfahren · eigenes Training',false],['➜','Mitfahren · Training übernehmen',true]]){
       const button = document.createElement('button'), icon = document.createElement('span');
       button.type = 'button'; icon.textContent = symbol; icon.setAttribute('aria-hidden','true'); button.append(icon,label);
@@ -6990,6 +7130,37 @@ function qtRenderDirectory(){
       card.append(button);
     }
     list.append(card);
+  }
+  qtDrawRoomProgress(rooms);
+}
+// Abschnitts-Grafik mit Fortschrittszeile
+function qtTrainingGraph(cfg, clip){
+  const graph = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  graph.setAttribute('viewBox','0 0 300 46'); graph.setAttribute('preserveAspectRatio','none'); graph.setAttribute('aria-hidden','true');
+  graph.classList.add('qt-room-graph');
+  const shape = profileSvg(cfg);
+  graph.innerHTML = `${shape}<clipPath id="${clip}"><rect x="0" y="0" width="0" height="46"/></clipPath><g class="done" clip-path="url(#${clip})">${shape}</g><line y1="0" y2="46" vector-effect="non-scaling-stroke"/>`;
+  const progress = document.createElement('p'); progress.className = 'qt-room-progress';
+  return [graph, progress];
+}
+function qtDrawProgress(box, snap){
+  const { cfg, lap: lapNo, si, sp } = snap;
+  const x = rideProg({ ...cfg, laps: 1 }, 1, si, sp).x; // Grafik = eine Runde
+  box.querySelector('.qt-room-graph rect').setAttribute('width', x);
+  const line = box.querySelector('.qt-room-graph line');
+  line.setAttribute('x1', x); line.setAttribute('x2', x);
+  const pct = rideProg(cfg, lapNo, si, sp).pct;
+  const text = cfg.laps === 1 ? `${pct} % gefahren`
+    : cfg.laps > 1 ? `Runde ${lapNo}/${cfg.laps} · ${pct} % gefahren` : `Runde ${lapNo}`;
+  const out = box.querySelector('.qt-room-progress');
+  if (out.textContent !== text) out.textContent = text;
+}
+// Stand des anderen Fahrers laufend nachziehen, ohne die Karte (und ihre Knöpfe) neu zu bauen
+function qtDrawRoomProgress(rooms){
+  for (const card of $('qt-online-list').querySelectorAll('article[data-room]')){
+    const snap = rooms.get(card.dataset.room)?.snapshot;
+    if (!snap) continue;
+    qtDrawProgress(card, snap);
   }
 }
 let qtDirectoryBase = null;
@@ -7104,10 +7275,37 @@ function qtJoinTick(dt){
   }
   qtBoost = { id: qtJoin.rider, left: 20 };
   toast(`Du fährst neben ${f.n}, 20 Sekunden fest verbunden.`);
+  qtLeader = qtJoin.sync ? { id: qtJoin.rider, room: roomId, seen: f.rs || 0 } : null;
   qtJoin = null;
 }
+/* Übernommenes Training: startet der andere neu, erst fragen. Der eigene Neustart ändert bei ihm nichts. */
+let qtLeader = null, qtRestartAt = 0;
+function qtAskRestart(show, name){
+  if (name !== undefined) $('qt-restart-text').textContent = `${name || 'Fahrer'} hat neu gestartet`;
+  $('qt-restart').hidden = !show;
+}
+function qtLeaderTick(){
+  if (!qtLeader || S.counting || qtLeader.room !== roomId) return;
+  const f = friends.get(qtLeader.id);
+  if (!f || !(f.rs > qtLeader.seen)) return;
+  qtLeader.seen = f.rs;
+  qtAskRestart(true, f.n);
+}
+$('qt-restart-no').onclick = () => qtAskRestart(false);
+$('qt-restart-yes').onclick = () => {
+  qtAskRestart(false);
+  if (!qtLeader || !S.running || !friends.has(qtLeader.id)){ toast('Fahrer nicht mehr erreichbar, du fährst weiter.'); return; }
+  // Nur Runde und Abschnitt von vorn. Zeit, Kalorien und Strecke zählen weiter.
+  clearGhosts();
+  lap = 1; S.lap = 1; lapTime = 0; lastLapTime = null; prevLapSamples = []; curLapSamples = [];
+  segIdx = 0; segProg = 0; ergOffset = 0;
+  $('h-lap').textContent = routeCfg.laps > 0 ? `1/${routeCfg.laps}` : '1';
+  $('h-last-pill').classList.add('hidden'); $('h-delta-pill').classList.add('hidden');
+  qtJoin = { rider: qtLeader.id, sync: true, waited: 0 }; // holt seine Position, 20 Sekunden verbunden
+};
+
 function qtAfterRide(){
-  qtJoin = null; qtBoost = null;
+  qtJoin = null; qtBoost = null; qtLeader = null; qtAskRestart(false);
   if (qtTempRoom){
     qtTempRoom = false;
     leaveRoomForRouteChange();
@@ -7136,6 +7334,7 @@ function qtAutoJoinTick(){
   qtDistOffset += totalM - before; qtBoost = { id: target.id, left: 20 };
   qtJoinedMidTraining = true;
   lastLapTime = null; prevLapSamples = []; curLapSamples = []; S.bestLap = 0;
+  if (target.h) qtLeader = { id: target.id, room: roomId, seen: target.rs || 0 };
 }
 
 function jumpToFriend(id){
@@ -7168,50 +7367,74 @@ let flyTimer = 0;
 function closeFly(){ clearTimeout(flyTimer); fly.hidden = true; flyId = ''; }
 function armFly(){ clearTimeout(flyTimer); flyTimer = setTimeout(closeFly, 15000); }
 const FLY_ICONS = {
+  join: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',
+  guest: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
   offline: '<path d="M3 3l18 18M10.6 6.1A9 9 0 0 1 21 12a9 9 0 0 1-1.2 3M6.3 7.3A9 9 0 0 0 3 12a9 9 0 0 0 12.5 8.3"/>',
   online: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
 };
 function flyIcon(b, key){
+  b.dataset.fly = key;
   b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px';
   b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FLY_ICONS[key]}</svg>`);
   return b;
+}
+// Rundes Fahrer-Icon wie links: online = Farbring mit heller Füllung, Mitfahrer im Raum = volle Farbe
+function riderIcon(id, rider){
+  const dot = document.createElement('span'), remote = !friends.has(id);
+  dot.className = 'av-dot rider-ico' + (remote ? ' remote' : '');
+  dot.setAttribute('aria-hidden', 'true');
+  dot.textContent = (rider.n || '?').slice(0, 2).toUpperCase();
+  dot.style.borderColor = rider.c;
+  dot.style.backgroundColor = remote ? rider.c + '55' : rider.c;
+  return dot;
 }
 function openFly(id, anchor){
   const o = onlineRiders().get(id);
   if (!o) return;
   if (flyId === id) return closeFly();
   flyId = id;
-  const title = document.createElement('strong'); title.textContent = o.n;
+  const title = document.createElement('strong'); title.className = 'fly-rider';
+  title.append(riderIcon(id, o), document.createTextNode(o.n));
   const add = (label, run, off) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!off;
     b.onclick = () => { const now = onlineRiders().get(id); closeFly(); if (now) run(now); };
     return b;
   };
   fly.replaceChildren(title,
-    add('Mitfahren · Training übernehmen', now => { const snap = qtHostSnapshot(now.entry); if (snap) qtSwitchRideRoom(now.room, snap); else toast('Training gerade nicht verfügbar.'); }, !qtHostSnapshot(o.entry)),
-    add('Als Gast · eigenes Training', now => qtSwitchRideRoom(now.room, null), o.room === roomId),
-    flyIcon(add('Nachricht', () => setRoomChatOpen(true)), 'chat'),
-    flyIcon(add('Anrufen', () => void voiceStart([id])), 'call'));
+    flyIcon(add('Mitfahren\nTraining übernehmen', now => { const snap = qtHostSnapshot(now.entry); if (snap) qtSwitchRideRoom(now.room, snap); else toast('Training gerade nicht verfügbar.'); }, !qtHostSnapshot(o.entry)), 'join'),
+    flyIcon(add('Mitfahren\nEigenes Training', now => qtSwitchRideRoom(now.room, null), o.room === roomId), 'guest'));
+  // Über den Mitfahren-Knöpfen: was er fährt und wie weit er ist
+  const snap = qtHostSnapshot(o.entry);
+  if (snap){
+    const info = document.createElement('p'); info.className = 'fly-training'; info.textContent = `Training „${snap.cfg.name}“`;
+    title.after(info, ...qtTrainingGraph(snap.cfg, 'qt-fly-clip'));
+    qtDrawProgress(fly, snap);
+  }
   fly.hidden = false;
   armFly();
   const r = anchor.getBoundingClientRect();
   fly.style.left = r.right + 8 + 'px';
-  fly.style.top = Math.max(8, Math.min(r.top, innerHeight - fly.offsetHeight - 8)) + 'px';
+  const kmh = $('h-kmh').closest('.stat').getBoundingClientRect();
+  fly.style.width = kmh.width ? Math.min(280, Math.max(150, kmh.right - r.right - 8)) + 'px' : '';
+  const row = document.querySelector('#world .hud-power-row');
+  const limit = row && row.getBoundingClientRect().height ? row.getBoundingClientRect().top : innerHeight;
+  fly.style.maxHeight = limit - 16 + 'px';
+  fly.style.top = Math.max(8, Math.min(r.top, limit - fly.offsetHeight - 8)) + 'px';
 }
 function openMyFly(anchor){
   if (flyId === 'me') return closeFly();
   flyId = 'me';
-  const title = document.createElement('strong');
-  title.textContent = friends.size ? `Du fährst mit ${friends.size} ${friends.size === 1 ? 'Fahrer' : 'Fahrern'}` : 'Du fährst allein';
-  const add = (label, run, off) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!off;
-    b.onclick = () => { closeFly(); run(); };
-    return b;
-  };
-  fly.replaceChildren(title,
-    flyIcon(add(qtPublicRide || roomId ? 'Offline gehen (allein fahren)' : 'Online gehen', () => $('qt-share-toggle').onclick()), qtPublicRide || roomId ? 'offline' : 'online'));
+  fly.style.maxHeight = fly.style.width = '';
+  const title = document.createElement('strong'); title.id = 'fly-title';
+  const dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true');
+  title.append(dot, document.createElement('span'));
+  const row = document.createElement('div'); row.className = 'fly-vis';
+  row.innerHTML = '<span>Für andere sichtbar</span><button type="button" role="switch" aria-label="Für andere sichtbar"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button>';
+  row.querySelector('button').onclick = () => { armFly(); $('qt-share-toggle').onclick(); qtDrawShare(); };
+  fly.replaceChildren(title, row);
+  paintMyFly(qtPublicRide || !!roomId);
   fly.hidden = false;
   armFly();
   const r = anchor.getBoundingClientRect();
@@ -7271,6 +7494,37 @@ function drawRideProfile(){
 
 // Klammerzusätze wie "(Tempo/Sweetspot)" sparen im Fahr-Display Platz
 const ivName = n => String(n || '').replace(/\s*\([^)]*\)?/g, '').trim() || n;
+
+/* Kippschalter an der Rundenzahl: Restzeit bis zum Ende des ganzen Trainings */
+function timeLeftText(){
+  if (routeCfg.free || !(routeCfg.laps > 0)) return '∞';
+  const segs = routeCfg.segments, cur = segIdx % segs.length;
+  // Streckenabschnitte: mit deinem bisherigen Schnitt schätzen, am Anfang wie im Editor mit 8,5 m/s
+  const done = totalM - qtDistOffset;
+  const speed = S.totalTime > 60 && done > 200 ? clamp(done / S.totalTime, 3, 16) : 8.5;
+  const secs = (s, amount) => s.mode === 'time' ? amount : amount / speed;
+  const lapAll = segs.reduce((a, s) => a + secs(s, s.amount), 0);
+  let left = secs(segs[cur], Math.max(0, segs[cur].amount - segProg));
+  for (let i = cur + 1; i < segs.length; i++) left += secs(segs[i], segs[i].amount);
+  left = Math.ceil(left + Math.max(0, routeCfg.laps - lap) * lapAll);
+  const h = Math.floor(left / 3600);
+  const txt = h ? `${h}:${String(Math.floor(left % 3600 / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : fmtTime(left);
+  return txt;
+}
+function drawTimeLeft(){
+  if ($('h-lapclock').getAttribute('aria-pressed') === 'true') $('h-left').textContent = timeLeftText();
+}
+function toggleTimeLeft(){
+  const box = $('h-lapclock'), knob = $('h-lap'), before = knob.getBoundingClientRect().left;
+  const on = box.getAttribute('aria-pressed') !== 'true';
+  box.setAttribute('aria-pressed', String(on));
+  drawTimeLeft();
+  const dx = before - knob.getBoundingClientRect().left;
+  if (dx && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    knob.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+}
+$('h-lapclock').onclick = toggleTimeLeft;
+$('h-lapclock').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); toggleTimeLeft(); } };
 
 function updateIntervalHUD(seg, frac, curVal){
   const segs = routeCfg.segments;
@@ -7417,7 +7671,8 @@ function drawVidPause(){
   $('btn-vid-pause').setAttribute('aria-label', VID.paused ? 'Video weiterspielen' : 'Video pausieren');
 }
 function showVideo(){
-  VID.paused = false;
+  VID.hold = S.running && S.paused; // neu gewähltes Video während der Pause bleibt stehen
+  VID.paused = VID.hold;
   const box = $('ride-video'), show = VID.on && !$('world').classList.contains('hidden');
   clearInterval(VID.hello); clearTimeout(VID.block);
   box.textContent = ''; box.classList.remove('blocked'); $('vid-bar').hidden = true; VID.state = -1; VID.dur = 0;
@@ -7445,6 +7700,7 @@ window.addEventListener('message', e => {
   if (info.playerState !== undefined){
     if (info.playerState === 1){ $('ride-video').classList.remove('blocked'); if (VID.state !== 1 && VID.sound) videoCmd('unMute'); }
     VID.state = info.playerState;
+    if (info.playerState === 1 && VID.hold) videoCmd('pauseVideo');
     if (info.playerState === 1 || info.playerState === 2){ VID.paused = info.playerState === 2; drawVidPause(); }
   }
   if (info.currentTime !== undefined && !VID.drag && VID.dur){
@@ -7477,7 +7733,7 @@ $('btn-video').addEventListener('click', () => {
 });
 $('btn-vid-menu').addEventListener('click', () => { $('vid-bar').hidden = true; drawVideo(); $('video-dlg').showModal(); });
 $('btn-vid-exit').addEventListener('click', () => { VID.on = VID.sound = false; saveEnv({ video: false }); showVideo(); });
-$('btn-vid-pause').addEventListener('click', () => { VID.paused = !VID.paused; videoCmd(VID.paused ? 'pauseVideo' : 'playVideo'); drawVidPause(); showVidBar(); });
+$('btn-vid-pause').addEventListener('click', () => { VID.hold = false; VID.paused = !VID.paused; videoCmd(VID.paused ? 'pauseVideo' : 'playVideo'); drawVidPause(); showVidBar(); });
 $('btn-vid-mute').addEventListener('click', () => { VID.sound = !VID.sound; videoCmd(VID.sound ? 'unMute' : 'mute'); drawVideo(); showVidBar(); });
 // Klick neben das Popup schließt es
 $('video-dlg').addEventListener('click', e => {
@@ -7530,6 +7786,7 @@ function enterWorld(){
   qtStopDirectory();
   qtAutoJoin = roomId && openedInvitation ? { found: 0 } : null;
   qtJoinedMidTraining = false;
+  qtLeader = null; qtAskRestart(false);
   initAudio();
   $('start-screen').classList.add('hidden');
   $('world').classList.remove('hidden');
@@ -8178,12 +8435,22 @@ function drawPauseButton(){
   const btn = $('btn-pause');
   btn.innerHTML = S.paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4v16l12-8z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
   btn.title = btn.ariaLabel = S.paused ? 'Weiter' : 'Pause';
+  syncVideoPause();
+}
+// Video hält mit dem Training an und läuft mit ihm weiter
+function syncVideoPause(){
+  VID.hold = S.paused;
+  if (!vidFrame()) return;
+  VID.paused = S.paused;
+  videoCmd(S.paused ? 'pauseVideo' : 'playVideo');
+  drawVidPause();
 }
 $('btn-pause').addEventListener('click', () => { S.paused = !S.paused; drawPauseButton(); });
 $('sum-restart').addEventListener('click', () => {
   sumOpen = null;
   $('summary-modal').classList.add('hidden');
   resetTour();
+  qtRestartAt = Date.now(); qtLastPresence = 0; // wer mein Training übernommen hat, wird gefragt
 });
 $('btn-exit').addEventListener('click', askExit);
 $('sum-x').addEventListener('click', backToRide);
@@ -8491,6 +8758,7 @@ function prepareRideRelief(){
   trackTan.forEach((t, i) => t.subVectors(trackPts[(i + 1) % N], trackPts[(i - 1 + N) % N]).normalize());
   for (const m of movers) m.set(m.y + (trackPts[m.i].y - baseY[m.i]) * m.w);
   qtCarveRoad();
+  roadFit();
   realSet(sc.real ? sc : null);
 }
 initRelief();
@@ -8641,6 +8909,7 @@ function realSet(sc){
     realUndo.push(() => { for (const [j, y] of oldY) p.setY(j, y); p.needsUpdate = true; });
   }
   trackTan.forEach((v, i) => v.subVectors(trackPts[(i + 1) % N], trackPts[(i - 1 + N) % N]).normalize());
+  roadFit();
 }
 /* ===== A nach B, Schritt 1: endlose Straße mit Gelände. Die Richtung bleibt unter 1,1 rad, so kreuzt sie sich nie. ===== */
 function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
@@ -8691,16 +8960,17 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
     return pts[i];
   };
   const dir = i => new THREE.Vector3().subVectors(point(i + 1), point(Math.max(0, i - 1))).normalize();
+  const spline = f => { const i = Math.floor(f); return splineAt(point(Math.max(0, i - 1)), point(i), point(i + 1), point(i + 2), f - i); };
   const world = new THREE.Scene(), chunks = new Map();
   const mats = [0x6f9a50, 0x6b6663, 0xf2f2ec].map(color => new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
   const postGeo = new THREE.BoxGeometry(.14, 1, .14), postMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  const strip = (group, k, cols, mat, r0 = 0, r1 = ROWS) => { // cols(i) liefert die Punkte einer Querreihe
+  const strip = (group, k, cols, mat, r0 = 0, r1 = ROWS, sub = 1) => { // cols(i) liefert die Punkte einer Querreihe
     const pos = [], idx = [], uv = [];
     let n = 0;
-    for (let r = r0; r <= r1; r++){
-      const row = cols(k * ROWS + r); n = row.length;
-      row.forEach((v, c) => { pos.push(...v); uv.push(r / 4, c / (n - 1)); });
-      if (r < r1) for (let c = 0; c < n - 1; c++){ const a = (r - r0) * n + c; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+    for (let r = r0 * sub; r <= r1 * sub; r++){
+      const row = cols(k * ROWS + r / sub); n = row.length;
+      row.forEach((v, c) => { pos.push(...v); uv.push(r / sub / 4, c / (n - 1)); });
+      if (r < r1 * sub) for (let c = 0; c < n - 1; c++){ const a = (r - r0 * sub) * n + c; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
@@ -8848,15 +9118,15 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
     }
     ground.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const lane = (from, to, y, mat) => strip(group, k, i => {
-      const p = point(i), t = dir(i), l = Math.hypot(t.x, t.z);
+      const { p, tan: t } = spline(i), l = Math.hypot(t.x, t.z);
       return [from, to].map(o => [p.x - t.z / l * o, p.y + y, p.z + t.x / l * o]);
-    }, mat);
+    }, mat, 0, ROWS, ROAD_SUB);
     lane(4.4, -4.4, .05, KIT.road);
     const road = group.children[group.children.length - 1].geometry, uv = road.attributes.uv, rp = road.attributes.position, side = [];
-    for (let r = 0; r <= ROWS; r++){
+    for (let r = 0; r <= ROWS * ROAD_SUB; r++){
       const a = r * 2, x = (rp.getX(a) - rp.getX(a + 1)) / 2, z = (rp.getZ(a) - rp.getZ(a + 1)) / 2;
       side.push(x, z, -x, -z);
-      uv.setXY(a, 0, (k * ROWS + r) * .45); uv.setXY(a + 1, 1, (k * ROWS + r) * .45);
+      uv.setXY(a, 0, (k * ROWS + r / ROAD_SUB) * .45); uv.setXY(a + 1, 1, (k * ROWS + r / ROAD_SUB) * .45);
     }
     road.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 2));
     for (let r = 0; r < ROWS; r += 5) for (const o of [-4.8, 4.8]){
@@ -8887,8 +9157,7 @@ function endMake({ seed, gel, shape, r, steep, mix, hseed, rise }){
     world, graded,
     at(distM){
       const f = Math.max(0, distM / DS + BACK), i = Math.floor(f), t = f - i;
-      const a = point(i), b = point(i + 1);
-      return { p: a.clone().lerp(b, t), tan: dir(i).lerp(dir(i + 1), t).normalize(), grade: (b.y - a.y) / DS * 100 };
+      return { ...spline(f), grade: (point(i + 1).y - point(i).y) / DS * 100 };
     },
     // Abschnitte zu 200 m: vorne neu bauen, hinten abräumen
     update(distM){
@@ -8939,6 +9208,13 @@ function mirrorTextures(ts){
   });
 }
 // Verbiegung und Schräglage für die aktuelle Position
+// Schräglage an Streckenmeter m bei Tempo v; f = Fahrtrichtung [x, z]
+function leanAt(m, v, f){
+  if (!scn) return 0;
+  const nt = sampleAt(m + 24).tan;
+  const kappa = Q3.k * (scn.real || scn.endless ? Math.atan2(nt.x * -f[1] + nt.z * f[0], nt.x * f[0] + nt.z * f[1]) / 24 : (scn.W(m + 24) - 2 * scn.W(m + 12) + scn.W(m)) / 144);
+  return clamp(Math.atan(Math.min(v * Math.sqrt(Q3.tempo), 22) ** 2 * kappa / 9.81), -.65, .65);
+}
 function q3Update(m, v, dt){
   const key = JSON.stringify([routeCfg.name, routeCfg.laps, routeCfg.scn, Q3.lvl > 10]);
   if (key !== scnKey){ scnKey = key; scn = scnMake(routeCfg); realSet(scn.real ? scn : null); endSet(scn.endless ? scn : null); mirrorSet(scn.mirror); }
@@ -8962,9 +9238,7 @@ function q3Update(m, v, dt){
     if (scn.endless) Q3.bend[i * 2] = Q3.bend[i * 2 + 1] = 0;
   }
   terrMeshQ3.position.y = -.25 - .12 * a;
-  const nt = sampleAt(m + 24).tan;
-  const kappa = Q3.k * (scn.real || scn.endless ? Math.atan2(nt.x * -f[1] + nt.z * f[0], nt.x * f[0] + nt.z * f[1]) / 24 : (scn.W(m + 24) - 2 * scn.W(m + 12) + scn.W(m)) / 144);
-  const want = clamp(Math.atan(Math.min(v * Math.sqrt(Q3.tempo), 22) ** 2 * kappa / 9.81), -.65, .65);
+  const want = leanAt(m, v, f);
   Q3.lean += (want - Q3.lean) * Math.min(1, dt * 4);
 }
 $('q3-down').addEventListener('click', () => q3Set(Q3.lvl - 1));
@@ -9666,7 +9940,7 @@ function voicePicker(one = null){
     for(const id of ids){
       const label = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox'; box.value = id;
-      label.append(box, document.createTextNode(voiceName(id))); opts.append(label);
+      label.append(box, riderIcon(id, peerOf(id)), document.createTextNode(voiceName(id))); opts.append(label);
     }
   }
   $('voice-picker-go').disabled = !voicePickerIds.length;
@@ -9705,7 +9979,9 @@ $('voice-quick').onclick = () => {
     button.className = 'act-btn voice-direct-call'; button.type = 'button'; button.textContent = '☎';
     button.setAttribute('aria-label', name.textContent + ' anrufen');
     button.onclick = () => { closeVoicePicker(); void voiceStart([id]); };
-    row.append(name,button); options.append(row);
+    const who = document.createElement('div'); who.className = 'rider-who';
+    who.append(riderIcon(id, rider), name);
+    row.append(who,button); options.append(row);
   }
   if(allPeers().size >= 2){
     const group = document.createElement('button');
@@ -10205,7 +10481,7 @@ function loop(ts){
   if (mqttClient && mqttClient.connected && ts - lastPub > 600){
     lastPub = ts;
     mqttClient.publish('quicktour3d/' + roomId + '/' + S.myId, JSON.stringify({
-      id: S.myId, h: qtHostRoom === roomId, n: S.name, col: myColor, d: Math.round(totalM * 10) / 10, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
+      id: S.myId, ts: Date.now(), rs: qtRestartAt, h: qtHostRoom === roomId, n: S.name, col: myColor, d: Math.round(totalM * 100) / 100, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
       wave: ts - waveStart < 1650 ? waveSeq : null,
       say: ts - waveStart < 1650 ? waveSay : null,
       mag: rideOptions.sticky && !S.paused && !S.counting,
@@ -10224,19 +10500,22 @@ function loop(ts){
   }
   qtAutoJoinTick();
   qtJoinTick(dt);
+  qtLeaderTick();
   const now = Date.now();
   const activeIds = new Set();
   for (const [id, f] of friends){
     if (now - f.seen > 15000){ friends.delete(id); continue; }
     activeIds.add(id);
     const fVel = Math.max(0, f.v || 0);
-    const targetD = f.d + fVel * Math.min(1.5, (now - f.seen) / 1000);
+    const sentAt = f.off === undefined ? f.seen : f.ts + f.off; // Sendezeit auf der eigenen Uhr
+    const targetD = f.d + fVel * Math.min(1.5, Math.max(0, now - sentAt) / 1000);
     if (f.smoothD === undefined || Math.abs(targetD - f.smoothD) > 25){
       f.smoothD = targetD;
+      f.smoothV = fVel;
     } else {
       // Sanfte Vorwärtsbewegung + weiche Korrektur gegen MQTT-Zittern
-      f.smoothD += fVel * dt;
-      f.smoothD += (targetD - f.smoothD) * Math.min(1, dt * 4.5);
+      f.smoothV = (f.smoothV ?? fVel) + (fVel - (f.smoothV ?? fVel)) * Math.min(1, dt * 3);
+      f.smoothD += Math.max(0, f.smoothV * dt + (targetD - f.smoothD) * Math.min(1, dt * .5));
     }
     const fDist = f.smoothD;
     const fs = sampleAt(fDist + Q3.off);
@@ -10267,14 +10546,16 @@ function loop(ts){
     const slot = m.userData.slot, lane = [1.2, -1.2, 2.4, -2.4][slot % 4] * Q3.width;
     const back = Math.floor(slot / 4) * 2.4; // ab dem 6. Fahrer: eine Reihe dahinter
     const tx = fs.p.x + n.x * lane - fs.tan.x * back, ty = fs.p.y - fs.tan.y * back + RIDER_LIFT, tz = fs.p.z + n.z * lane - fs.tan.z * back;
-    if (m.userData._init){
-      m.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 10));
-    } else {
-      m.position.set(tx, ty, tz);
-      m.userData._init = true;
-    }
+    m.position.set(tx, ty, tz);
     m.lookAt(m.position.x + fs.tan.x, m.position.y + fs.tan.y, m.position.z + fs.tan.z);
     m.rotateX(-RIDER_PITCH);
+    const hl = Math.hypot(fs.tan.x, fs.tan.z) || 1;
+    const lv = f.smoothV ?? fVel;
+    const lean = leanAt(fDist + Q3.off + lv * Q3.tempo * .15, lv, [fs.tan.x / hl, fs.tan.z / hl]);
+    const k = Math.min(1, dt * 5);
+    m.userData.lean0 = (m.userData.lean0 || 0) + (lean - (m.userData.lean0 || 0)) * k;
+    m.userData.lean = (m.userData.lean || 0) + (m.userData.lean0 - (m.userData.lean || 0)) * k;
+    m.rotateZ(m.userData.lean);
 
     // Beine, Oberkörper & Räder des 2. Fahrers flüssig animieren
     if (fVel > 0.2){
@@ -10357,6 +10638,10 @@ function loop(ts){
   let avHtml = '';
   for (const [id, o] of others) avHtml += `<button class="av-btn remote" type="button" data-remote="${esc(id)}" aria-label="${esc(o.n)} ist online"><span class="av-dot" style="border-color:${esc(o.c)};background:${esc(o.c)}55">${esc(o.n.slice(0,2).toUpperCase())}</span><span class="av-meta"><span class="av-name">${esc(o.n)}</span><span class="av-sub">online</span></span></button>`;
   if (flyId && flyId !== 'me' && !others.has(flyId)) closeFly();
+  else if (flyId && flyId !== 'me' && fly.querySelector('.qt-room-graph')){
+    const snap = qtHostSnapshot(others.get(flyId).entry);
+    if (snap) qtDrawProgress(fly, snap);
+  }
   avHtml += `<button class="av-btn me" type="button"><span class="av-dot" style="background:${myColor};color:${inkOn(myColor)}">DU</span><span class="av-meta"><span class="av-name">${esc(S.name)}</span><span class="av-sub">${(totalM/1000).toFixed(2)} km</span></span></button>`;
   for (const [id, f] of friends){
     const ini = (f.n || '?').slice(0, 2).toUpperCase();
@@ -10370,6 +10655,7 @@ function loop(ts){
   if (avRail.dataset.h !== avHtml){ avRail.dataset.h = avHtml; avRail.innerHTML = avHtml; }
 
   $('h-time').textContent = fmtTime(lapTime);
+  drawTimeLeft();
   wattShow += (pw - wattShow) * Math.min(1, dt * 2);
   $('h-watt').textContent = Math.round(wattShow);
   const zone = ZONES.find(z => wattShow / ftp < z[0]) || ZONES[0];
@@ -10769,8 +11055,8 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keep
 </style>
 <style>
 /* An/Aus-Schalter im Online-Menü wie im Hauptmenü: ohne eigene Pille */
-:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-toggle,:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-toggle:is(:hover,:focus,:active){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share #qt-share-toggle span{line-height:1.4!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share :is(#qt-share-toggle,#btn-tempo),:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share :is(#qt-share-toggle,#btn-tempo):is(:hover,:focus,:active){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share :is(#qt-share-toggle,#btn-tempo) span{line-height:1.4!important}
 </style>
 <style>
 /* Bluetooth und Teilen als runde Symbole neben dem X */
@@ -10778,6 +11064,138 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keep
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons button{box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:50%!important}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons button[hidden]{display:none!important}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #qt-share .qt-head-icons svg{width:20px;height:20px;flex:none;margin:0}
+/* Tempo teilen: Schalterzeile im Sichtbarkeits-Rahmen */
+body #qt-share .qt-visibility.qt-tempo-row>span::before{--people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17a8 8 0 1 1 16 0M12 14l4-4'/%3E%3C/svg%3E")}
+body #qt-share .qt-tempo-row:has(#btn-tempo:disabled){opacity:.4}
+body #qt-share #btn-tempo:disabled{cursor:default}
+/* Titel Online / Offline mit blinkendem Punkt */
+#qt-share-dot,#fly-title i{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;background:#f08a12;box-shadow:0 0 6px #f08a12;opacity:.8;animation:qt-blink 2.8s ease-in-out infinite}
+#qt-share-dot.on,#fly-title i.on{background:#22a852;box-shadow:0 0 6px #22a852}
+@keyframes qt-blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){#qt-share-dot,#fly-title i{animation:none}}
+/* Fenster am DU-Symbol: Status und Sichtbar-Schalter */
+#fly-title{display:flex;align-items:center;font-size:14px}
+#rider-fly .fly-vis{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:650}
+body #rider-fly .fly-vis button{display:inline-flex!important;align-items:center;gap:5px;min-height:44px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;font:inherit!important;backdrop-filter:none!important}
+.fly-vis button i{display:block;position:relative;width:42px;height:24px;border-radius:20px;background:#a19084}
+.fly-vis button i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.fly-vis button[aria-checked=true] i{background:var(--gd-solid,#267044)}
+.fly-vis button[aria-checked=true] i::after{left:21px}
+#rider-fly:has(.fly-vis){width:max-content;max-width:calc(100vw - 80px)}
+/* Fenster bei anderen Fahrern: gleiche Schrift wie beim DU-Fenster */
+body #rider-fly>strong{font-size:14px!important}
+body #rider-fly:not(:has(.fly-vis))>button{font-family:inherit!important;font-size:13px!important;font-weight:650!important;line-height:1.25!important;letter-spacing:normal!important;text-transform:none!important;text-shadow:none!important;color:inherit!important}
+/* Fahrer-Fenster: breiter, hohe Knöpfe, Trennlinie */
+body #rider-fly:not(:has(.fly-vis)){box-sizing:border-box;width:min(280px,calc(100vw - 80px));overflow:auto}
+body #rider-fly:not(:has(.fly-vis))>button{flex:none;min-height:80px}
+#rider-fly>button svg{flex:none;width:22px;height:22px}
+#rider-fly>hr{width:100%;margin:4px 0;border:0;border-top:1px solid #b3927a}
+/* Icons untereinander, obere zwei Knöpfe farbig */
+body #rider-fly:not(:has(.fly-vis))>button{min-height:56px;justify-content:flex-start!important;gap:12px!important;padding:4px 10px 4px 14px!important;text-align:left}
+:root:not(#_):not(#_):not(#_):not(#_) body #rider-fly:not(:has(.fly-vis))>button:nth-of-type(-n+2){background:var(--gd-bg)!important;color:var(--gd-text)!important;border:.5px solid rgba(255,255,255,.92)!important;box-shadow:inset 0 1px 1px #fff,0 4px 14px rgba(113,79,23,.14)!important;font-weight:800!important}
+@media (max-height:560px){body #rider-fly:not(:has(.fly-vis))>button{min-height:46px}}
+#rider-fly .fly-icons{display:flex;flex:none;gap:6px}
+#rider-fly .fly-icons button{flex:1;min-height:48px}
+body #rider-fly:not(:has(.fly-vis)){padding:8px}
+body #rider-fly:not(:has(.fly-vis))>button{white-space:pre-line;gap:8px!important;padding:4px 6px 4px 8px!important}
+</style>
+<style id="rr-voice-call">
+/* Anruf-Popup im aktuellen Glas-Look */
+:root:not(#_):not(#_):not(#_) #voice-box:not([hidden]){background:rgba(255,248,240,.94);color:#4f3d33;border:1px solid #fff;border-radius:22px;padding:10px 10px 10px 16px;gap:8px;box-shadow:inset 0 1px 1px #fff,0 8px 24px rgba(75,60,40,.20)}
+:root:not(#_):not(#_):not(#_) #voice-box #voice-text{font-weight:700}
+:root:not(#_):not(#_):not(#_) #voice-box .act-btn{min-height:44px;border-radius:999px!important;font-weight:700}
+:root:not(#_):not(#_):not(#_) #voice-box #voice-mute{background:var(--gl-bg)!important;color:var(--gl-text)!important;border:1px solid var(--gd-line)!important;padding-inline:14px}
+:root:not(#_):not(#_):not(#_) #voice-box #voice-end{min-width:44px;color:#b3261e!important;background:#fbe4df!important;border:1px solid #e9b4aa!important}
+:root:not(#_):not(#_):not(#_) #voice-box #voice-accept{position:relative;padding-inline:18px;background:#3d8b4c!important;color:#fff!important;border:1px solid #fff!important;text-shadow:0 1px 2px #12381a80;animation:rr-call-pulse 1.3s ease-in-out infinite}
+@keyframes rr-call-pulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(61,139,76,.75)}
+  50%{transform:scale(1.06)}
+  80%,100%{transform:scale(1);box-shadow:0 0 0 11px rgba(61,139,76,0)}
+}
+@media (prefers-reduced-motion:reduce){:root:not(#_):not(#_):not(#_) #voice-box #voice-accept{animation:none;box-shadow:0 0 0 3px rgba(61,139,76,.45)}}
+</style>
+<style id="rr-profile">
+#prof-open{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:3px solid;background:#fff8f0;color:#4f3d33;cursor:pointer}
+#prof-panel{position:fixed;inset:0;z-index:30;overflow-y:auto;background:rgba(40,28,20,.45);padding:calc(env(safe-area-inset-top,0px) + 4px) 10px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#prof-panel[hidden]{display:none}
+#prof-panel .prof-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:520px;margin:0 auto;padding:8px 10px 10px;border-radius:22px;background:#f5e8dc;color:#4f3d33}
+#prof-panel .prof-head{position:relative;z-index:1;height:40px;margin-bottom:-36px;pointer-events:none;display:flex;justify-content:space-between;align-items:center;font-size:20px}
+#prof-close{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid #deccbd;background:#fff8f0;color:inherit;font-size:18px;cursor:pointer}
+#prof-view{display:block;width:100%;height:210px;touch-action:none;cursor:grab}
+#prof-view:active{cursor:grabbing}
+#user-card .hud-glb-row{margin-top:12px}
+#user-card .hud-glb-row .act-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:48px;margin:0;padding:0 14px}
+#user-card .hud-glb-row #btn-glb-upload{flex:0 0 48px;width:48px;padding:0;justify-content:center}
+#user-card .hud-glb-row svg{width:18px;height:18px;flex:none}
+</style>
+<style id="rr-editor-sheet">
+/* Editor wie das Profil-Fenster: abgedunkelter Hintergrund, schmale Karte, gleiche Grundfläche */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal{background:rgba(40,28,20,.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:center!important;align-items:stretch!important;box-sizing:border-box!important;padding:calc(env(safe-area-inset-top,0px) + 4px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-card{box-sizing:border-box!important;width:100%!important;max-width:520px!important;height:100%!important;max-height:100%!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:22px!important;background:#f5e8dc!important;box-shadow:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal :is(.ed-head,.ed-body){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-head{padding:8px 10px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-body{padding:2px 10px 10px!important;min-height:0}
+</style>
+<style id="rr-editor-rows">
+/* Speichern/Teilen je halbe Breite, Übernehmen volle Breite; Runden in eigener Zeile */
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-keepbar .ed-savebar-acts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;width:100%!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-keepbar .ed-savebar-acts>.ed-btn{width:100%!important;max-width:none!important;margin:0!important;justify-content:center!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-keepbar #ed-save{grid-column:1/-1!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-top-bar>.ed-field:has(#ed-laps){flex:0 0 100%!important;grid-column:1/-1!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-top-bar{flex-wrap:wrap!important}
+</style>
+<style id="rr-sheet-phone">
+/* Handy: Profil und Editor ohne Spalt links und rechts */
+@media (max-width:600px){
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal{padding-left:0!important;padding-right:0!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-card{max-width:none!important;border-radius:0!important}
+#prof-panel{padding-left:0;padding-right:0}
+#prof-panel .prof-body{max-width:none;border-radius:0}
+}
+</style>
+<style id="rr-editor-merged">
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-merged{flex:none;display:flex;flex-direction:column;gap:12px;padding:12px;margin:0 0 4px;border:1px solid #fff;border-radius:22px;background:rgba(255,255,255,.45);box-shadow:inset 0 1px 1px #fff,0 4px 14px rgba(113,79,23,.10)}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-merged>:is(.ed-top-bar,.ed-preview){margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-keepbar{margin-top:10px!important}
+:root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-pane-lib .lib-bar{background:transparent!important;margin-top:21px!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-left:0!important;padding-right:0!important}
+</style>
+<style id="rr-rider-icon">
+/* Fahrer-Icon im Fahrer-Fenster und in der Anrufliste, wie in der Leiste links */
+.av-dot.rider-ico{box-sizing:border-box;width:42px;height:42px;flex:0 0 42px;font-size:15px;background-image:linear-gradient(150deg,#ffffff80,#ffffff00 50%,#4f3d3330)}
+.av-dot.rider-ico.remote{border:2.5px solid;opacity:.65}
+body #rider-fly>strong.fly-rider{display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere}
+#voice-picker .rider-who{display:flex;align-items:center;gap:10px;min-width:0}
+</style>
+<style id="rr-call-button-laptoggle">
+/* Anruf-Knopf neben dem Mitfahrer: breiter und grün */
+:root:not(#_):not(#_):not(#_) #voice-picker .voice-direct-call{flex:0 0 76px;width:76px;height:46px;background:#3d8b4c!important;background-image:none!important;color:#fff!important;border:1px solid #fff!important;box-shadow:0 3px 10px #1c4a2640!important;border-radius:999px!important}
+/* Fahrer-Fenster: Anruf-Icon breiter als Chat und grün */
+:root:not(#_):not(#_):not(#_):not(#_) body #rider-fly .fly-icons button[data-fly=call]{flex:2.4;background:#3d8b4c!important;background-image:none!important;color:#fff!important;border:1px solid #fff!important;box-shadow:0 3px 10px #1c4a2640!important}
+:root:not(#_):not(#_):not(#_):not(#_) body #rider-fly .fly-icons button[data-fly=call] svg{width:28px;height:28px}
+/* Online-Menü: Abschnitts-Grafik und gut lesbare Mitfahr-Knöpfe */
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-graph{display:block;width:100%;height:46px;margin:4px 0}
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-graph polygon{fill:#b08846;fill-opacity:.18}
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-graph polyline{stroke:#8a6420;stroke-opacity:.45}
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-graph .done polygon{fill-opacity:.75}
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-graph .done polyline{stroke-opacity:1}
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-graph line{stroke:#5a3a28;stroke-width:3}
+:root:not(#_):not(#_):not(#_) :is(#qt-share #qt-online-list,#rider-fly#rider-fly) .qt-room-progress{font-size:13px;font-weight:700;color:#714f17;margin:0 0 2px}
+:root:not(#_):not(#_):not(#_) #qt-share #qt-online-list article button{font:700 15px/1.3 var(--font)!important;min-height:48px}
+/* Nachfrage: anderer Fahrer hat neu gestartet */
+#qt-restart:not([hidden]){position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:min(340px,calc(100vw - 24px));padding:16px;display:grid;gap:6px;text-align:center;pointer-events:auto;background:rgba(255,248,240,.96);color:#4f3d33;border:1px solid #fff;border-radius:22px;box-shadow:inset 0 1px 1px #fff,0 8px 24px rgba(75,60,40,.25)}
+#qt-restart strong{font-size:17px;overflow-wrap:anywhere}
+#qt-restart span{font-size:14px}
+#qt-restart div{display:flex;gap:8px;margin-top:8px}
+:root:not(#_):not(#_):not(#_) #qt-restart .act-btn{flex:1;min-height:48px;margin:0;padding:6px 8px;border-radius:999px!important;font:700 14px var(--font)!important;background:var(--gl-bg)!important;color:var(--gl-text)!important;border:1px solid var(--gd-line)!important}
+:root:not(#_):not(#_):not(#_) #qt-restart #qt-restart-yes{background:#3d8b4c!important;background-image:none!important;color:#fff!important;border-color:#fff!important}
+#rider-fly .fly-training{margin:0;font-size:13px;overflow-wrap:anywhere}
+#rider-fly :is(.fly-training,.qt-room-graph,.qt-room-progress){flex:none}
+/* Kippschalter Rundenzahl: rechts = Restzeit des ganzen Trainings */
+.hud-top .hud-lap-clock{cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;user-select:none}
+.hud-lap-clock #h-left{display:none;color:color-mix(in srgb,#8a3a05 calc(var(--night,0) * 100%),#ffb066);filter:brightness(.82) saturate(1.2)}
+.hud-top .hud-lap-clock[aria-pressed=true]{padding-left:9px;padding-right:4px}
+.hud-lap-clock[aria-pressed=true] #h-left{display:inline-block;order:-1}
+.hud-lap-clock[aria-pressed=true] #h-time{display:none}
 </style>
 </body>
 </html>
