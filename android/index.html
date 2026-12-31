@@ -2188,6 +2188,10 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
     <svg id="iv-profile" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
   <div id="ride-notices">
+    <div id="tr-bar" hidden>
+      <div id="tr-msg" role="status" hidden><span id="tr-text"></span><div id="tr-ask" hidden><button id="tr-ok" type="button">OK</button><button id="tr-x" type="button" aria-label="Schließen">✕</button></div></div>
+      <button id="tr-play" type="button" hidden></button>
+    </div>
     <div class="ride-lap-data">
     
       <div class="pill hidden" id="h-last-pill"><small>Letzte</small> <span id="h-last">0:00</span></div>
@@ -4570,6 +4574,7 @@ function leaveRoomForRouteChange(){
   roomId = '';
   openedInvitation = false;
   friends.clear();
+  trReset();
   try { history.replaceState(history.state, '', location.href.split('#')[0]); } catch {}
   try { client?.end(false); } catch {} // letzte Abmeldung noch senden
 }
@@ -5273,12 +5278,14 @@ uniform float uRim;
     shader.uniforms.uRiderPos = GFX.uRiderPos;
     shader.uniforms.uNarrow = GFX.uNarrow;
     shader.uniforms.uWetness = GFX.uWetness;
+    shader.uniforms.uSnow = (GFX.uSnow ||= { value: 0 });
+    shader.uniforms.uRoadNight = GFX.uNight;
     shader.uniforms.uTime = GFX.uTime;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vRoadWorld;\nattribute vec2 aSide;\nuniform float uNarrow;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.xz -= aSide * (1.0 - uNarrow);\nvRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec3 uRiderPos;\nuniform float uWetness, uTime;\nvarying vec3 vRoadWorld;\nfloat rHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rNoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), u.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), u.x), u.y); }`)
+      .replace('#include <common>', `#include <common>\nuniform vec3 uRiderPos;\nuniform float uWetness, uTime, uSnow, uRoadNight;\nvarying vec3 vRoadWorld;\nfloat rHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rNoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), u.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), u.x), u.y); }`)
       .replace('#include <common>', `#include <common>\nuniform float uNarrow;`)
       .replace('#include <map_fragment>', `vec2 q3uv = vMapUv;
         if (uNarrow < 0.999 && abs(q3uv.x - 0.5) < 0.03) q3uv.x += 0.07;
@@ -5296,6 +5303,20 @@ uniform float uRim;
           vec3 V = normalize(cameraPosition - vRoadWorld);
           float fres = pow(1.0 - max(V.y, 0.0), 3.0);
           gl_FragColor.rgb += vec3(0.45, 0.62, 0.85) * fres * wMask * 0.35;
+        }
+        float nearF = 1.0 - smoothstep(45.0, 170.0, length(cameraPosition - vRoadWorld));
+        float dayF = mix(1.0, 0.38, clamp(uRoadNight, 0.0, 1.0));
+        // Pfützen bei Regen: klar umrandet, spiegeln den Himmel
+        if (uWetness > 0.4){
+          float pool = smoothstep(0.60, 0.65, rNoise(vRoadWorld.xz * 0.55 + 17.0)) * smoothstep(0.4, 0.9, uWetness);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.42, 0.55, 0.70) * dayF, pool * nearF * 0.65);
+        }
+        // Schneeflächen, am Rand dichter als in der Fahrspur
+        if (uSnow > 0.01){
+          float edge = abs(vMapUv.x - 0.5) * 2.0;
+          float n = rNoise(vRoadWorld.xz * 0.45) * 0.7 + rNoise(vRoadWorld.xz * 2.6) * 0.3 + edge * edge * 0.38;
+          float snow = smoothstep(0.60, 0.70, n) * uSnow;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.90, 0.93, 0.98) * dayF, snow * (0.35 + 0.6 * nearF));
         }
         // Subtle drifting cloud shadow on road
         float rCl = rNoise(vRoadWorld.xz * 0.0045 + vec2(uTime * 0.014, -uTime * 0.008));
@@ -7097,6 +7118,7 @@ function qtSwitchRideRoom(id, snapshot){
     mqttClient = null;
     try { old?.end(true); } catch {}
     friends.clear();
+    trReset();
     roomId = '';
     openedInvitation = false;
     qtHostRoom = ''; qtHostRoute = ''; qtLastPresence = 0;
@@ -7340,12 +7362,156 @@ function qtAskRestart(show, name){
   $('qt-restart').hidden = !show;
 }
 function qtLeaderTick(){
-  if (!qtLeader || S.counting || qtLeader.room !== roomId) return;
+  if (!qtLeader || trLead || trFollow || S.counting || qtLeader.room !== roomId) return;
   const f = friends.get(qtLeader.id);
   if (!f || !(f.rs > qtLeader.seen)) return;
   qtLeader.seen = f.rs;
   qtAskRestart(true, f.n);
 }
+/* ===== Trainer-Modus: einer gibt Start und Pause vor, die anderen machen nach Rückfrage mit ===== */
+var TR_WAIT_WATT = 100;
+var trLead = null;   // ich leite: { sid, started, cfg }
+var trFollow = null; // ich trainiere mit: { id, name, sid, st, fresh, lost }
+var trOffer = null;  // offene Frage „mit ihm trainieren?“
+var trNo = new Set(); // mit ✕ weggedrückt
+function trWaiting(){ return trLead ? !trLead.started : trFollow?.st === 'wait'; }
+// Planposition kommt vom Trainer (oder steht im Wartemodus): nicht selbst weiterzählen
+function trHold(){ return trWaiting() || !!trFollow?.fresh; }
+function trState(){
+  return trLead ? { sid: trLead.sid, st: !trLead.started ? 'wait' : S.paused ? 'pause' : 'run', c: S.counting, cfg: trLead.cfg } : null;
+}
+function trToStart(){
+  clearGhosts(); lapRec = newLapRec(totalM);
+  lap = 1; S.lap = 1; lapTime = 0; lastLapTime = null; prevLapSamples = []; curLapSamples = []; S.bestLap = 0;
+  segIdx = 0; segProg = 0; ergOffset = 0;
+  $('h-lap').textContent = routeCfg.laps > 0 ? `1/${routeCfg.laps}` : '1';
+  $('h-last-pill').classList.add('hidden'); $('h-delta-pill').classList.add('hidden');
+}
+function trSetPaused(p){
+  if (sumOpen){ sumOpen.wasPaused = p; return; } // Auswertung offen: bleibt angehalten
+  S.paused = p; drawPauseButton();
+}
+function trReset(){ trLead = trFollow = trOffer = null; trDraw(); }
+function trLeadStart(){
+  if (!S.running) return;
+  trEndFollow();
+  const fresh = !roomId;
+  qtSetVisibility(true); // ohne Raum wird einer angelegt, damit andere mitfahren können
+  if (fresh) qtTempRoom = true;
+  if (!roomId) return;
+  qtHostRoom = roomId; qtHostRoute = encodeCfg(routeCfg);
+  trLead = { sid: Date.now(), started: false, cfg: qtHostRoute };
+  trOffer = null; qtJoin = null; qtBoost = null; qtLeader = null; qtAskRestart(false);
+  trToStart(); trSetPaused(false);
+  lastPub = 0; trDraw();
+}
+function trLeadStop(){
+  trLead = null; trSetPaused(false); lastPub = 0; trDraw();
+  toast('Trainer-Modus beendet.');
+}
+function trPlayPause(){
+  if (!trLead || S.counting) return;
+  if (!trLead.started){ trLead.started = true; trToStart(); trSetPaused(false); startCountdown(); }
+  else if (S.paused){ trSetPaused(false); startCountdown(); }
+  else trSetPaused(true);
+  lastPub = 0; qtLastPresence = 0; trDraw();
+}
+function trApplyPos(f){
+  const segs = routeCfg.segments, si = f.si % segs.length, seg = segs[si];
+  if (!seg) return;
+  const sentAt = f.off === undefined ? f.seen : f.ts + f.off;
+  const age = f.tr.st === 'run' && !f.tr.c ? clamp((Date.now() - sentAt) / 1000, 0, 2) : 0;
+  if (si !== segIdx || f.lap !== lap){
+    if (!routeCfg.free) ergOffset = 0;
+    segsDone++;
+    if (f.tr.st === 'run'){ playChime(740, 0.18, 0.1); toast(`▶ Nächster Abschnitt: ${seg.name}`); }
+  }
+  if (f.lap !== lap){ lap = f.lap; S.lap = lap; $('h-lap').textContent = routeCfg.laps > 0 ? `${lap}/${routeCfg.laps}` : String(lap); }
+  segIdx = si;
+  segProg = Math.min(seg.amount - .01, f.sp + age * (seg.mode === 'time' ? 1 : f.v || 0));
+  lapTime = f.t + age;
+}
+function trAccept(){
+  const o = trOffer, f = o && friends.get(o.id), cfg = f?.tr && decodeCfg(f.tr.cfg);
+  trOffer = null;
+  if (!cfg || !cfg.segments.length){ toast('Trainer nicht mehr erreichbar.'); return; }
+  qtOwnRoute = qtOwnRoute || routeCfg; // eigenes Training kommt nach der Fahrt zurück
+  routeCfg = cfg; edDraft = cloneCfg(cfg); qtJoinedMidTraining = true;
+  qtJoin = null; qtBoost = null; qtLeader = null; qtAskRestart(false);
+  trFollow = { id: o.id, name: f.n, sid: f.tr.sid, st: f.tr.st, fresh: true, lost: 0 };
+  trToStart(); prepareRideRelief();
+  trSetPaused(f.tr.st === 'pause');
+  if (f.tr.st !== 'wait') trApplyPos(f);
+  lastPub = 0; trDraw();
+}
+function trEndFollow(){
+  if (!trFollow) return;
+  if (trFollow.st === 'pause') trSetPaused(false);
+  trFollow = null; lastPub = 0; trDraw();
+}
+function trTick(dt){
+  const now = Date.now();
+  if (trFollow){
+    const f = friends.get(trFollow.id);
+    trFollow.fresh = !!f && now - f.seen < 2500;
+    if (!trFollow.fresh){
+      // Trainer weg: laufendes Training geht lokal weiter, im Wartemodus nach 15 s normal starten
+      if ((trFollow.lost += dt) > 15 && trFollow.st === 'wait'){ trEndFollow(); toast('Trainer nicht mehr erreichbar, du fährst allein weiter.'); }
+    } else if (!f.tr){
+      const name = trFollow.name; trEndFollow(); toast(`${name} hat den Trainer-Modus beendet.`);
+    } else if (f.tr.sid !== trFollow.sid){
+      trEndFollow(); // neu gestartet: noch einmal fragen
+    } else {
+      trFollow.lost = 0;
+      const st = f.tr.st;
+      if (st !== trFollow.st){
+        if (st === 'wait' || trFollow.st === 'wait') trToStart();
+        trFollow.st = st;
+        trSetPaused(st === 'pause');
+        if (st === 'run') startCountdown();
+      }
+      if (st !== 'wait') trApplyPos(f);
+    }
+  }
+  if (!trFollow && !trLead){
+    trOffer = null;
+    for (const [id, f] of friends)
+      if (f.tr && now - f.seen < 2500 && !trNo.has(id + f.tr.sid)){ trOffer = { id, name: f.n, sid: f.tr.sid }; break; }
+  }
+  trDraw();
+}
+const TR_ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4v16l12-8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>'
+};
+function trDraw(){
+  const bar = $('tr-bar');
+  if (!bar) return;
+  let text = '', ask = false, icon = '';
+  if (trLead){
+    icon = !trLead.started || S.paused ? 'play' : 'pause';
+    const ready = [...friends.values()].filter(f => f.fw === S.myId && Date.now() - f.seen < 3000).map(f => f.n);
+    if (!trLead.started) text = ready.length ? `Trainer · ${ready.length} dabei: ${ready.join(', ')}` : 'Trainer · Warte auf Mitfahrer';
+    else if (S.paused) text = 'Pause für alle';
+  } else if (trFollow){
+    if (trFollow.st === 'wait') text = `Du trainierst mit ${trFollow.name}. Gleich geht’s los, fahr dich locker warm.`;
+    else if (trFollow.st === 'pause') text = `${trFollow.name} hat pausiert.`;
+  } else if (trOffer){
+    text = `${trOffer.name} hat als Trainer gestartet. Möchtest du mit ihm trainieren?`; ask = true;
+  }
+  const key = [text, ask, icon].join('|');
+  if (bar.dataset.k === key) return;
+  bar.dataset.k = key;
+  bar.hidden = !text && !icon;
+  $('tr-msg').hidden = !text; $('tr-text').textContent = text; $('tr-ask').hidden = !ask;
+  const play = $('tr-play');
+  play.hidden = !icon;
+  if (icon){ play.innerHTML = TR_ICON[icon]; play.title = play.ariaLabel = icon === 'play' ? 'Training für alle starten' : 'Training für alle pausieren'; }
+}
+$('tr-play').onclick = trPlayPause;
+$('tr-ok').onclick = trAccept;
+$('tr-x').onclick = () => { if (trOffer) trNo.add(trOffer.id + trOffer.sid); trOffer = null; trDraw(); };
+
 $('qt-restart-no').onclick = () => qtAskRestart(false);
 $('qt-restart-yes').onclick = () => {
   qtAskRestart(false);
@@ -7398,6 +7564,7 @@ function jumpToFriend(id){
   const fDist = f.d + (f.v || 0) * Math.min(2, (Date.now() - f.seen) / 1000);
   totalM = fDist;
   vel = f.v || vel;
+  if (trLead || trFollow) return; // im Trainer-Modus nur den Ort wechseln, nicht den Trainingsstand
   if (Number.isFinite(f.lap) && f.lap >= 1){
     lap = f.lap; S.lap = lap;
     $('h-lap').textContent = routeCfg.laps > 0 ? `${lap}/${routeCfg.laps}` : String(lap);
@@ -7488,7 +7655,16 @@ function openMyFly(anchor){
   const row = document.createElement('div'); row.className = 'fly-vis';
   row.innerHTML = '<span>Für andere sichtbar</span><button type="button" role="switch" aria-label="Für andere sichtbar"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button>';
   row.querySelector('button').onclick = () => { armFly(); $('qt-share-toggle').onclick(); qtDrawShare(); };
-  fly.replaceChildren(title, row);
+  const tr = document.createElement('button');
+  tr.type = 'button'; tr.className = 'fly-trainer';
+  tr.textContent = trLead ? 'Trainer beenden' : trFollow ? 'Trainer verlassen' : 'Als Trainer starten';
+  tr.onclick = () => {
+    closeFly();
+    if (trLead) trLeadStop();
+    else if (trFollow){ trNo.add(trFollow.id + trFollow.sid); trEndFollow(); }
+    else trLeadStart();
+  };
+  fly.replaceChildren(title, row, tr);
   paintMyFly(qtPublicRide || !!roomId);
   fly.hidden = false;
   armFly();
@@ -7504,7 +7680,10 @@ $('avatar-rail').addEventListener('click', e => {
   if (me){ wakeAvatarRail(); openMyFly(me); return; }
   wakeAvatarRail();
   const btn = e.target.closest('button[data-jump]');
-  if (btn) jumpToFriend(btn.dataset.jump);
+  if (!btn) return;
+  const f = friends.get(btn.dataset.jump);
+  if (!trLead && !trFollow && f?.tr && trNo.delete(btn.dataset.jump + f.tr.sid)) return;
+  jumpToFriend(btn.dataset.jump);
 });
 
 function getActiveSegment(){
@@ -8447,6 +8626,7 @@ function exitWorld(completedAll = false){
   closeVoicePicker();
   voiceEnd();
   S.running = false; cancelAnimationFrame(raf);
+  trReset(); trNo.clear();
   // Ton aus: bei „Beenden“ sofort, im Ziel nach der kurzen Fanfare
   if (SND.ctx){
     if (SND.windGain){ SND.windGain.gain.cancelScheduledValues(0); SND.windGain.gain.value = 0; }
@@ -8500,11 +8680,12 @@ function syncVideoPause(){
   videoCmd(S.paused ? 'pauseVideo' : 'playVideo');
   drawVidPause();
 }
-$('btn-pause').addEventListener('click', () => { S.paused = !S.paused; drawPauseButton(); });
+$('btn-pause').addEventListener('click', () => { if (trLead?.started) return trPlayPause(); S.paused = !S.paused; drawPauseButton(); });
 $('sum-restart').addEventListener('click', () => {
   sumOpen = null;
   $('summary-modal').classList.add('hidden');
   resetTour();
+  if (trLead){ trLead.started = false; lastPub = 0; }
   qtRestartAt = Date.now(); qtLastPresence = 0; // wer mein Training übernommen hat, wird gefragt
 });
 $('btn-exit').addEventListener('click', askExit);
@@ -8586,7 +8767,8 @@ const TOD_PRESETS = [
 const WX_PRESETS = [
   { id: 'clear', label: '☀️ Klar',  wet: 0.0,  pOp: 0.0,  pSize: 0.25, pCol: 0xffffff, fall: 0,  fogMul: 1.0 },
   { id: 'rain',  label: '🌧 Regen', wet: 0.92, pOp: 0.85, pSize: 0.28, pCol: 0xd8f0ff, fall: 28, fogMul: 1.45 },
-  { id: 'snow',  label: '❄️ Schnee',wet: 0.25, pOp: 0.95, pSize: 0.42, pCol: 0xffffff, fall: 5.0,fogMul: 1.35 }
+  { id: 'snow',  label: '❄️ Schnee',wet: 0.25, pOp: 0.95, pSize: 0.42, pCol: 0xffffff, fall: 5.0,fogMul: 1.35 },
+  { id: 'auto',  label: '🔄 Auto' } // ab und zu ein Schauer
 ];
 let todIdx = Math.max(0, TOD_PRESETS.findIndex(p => p.id === savedEnv.tod));
 let wxIdx = Math.max(0, WX_PRESETS.findIndex(p => p.id === savedEnv.wx));
@@ -8611,19 +8793,21 @@ let dayHour = 7, dayStep = 0;
 // Schauer: nach 7–11 Min. Pause jeweils 35–55 s, im Schnitt rund 8 % der Zeit
 const shower = { wait: rand(180, 480), t: 0, dur: 0, wx: 1, k: 0 };
 const isCycle = () => TOD_PRESETS[todIdx].id === 'cycle';
+const isAutoWx = () => WX_PRESETS[wxIdx].id === 'auto';
 const curLight = () => isCycle() ? dayLight(dayHour) : TOD_PRESETS[todIdx];
 function curWeather(){
   // Selbst gewählter Regen oder Schnee hat Vorrang
-  if (wxIdx && !isCycle()) return { ...WX_PRESETS[wxIdx], k: 1, amount: 1 };
-  const k = isCycle() ? shower.k : 0;
+  if (wxIdx && !isAutoWx()) return { ...WX_PRESETS[wxIdx], k: 1, amount: 1 };
+  const k = isAutoWx() ? shower.k : 0;
   if (!k) return { ...WX_PRESETS[0], k: 0, amount: 1 };
   const w = WX_PRESETS[shower.wx];
   return { ...w, k, amount: .6, wet: w.wet * k, pOp: w.pOp * k, fogMul: 1 + (w.fogMul - 1) * k };
 }
 function tickDay(dt){
-  if (!isCycle()) return;
-  dayHour = (dayHour + dt * 24 / DAY_SEC) % 24;
-  if (shower.dur){
+  if (!isCycle() && !isAutoWx()) return;
+  if (isCycle()) dayHour = (dayHour + dt * 24 / DAY_SEC) % 24;
+  if (!isAutoWx()){ /* festes Wetter: keine Schauer */ }
+  else if (shower.dur){
     shower.t += dt;
     shower.k = clamp(Math.min(shower.t, shower.dur - shower.t) / 8, 0, 1); // sanft ein- und ausblenden
     if (shower.t >= shower.dur){ shower.dur = 0; shower.k = 0; shower.wait = rand(420, 660); }
@@ -8648,6 +8832,7 @@ function applyEnvironment(){
   GFX.uNight.value = t.night;
   document.documentElement.style.setProperty('--night', clamp(t.night, 0, 1).toFixed(2));
   GFX.uWetness.value = w.wet;
+  (GFX.uSnow ||= { value: 0 }).value = w.id === 'snow' ? w.k : 0;
   sun.color.setHex(t.sunCol);
   sun.intensity = t.sunInt * (1 - 0.28 * w.k);
   hemiLight.color.setHex(t.hemiSky);
@@ -8679,14 +8864,14 @@ function applyEnvironment(){
   const bTod = $('btn-tod'), bWx = $('btn-wx');
   if (bTod){ const l = bTod.querySelector('.hud-menu-label'), tx = TOD_PRESETS[todIdx].label.replace(/^[^\p{L}\p{N}]+/u,''); if (l.textContent !== tx) l.textContent = tx; }
   if (bWx){
-    const l = bWx.querySelector('.hud-menu-label'), tx = isCycle() ? 'Auto' : WX_PRESETS[wxIdx].label.replace(/^[^\p{L}\p{N}]+/u,'');
+    const l = bWx.querySelector('.hud-menu-label'), tx = WX_PRESETS[wxIdx].label.replace(/^[^\p{L}\p{N}]+/u,'');
     if (l.textContent !== tx) l.textContent = tx;
-    if (bWx.disabled !== isCycle()) bWx.disabled = isCycle(); // im Tagesverlauf kommt das Wetter von selbst
+    bWx.disabled = false;
   }
 }
 applyEnvironment();
 if ($('btn-tod')) $('btn-tod').addEventListener('click', () => { todIdx = (todIdx + 1) % TOD_PRESETS.length; saveEnv({ tod: TOD_PRESETS[todIdx].id }); applyEnvironment(); });
-if ($('btn-wx')) $('btn-wx').addEventListener('click', () => { wxIdx = (wxIdx + 1) % WX_PRESETS.length; saveEnv({ wx: WX_PRESETS[wxIdx].id }); applyEnvironment(); });
+if ($('btn-wx')) $('btn-wx').addEventListener('click', () => { wxIdx = (wxIdx + 1) % WX_PRESETS.length; saveEnv({ wx: WX_PRESETS[wxIdx].id }); Object.assign(shower, { dur: 0, k: 0, wait: rand(20, 60) }); applyEnvironment(); });
 
 let dprGood = 0, fpsAvg = 60, curDpr = Math.min(devicePixelRatio, 2.0), dprTimer = 0;
 
@@ -10325,11 +10510,13 @@ function loop(ts){
   const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
   if (Date.now() - rsSaved > 3000) saveResume();
 
+  trTick(dt);
   const seg = getActiveSegment();
   const segFrac = clamp(segProg / Math.max(1, seg.amount), 0, 1);
   const segVal = evalSegmentTarget(seg, segFrac);
   activeGrade = seg.targetType === 'grade' ? segVal : 0;
   activeTargetWatt = seg.targetType === 'watt' ? segVal : null;
+  if (trWaiting()){ activeGrade = 0; activeTargetWatt = TR_WAIT_WATT; }
   const effTargetWatt = activeTargetWatt != null ? Math.max(50, Math.round(activeTargetWatt + ergOffset)) : null;
 
   const pw = S.live ? S.power : (effTargetWatt != null ? effTargetWatt : S.simPower);
@@ -10373,10 +10560,10 @@ function loop(ts){
     if (Math.abs(totalM - lapRec.lastM) > 1 || Math.abs(lapTime - lapRec.lastT) > 1) lapRec.ok = false;
     const stepM = vel * dt;
     totalM += stepM;
-    lapTime += dt;
+    if (!trHold()) lapTime += dt;
     lapRec.lastM = totalM; lapRec.lastT = lapTime;
     if (lapTime - lapRec.s[lapRec.s.length - 1][0] >= .25) lapRec.s.push([lapTime, totalM - lapRec.start]);
-    segProg += (seg.mode === 'time' ? dt : stepM);
+    if (!trHold()) segProg += (seg.mode === 'time' ? dt : stepM);
 
     // Runden-Sample speichern (alle 20m) für Live-Delta
     const bin = Math.floor((totalM % LAP_M) / 20);
@@ -10539,7 +10726,7 @@ function loop(ts){
   if (mqttClient && mqttClient.connected && ts - lastPub > 600){
     lastPub = ts;
     mqttClient.publish('quicktour3d/' + roomId + '/' + S.myId, JSON.stringify({
-      id: S.myId, ts: Date.now(), rs: qtRestartAt, h: qtHostRoom === roomId, n: S.name, col: myColor, d: Math.round(totalM * 100) / 100, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
+      id: S.myId, ts: Date.now(), tr: trState(), fw: trFollow?.id || null, rs: qtRestartAt, h: qtHostRoom === roomId, n: S.name, col: myColor, d: Math.round(totalM * 100) / 100, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
       wave: ts - waveStart < 1650 ? waveSeq : null,
       say: ts - waveStart < 1650 ? waveSay : null,
       mag: rideOptions.sticky && !S.paused && !S.counting,
@@ -10641,11 +10828,17 @@ function loop(ts){
   const curSeg = getActiveSegment();
   const curFrac = clamp(segProg / Math.max(1, curSeg.amount), 0, 1);
   const curRawVal = evalSegmentTarget(curSeg, curFrac);
-  const curDispVal = curSeg.targetType === 'watt' ? Math.max(50, Math.round(curRawVal + ergOffset)) : curRawVal;
+  const waiting = trWaiting(), ergMode = waiting || curSeg.targetType === 'watt';
+  const curDispVal = ergMode ? Math.max(50, Math.round((waiting ? TR_WAIT_WATT : curRawVal) + ergOffset)) : curRawVal;
   updateIntervalHUD(curSeg, curFrac, curDispVal);
+  if (waiting){
+    $('iv-title').textContent = 'Warten auf Start';
+    $('iv-val').textContent = curDispVal + ' W'; $('iv-val').style.color = '#ffb066';
+    $('iv-next').textContent = `→ ${ivName(routeCfg.segments[0].name)}`;
+  }
 
   // Gang-Anzeige vs. ERG-Watt-Steuerung (±10 W)
-  if (curSeg.targetType === 'watt'){
+  if (ergMode){
     $('h-gear').textContent = curDispVal + 'W';
     $('h-gear-lbl').textContent = 'ERG ±10W';
   } else {
@@ -10678,7 +10871,8 @@ function loop(ts){
       gateSub = `${valTxt} · ${durTxt}`;
     }
   }
-  if (gateNear){
+  if (waiting) segGate.visible = false;
+  else if (gateNear){
     segGateDist = totalM + (curSeg.mode === 'dist' ? remUnit : remUnit * segGateVel);
     updateDynamicGate(segGate, totalM + Q3.off + (segGateDist - totalM) * Q3.tempo, gateTitle, gateCol, gateSub);
     segGate.visible = true;
@@ -11254,6 +11448,19 @@ body #rider-fly>strong.fly-rider{display:flex;align-items:center;gap:10px;min-wi
 .hud-top .hud-lap-clock[aria-pressed=true]{padding-left:9px;padding-right:4px}
 .hud-lap-clock[aria-pressed=true] #h-left{display:inline-block;order:-1}
 .hud-lap-clock[aria-pressed=true] #h-time{display:none}
+</style>
+<style>
+/* Trainer-Modus: Hinweis und Play-Knopf unter der Streckengrafik */
+#tr-bar{align-self:stretch;display:flex;align-items:flex-start;justify-content:flex-end;gap:8px}
+#tr-bar[hidden],#tr-msg[hidden],#tr-ask[hidden],#tr-play[hidden]{display:none!important}
+#tr-msg{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;background:rgba(255,248,240,.95);color:#4f3d33;border:1px solid #fff;box-shadow:0 4px 14px rgba(75,60,40,.2);font:700 13px/1.35 var(--font);overflow-wrap:anywhere;pointer-events:auto}
+#tr-text{flex:1 1 180px}
+#tr-ask{display:flex;gap:8px;margin-left:auto}
+#tr-ask button{min-width:56px;min-height:44px;border-radius:999px;border:1px solid #b3927a;background:#f5e8dc;color:#4f3d33;font:700 14px var(--font);cursor:pointer}
+#tr-ask #tr-ok{background:#3d8b4c;border-color:#fff;color:#fff}
+#tr-play{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:#3d8b4c;color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(28,74,38,.35);pointer-events:auto;cursor:pointer}
+#tr-play svg{width:26px;height:26px}
+#rider-fly .fly-trainer{min-height:48px;padding:0 14px;font-weight:700}
 </style>
 </body>
 </html>
