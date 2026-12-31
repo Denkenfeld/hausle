@@ -2475,8 +2475,18 @@ function saveEnv(patch){ Object.assign(savedEnv, patch); try { localStorage.setI
 // iPhone: nach dem Diktat die Audio-Kontrolle abgeben, damit Musik und Siri wieder dürfen
 let micTimer = 0;
 function setAudioSession(type){ try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
-function micClaim(){ clearTimeout(micTimer); setAudioSession('play-and-record'); }
+let mediaTimer = null;
+function micClaim(){
+  clearTimeout(micTimer); clearTimeout(mediaTimer);
+  if (MUSIC.on) MUSIC.el.pause();
+  if (VID.sound) videoCmd('mute');
+  setAudioSession('play-and-record'); }
 function micRelease(){
+  clearTimeout(mediaTimer);
+  mediaTimer = setTimeout(() => {
+    if (MUSIC.on && S.running) MUSIC.el.play().catch(() => {});
+    if (VID.sound) videoCmd('unMute');
+  }, 800);
   if (!navigator.audioSession) return;
   clearTimeout(micTimer);
   if (vc) return; // im Sprachanruf bleibt das Mikrofon offen
@@ -2637,11 +2647,13 @@ function isCancelErr(e){
   const m = (e && e.message) ? e.message : String(e || '');
   return (e && e.name === 'NotFoundError') || /cancel|cancelled|abgebrochen|user/i.test(m);
 }
+let qtRedev = null; // automatisches Wiederverbinden ohne Auswahlfenster
 let qtKnown = null; // beim automatischen Verbinden: gespeichertes Gerät statt Auswahl
 // Manche Browser melden das Abbrechen der Auswahl nie zurück. Darum zählt immer nur die neueste Auswahl.
 let qtPickSeq = 0, qtPickAt = 0;
 const qtStale = () => new Error('cancelled');
 async function pickDevice(filters, optional, label, bf){
+  if (qtRedev) return qtRedev;
   if (qtKnown) return window.qtNative.device(qtKnown.id, qtKnown.name);
   if (Date.now() - qtPickAt < 1500) throw qtStale(); // Doppeltipp
   qtPickAt = Date.now();
@@ -2735,7 +2747,9 @@ const qtBluetoothDevices = new Set();
 const gqs = new Map();
 const gatt = (fn, key = 'global') => {
   const prev = gqs.get(key) || Promise.resolve();
-  const r = prev.then(fn);
+  let t;
+  // hängt ein Befehl (Bluefy meldet sich nie), darf er die folgenden nicht blockieren
+  const r = prev.then(() => Promise.race([fn(), new Promise((_, no) => { t = setTimeout(() => no(new Error('Bluetooth-Zeitlimit')), 5000); })]).finally(() => clearTimeout(t)));
   gqs.set(key, r.catch(() => {}));
   return r;
 };
@@ -2779,6 +2793,7 @@ function sendGrade(gradePct){
 }
 
 async function connectBike(other = false){
+  const redo = !!qtRedev;
   const btnId = other ? 'btn-other-trainer' : 'btn-bike';
   const metaId = other ? 'meta-other-trainer' : 'meta-bike';
   if (!navigator.bluetooth){ toast('Web Bluetooth nicht verfügbar (Bluefy / Chrome nutzen).'); return; }
@@ -2788,7 +2803,7 @@ async function connectBike(other = false){
     const dev = other
       ? await pickDevice(otherFilters, [FTMS], 'Andere Trainer', otherFilters)
       : await pickDevice([{ services: [FTMS] }], [FTMS], 'Trainer', [{ namePrefix: 'KICKR' }]);
-    if (!qtAutoBusy) qtLock(locked = true);
+    if (!qtAutoBusy && !redo) qtLock(locked = true);
     qtBluetoothDevices.add(dev);
     T.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
@@ -2800,6 +2815,7 @@ async function connectBike(other = false){
     const data = await ftms.getCharacteristic(BIKE_DATA);
     await gatt(() => data.startNotifications(), 'trainer');
     data.addEventListener('characteristicvaluechanged', ev => {
+      T.lastData = Date.now();
       const v = ev.target.value; if (v.byteLength < 4) return;
       const f = v.getUint16(0, true); let o = 2;
       if (!(f & 0x0001) && o + 2 <= v.byteLength){ S.speed = v.getUint16(o, true) / 100; o += 2; }
@@ -2817,6 +2833,7 @@ async function connectBike(other = false){
       await w([0x00]); await sleep(80); await w([0x07]);
     } catch {}
     T.connected = true; S.live = true;
+    T.want = dev; T.other = other; T.lastData = Date.now();
     keepAwake();
     $(other ? 'btn-bike' : 'btn-other-trainer').classList.remove('ok');
     $(btnId).classList.add('ok');
@@ -2824,7 +2841,7 @@ async function connectBike(other = false){
     toast('Bike verbunden! Jetzt Controller verbinden oder „Training Starten“ tippen.');
   } catch (e){
     const em = (e && e.message) ? e.message : String(e || 'Abbruch');
-    if (!isCancelErr(e)) toast('Bike: ' + em, 4000);
+    if (!isCancelErr(e) && !redo) toast('Bike: ' + em, 4000);
   } finally { if (locked) qtLock(false); }
 }
 
@@ -3086,6 +3103,7 @@ async function writeCtrl(X, arr){
 }
 
 async function connectClick(X, btnId, metaId){
+  const redo = !!qtRedev;
   if (!navigator.bluetooth){ toast('Web Bluetooth nicht verfügbar (Bluefy / Chrome nutzen).'); return; }
   let locked = false;
   try {
@@ -3093,7 +3111,7 @@ async function connectClick(X, btnId, metaId){
       [{ services: [ZW_LEGACY] }, { services: [ZW_NEW] }, { namePrefix: 'Zwift Click' }, { namePrefix: 'Zwift Play' }],
       [ZW_LEGACY, ZW_NEW], 'Controller', [{ namePrefix: 'Zwift' }, { namePrefix: 'Click' }]
     );
-    if (!qtAutoBusy) qtLock(locked = true);
+    if (!qtAutoBusy && !redo) qtLock(locked = true);
     qtBluetoothDevices.add(dev);
     X.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
@@ -3160,17 +3178,17 @@ async function connectClick(X, btnId, metaId){
       if (!X.connected || X.kaBusy) return;
       X.kaBusy = true;
       writeCtrl(X, X.isNew ? [0x52,0x69,0x64,0x65,0x4f,0x6e,0x02,0x03] : [0x52,0x69,0x64,0x65,0x4f,0x6e])
-        .catch(() => {})
+        .then(() => { X.fails = 0; }, () => { X.fails++; })
         .finally(() => { X.kaBusy = false; });
     }, 3000);
-    X.connected = true;
+    X.connected = true; X.want = dev; X.fails = 0;
     keepAwake();
     $(btnId).classList.add('ok');
     rememberBT(metaId, dev);
     toast(X.label + ' Controller verbunden!');
   } catch (e){
     const em = (e && e.message) ? e.message : String(e || 'Abbruch');
-    if (!isCancelErr(e)) toast(X.label + ': ' + em, 4000);
+    if (!isCancelErr(e) && !redo) toast(X.label + ': ' + em, 4000);
   } finally { if (locked) qtLock(false); }
 }
 
@@ -3207,11 +3225,12 @@ setTimeout(window.qtAutoConnect, 500);
 $('qt-bt-reset').addEventListener('click', () => {
   qtPickSeq++; qtPickAt = 0; // offene Auswahl verwerfen
   clearTimeout(T.shiftTimer);
-  Object.assign(T, { dev:null, ctrl:null, connected:false, shiftTimer:null });
+  Object.assign(T, { dev:null, ctrl:null, connected:false, shiftTimer:null, want:null });
+  gqs.clear();
   for (const controller of [C_RIGHT, C_LEFT]){
     clearInterval(controller.timer);
     ctlClear(controller);
-    Object.assign(controller, { dev:null, notify:null, sync:null, write:null, connected:false, isNew:false, lastKey:0, timer:null });
+    Object.assign(controller, { dev:null, notify:null, sync:null, write:null, connected:false, isNew:false, lastKey:0, timer:null, want:null });
   }
   S.live = false;
   for (const dev of qtBluetoothDevices){
@@ -3221,6 +3240,42 @@ $('qt-bt-reset').addEventListener('click', () => {
   qtBluetoothButtons.forEach(btn => btn.classList.remove('ok'));
   toast('Bluetooth-Verbindungen getrennt. Geräte können neu verbunden werden.');
 });
+/* Wächter: erkennt stille Abbrüche und verbindet selbst neu */
+let qtRedoBusy = false;
+document.addEventListener('visibilitychange', () => { T.lastData = Date.now(); });
+function qtDrop(slot, buttons){
+  slot.connected = false;
+  clearInterval(slot.timer);
+  try { slot.dev.gatt.disconnect(); } catch {}
+  buttons.forEach(id => $(id).classList.remove('ok'));
+}
+setInterval(async () => {
+  if (document.visibilityState !== 'visible') return;
+  const now = Date.now();
+  if (T.connected && (!T.dev?.gatt?.connected || now - T.lastData > 10000)){
+    qtDrop(T, ['btn-bike', 'btn-other-trainer']); S.live = false; S.power = 0; gqs.delete('trainer');
+  }
+  for (const [X, btn] of [[C_RIGHT, 'btn-right'], [C_LEFT, 'btn-left']])
+    if (X.connected && (!X.dev?.gatt?.connected || X.fails >= 3)){ qtDrop(X, [btn]); ctlClear(X); gqs.delete(X.label); }
+  if (qtRedoBusy || qtAutoBusy) return;
+  const job = [
+    [T, () => connectBike(T.other)],
+    [C_RIGHT, () => connectClick(C_RIGHT, 'btn-right', 'meta-right')],
+    [C_LEFT, () => connectClick(C_LEFT, 'btn-left', 'meta-left')]
+  ].filter(([s]) => s.want && !s.connected && now - (s.lastTry || 0) > 5000)
+   .sort((a, b) => (a[0].lastTry || 0) - (b[0].lastTry || 0))[0];
+  if (!job) return;
+  const [slot, connect] = job, dev = slot.want;
+  qtRedoBusy = true; slot.lastTry = now;
+  try {
+    qtRedev = dev;
+    const p = connect(); // holt sich das Gerät sofort, ohne Auswahlfenster
+    qtRedev = null;
+    await Promise.race([p, sleep(20000)]);
+    if (!slot.connected) try { dev.gatt.disconnect(); } catch {}
+    else if (!slot.want) qtDrop(slot, []); // inzwischen zurückgesetzt
+  } finally { qtRedev = null; qtRedoBusy = false; }
+}, 3000);
 /* Geräte während der Fahrt neu verbinden: bedient dieselben Knöpfe wie im Hauptmenü */
 {
   const box = document.body.appendChild(document.createElement('div'));
@@ -8341,7 +8396,7 @@ function fillSummary(completedAll, completedLaps, saved, prog){
   $('sum-title').textContent = title;
   // \n vor der Kilometerzahl, .sum-note zeigt den Umbruch an
   $('sum-note').textContent = !saved
-    ? (qtJoinedMidTraining ? 'Einstieg mitten im Training zählt nicht für die Statistiken.' : 'Unter 5 Minuten wird nichts gespeichert.')
+    ? 'Unter 5 Minuten wird nichts gespeichert.'
     : completedAll
     ? `Training „${routeCfg.name}“ komplett durchgezogen!\n${t.km} km · Ø ${t.avgW} W · ${t.kcal} kcal`
     : `Training „${routeCfg.name}“ · ${segsDone} Abschnitte\n${t.km} km bei Ø ${t.avgW} W`;
@@ -8367,7 +8422,7 @@ function askExit(){
   if (!(S.totalTime >= 2 || laps > 0 || segsDone > 0)) return exitWorld(false);
   sumOpen = { wasPaused: S.paused };
   S.paused = true; drawPauseButton();
-  const saved = !qtJoinedMidTraining && S.totalTime >= MIN_RIDE_SEC;
+  const saved = S.totalTime >= MIN_RIDE_SEC;
   fillSummary(false, laps, saved, routeCfg.free ? null : rideProg(routeCfg, lap, segIdx, segProg));
   $('sum-pause').hidden = !canResume();
   $('sum-restart').hidden = false;
@@ -8407,14 +8462,14 @@ function exitWorld(completedAll = false){
   const completedLaps = completedAll ? routeCfg.laps : Math.max(0, (S.lap || 1) - 1);
   if (!(S.totalTime >= 2 || completedLaps > 0 || segsDone > 0)) return;
   const prog = routeCfg.free ? null : completedAll ? { pct: 100, x: 300 } : rideProg(routeCfg, lap, segIdx, segProg);
-  const saved = !qtJoinedMidTraining && (completedAll || S.totalTime >= MIN_RIDE_SEC);
+  const saved = completedAll || S.totalTime >= MIN_RIDE_SEC;
   if (saved){
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dateStr = `${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()}`;
     const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     const kcal = Math.round(S.kcal || 0);
-    const bestStr = S.bestLap ? fmtTime(S.bestLap) : '—';
+    const bestStr = S.bestLap && !qtJoinedMidTraining ? fmtTime(S.bestLap) : '—';
     const totalStr = fmtTime(S.totalTime || 0);
     const avgW = S.wattCnt ? Math.round(S.wattSum / S.wattCnt) : 0;
     const distKm = (Math.max(0, totalM - qtDistOffset) / 1000).toFixed(2);
@@ -8422,7 +8477,7 @@ function exitWorld(completedAll = false){
     const rows = loadLB();
     rows.unshift({ id: rideId, date: dateStr, time: timeStr, route: routeCfg.name, laps: completedLaps, kcal, best: bestStr, total: totalStr, avgW, km: +distKm, totalSec: Math.round(S.totalTime || 0), ...(routeCfg.free ? {} : { cfg: encodeCfg(routeCfg), prog }) });
     saveLB(rows);
-    if (!routeCfg.free){ qtOwnRoute = null; saveRouteCfg(routeCfg); }
+    if (!routeCfg.free && !qtJoinedMidTraining){ qtOwnRoute = null; saveRouteCfg(routeCfg); }
     renderStats();
   }
   if (!completedAll) return; // Auswertung wurde schon vor dem Beenden gezeigt
@@ -9655,6 +9710,7 @@ function rbChatActivity(phase = '', label = ''){
 function showChatBHint(){ chatStatus.textContent = ''; }
 function setRoomChatOpen(open){
   if(open && (!roomId || !S.running)){ toast('Chat geht, sobald ihr gemeinsam fahrt.'); return; }
+  if(!open || chatBox.hidden) chatInput.value = ''; // kein alter Entwurf
   chatBox.hidden = !open; $('room-chat-toggle').setAttribute('aria-expanded',String(open));
   if(open){ syncChatRoom(); chatUnread = 0; updateChatBadge(); showChatBHint($("chat-audio-test").checked ? "drücken: Testaufnahme starten" : "drücken: Diktat starten"); }
   else {
@@ -9662,6 +9718,7 @@ function setRoomChatOpen(open){
     clearTimeout(chatB?.startTimer); clearTimeout(chatB?.stopTimer);
     chatB = null; drawChatDraft(false); chatEpoch++; chatChecking = false; chatMic.disabled = false;
     if(chatDictation){ try { chatDictation.abort(); } catch {} }
+    if(chatDictation) micRelease();
     chatDictation = null; chatMic.innerHTML = chatMicIcon; chatMic.setAttribute('aria-label','Diktieren'); chatMic.title = 'Diktieren'; chatMic.setAttribute('aria-pressed','false');
     chatStatus.textContent = '';
   }
@@ -9700,6 +9757,7 @@ function resetFailedChatDictation(state){
   if(state.stopTimer && (state.final || state.interim)){
     if(r) r.onend = r.onerror = r.onresult = null;
     try { r?.abort(); } catch {}
+    micRelease();
     chatB = state; prepareChatDraft(state); return;
   }
   chatInput.value = state.base;
