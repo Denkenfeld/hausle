@@ -8410,7 +8410,7 @@ $('backup-file').addEventListener('change', async e => {
 function loadLB(){ try { return JSON.parse(localStorage.getItem(LB_KEY) || '[]'); } catch { return []; } }
 function saveLB(arr){ try { localStorage.setItem(LB_KEY, JSON.stringify(arr)); } catch {} }
 async function exportLB(){
-  const rows = statRows();
+  const rows = statRows(statAll());
   if (!rows.length){ toast('Noch keine Fahrten zum Exportieren.'); return; }
   const head = 'Datum;Uhrzeit;Training;Runden;Kalorien_kcal;Bestzeit;Gesamtzeit;Avg_Watt;Distanz_km';
   const body = rows.map(r => [r.date, r.time, r.route || 'roomrider', r.laps, r.kcal, r.best, r.total, r.avgW || 0, String(rideKm(r).toFixed(2)).replace('.', ',')].join(';')).join('\n');
@@ -11863,6 +11863,11 @@ html body #rr-footer{color:rgba(126,52,16,.26)}
 :root:not(#_):not(#_):not(#_):not(#_) .st-graph polygon{fill:url(#rr-fill-fade)!important;fill-opacity:1!important;stroke:url(#rr-edge-fade)!important;stroke-opacity:1!important}
 :root:not(#_):not(#_):not(#_):not(#_) .st-graph polyline{stroke:#8a6420!important}
 .st-graph line[x1="300"]{display:none}
+</style>
+<style id="rr-verlauf-editor">
+/* Editor (Trainingsprofil und Abschnitte): gleicher Verlauf wie im Hauptmenü, ohne Linie unten */
+:root:not(#_):not(#_):not(#_):not(#_) #editor-modal :is(#ed-chart,.seg-mini) polygon{fill:url(#rr-fill-fade)!important;fill-opacity:1!important;stroke:url(#rr-edge-fade)!important;stroke-opacity:1!important}
+:root:not(#_):not(#_):not(#_):not(#_) #editor-modal :is(#ed-chart,.seg-mini){border:0!important;box-shadow:none!important}
 </style>
 <style id="rr-fahrtkopf">
 /* Überschrift: Name oben, darunter Datum/Zeit links und Werte rechts */
