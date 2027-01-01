@@ -840,6 +840,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .conn-btn.qt-connecting .conn-dot::before,.conn-btn.qt-connecting .conn-dot::after{display:none!important}
 @keyframes qt-spin{to{transform:rotate(360deg)}}
 #avatar-rail{max-height:50vh;overflow-y:auto}
+#avatar-rail .av-btn.me{position:sticky;bottom:0;z-index:1;flex:none}
 
 /* Kopf, Geräte-Status, Routen-Vorschau */
 #start-screen #qt-page-reload{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #deccbd;border-radius:12px;background:#fffaf4;color:#743d2b;font:650 14px var(--font);cursor:pointer}
@@ -2085,7 +2086,6 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
       </div>
     </div>
   </div>
-<div class="qt-colors" id="qt-colors" role="group" aria-label="Deine Fahrerfarbe"><span>Deine Fahrerfarbe</span></div>
 <div class="qt-vis-wrap"><div class="qt-visibility"><span>Für andere sichtbar</span><button id="qt-home-visible" type="button" role="switch" aria-label="Beim Fahren für andere sichtbar sein" aria-checked="true"><span>Aus</span><i aria-hidden="true"></i><span>An</span></button></div>
 <fieldset id="qt-scope" aria-label="Sichtbarkeit einschränken">
   <label><input type="radio" name="qt-scope" value="all"> Sichtbar für alle</label>
@@ -2187,6 +2187,20 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
     </div>
     <svg id="iv-profile" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
+  <div id="tr-pins"></div>
+  <style>
+    #tr-pins{position:fixed;inset:0;z-index:14;pointer-events:none;overflow:hidden}
+    #world.tacho #tr-pins{display:none}
+    /* Leiste mit den Fahrer-Icons liegt darüber: das Feld kommt hinter dem Icon hervor */
+    #tr-pins .tr-pin{position:absolute;left:0;top:0;overflow:hidden;font-family:system-ui,sans-serif}
+    #tr-pins .tr-pill{pointer-events:auto;box-sizing:border-box;display:flex;align-items:center;gap:11px;height:100%;border:2px solid;border-left:0;border-radius:0 999px 999px 0;background:linear-gradient(160deg,rgba(255,253,249,.94),rgba(246,240,229,.88));color:var(--gl-text,#4f3d33);box-shadow:0 2px 8px rgba(60,45,25,.18);white-space:nowrap;animation:tr-out .32s cubic-bezier(.2,.9,.3,1)}
+    @keyframes tr-out{from{transform:translateX(-100%)}to{transform:none}}
+    @media (prefers-reduced-motion:reduce){#tr-pins .tr-pill{animation:none}}
+    #tr-pins .tr-pill span{display:flex;flex-direction:column;align-items:center;min-width:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+    #tr-pins .tr-pill strong{font-size:16px;color:var(--gl-text,#4f3d33)}
+    #tr-pins .tr-pill small{font-size:10px;font-weight:700;color:var(--gl-text,#4f3d33);opacity:.75}
+    html body #tr-pins .tr-pill button{flex:none!important;align-self:stretch!important;width:40px!important;height:auto!important;min-width:0!important;min-height:0!important;margin:0 0 0 -4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--gl-text,#4f3d33)!important;font-size:16px!important;cursor:pointer}
+  </style>
   <div id="ride-notices">
     <div id="tr-bar" hidden>
       <div id="tr-msg" role="status" hidden><span id="tr-text"></span><div id="tr-ask" hidden><button id="tr-ok" type="button">OK</button><button id="tr-x" type="button" aria-label="Schließen">✕</button></div></div>
@@ -2565,22 +2579,26 @@ const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 let myColor = isHex(localStorage.getItem('qt_color')) ? localStorage.getItem('qt_color') : '#4ade80';
 // dunkle Schrift auf hellen Farben, weisse auf dunklen
 const inkOn = c => { const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) > 135 ? '#10182b' : '#ffffff'; };
-{
-  const box = $('qt-colors'), custom = document.createElement('label'), input = document.createElement('input');
-  const names = { '#4ade80':'Grün', '#38bdf8':'Blau', '#facc15':'Gelb', '#fb923c':'Orange', '#f472b6':'Pink', '#a78bfa':'Violett' };
-  const mark = () => {
-    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === myColor)));
-    custom.classList.toggle('on', !names[myColor]);
-  };
-  const pick = c => { if (!isHex(c)) return; myColor = c.toLowerCase(); localStorage.setItem('qt_color', myColor); mark(); dispatchEvent(new Event('qt-look')); };
-  for (const [c, n] of Object.entries(names)){
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.style.background = c; b.title = n; b.setAttribute('aria-label', n);
-    b.onclick = () => pick(c); box.append(b);
+/* Weitere Teile, nur auf diesem Gerät. Nicht gesetzt = Originalfarbe (Helm folgt dem Trikot) */
+const LOOK_PARTS = ['helm', 'glasses', 'pants', 'frame'];
+const cleanLook = o => Object.fromEntries(LOOK_PARTS.filter(k => isHex(o?.[k])).map(k => [k, o[k].toLowerCase()]));
+let myLook = {};
+try { myLook = cleanLook(JSON.parse(localStorage.getItem('qt_look'))); } catch {}
+// Körperform: -1 dünn, 0 sportlich (Original), 1 dick
+const cleanBody = v => Number.isFinite(+v) ? Math.max(-1, Math.min(1, +v)) : 0;
+let myBody = cleanBody(localStorage.getItem('qt_body'));
+function setRiderBody(v){
+  myBody = cleanBody(v);
+  try { localStorage.setItem('qt_body', myBody); } catch {}
+  dispatchEvent(new Event('qt-body'));
+}
+function setRiderColor(part, c){ // part: 'jersey' oder eines der LOOK_PARTS; ohne c zurück zum Original
+  if (part === 'jersey'){ if (!isHex(c)) return; myColor = c.toLowerCase(); localStorage.setItem('qt_color', myColor); }
+  else {
+    if (isHex(c)) myLook[part] = c.toLowerCase(); else delete myLook[part];
+    try { localStorage.setItem('qt_look', JSON.stringify(myLook)); } catch {}
   }
-  input.type = 'color'; input.value = myColor; input.setAttribute('aria-label', 'Andere Farbe');
-  input.addEventListener('input', () => pick(input.value));
-  custom.title = 'Andere Farbe'; custom.append(input); box.append(custom);
-  mark();
+  dispatchEvent(new Event('qt-look'));
 }
 
 /* ================= BLE: 1-ZU-1 AUS 52.HTML (128-BIT UUIDs, BLUEFY-PICK, KEEPAWAKE, CLICK V2) ================= */
@@ -6175,6 +6193,17 @@ function makeCyclist(col, label){
   // Die dunkle Hose ohne warmes Randlicht, sonst bekommt der Po einen hellen Saum
   g.traverse(o => { if (o.isMesh){ o.castShadow = false; if (o.material !== shorts) o.material.onBeforeCompile = qtRim; } });
   g.userData.setColor = c => { paintJersey(c); jTex.needsUpdate = true; helmMat.color.set(c); };
+  let frameMat = null;
+  g.userData.setLook = (look, jerseyColor = myColor) => {
+    helmMat.color.set(look.helm || jerseyColor);
+    visor.color.set(look.glasses || 0x38bdf8);
+    shorts.color.set(look.pants || 0x243655);
+    for (const m of [topTube, downTube, seatTube, headTube, stayL, stayR, sStayL, sStayR, forkL, forkR]){
+      m.userData.orig ||= m.material;
+      if (look.frame){ (frameMat ||= carbon.clone()).color.set(look.frame); m.material = frameMat; }
+      else m.material = m.userData.orig;
+    }
+  };
   for (const part of [upperBody, legL.hip, legR.hip]) part.traverse(o => { if (o.isMesh) o.castShadow = true; });
   // Nur im Schatten sichtbar: zwei starre Ringe und ein Rahmenbalken statt Speichen und Kleinteile
   const only = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -6404,10 +6433,18 @@ gltfLoader.setDRACOLoader(dracoLoader);
 gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
 // Trikot-Rücken im Layout der Modell-UVs, mit Fahrername und eigener Farbe
-const jerseyCanvas = document.createElement('canvas'); jerseyCanvas.width = 1024; jerseyCanvas.height = 640;
-let jerseyMap = null;
-function paintGlbJersey(){
-  const c = jerseyCanvas.getContext('2d');
+const jerseys = new WeakMap(); // je 3D-Fahrer: eigene Leinwand und Textur
+const myProfile = () => ({ color: myColor, name: S.name, look: myLook, gender: getGender(), body: myBody });
+function jerseyOf(root){
+  let j = jerseys.get(root);
+  if (!j){
+    const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 640; canvas.dataset.jersey = '1';
+    jerseys.set(root, j = { canvas, map: null });
+  }
+  return j;
+}
+function paintGlbJersey(j, myColor, riderName){
+  const c = j.canvas.getContext('2d');
   const dark = '#' + new THREE.Color(myColor).multiplyScalar(.14).getHexString(), ink = inkOn(myColor);
   c.setTransform(.5, 0, 0, .5, 0, 0);
   c.fillStyle = myColor; c.fillRect(0, 0, 2048, 1280);
@@ -6422,7 +6459,7 @@ function paintGlbJersey(){
   c.fillStyle = dark; c.fillRect(0, 972, 2048, 57); c.fillRect(0, 1075, 2048, 23);
   c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(0, 960, 2048, 11); c.fillRect(0, 1098, 2048, 5);
   // Name so gross wie möglich, lange Namen werden schmaler
-  const name = (S.name || 'Fahrer').toUpperCase();
+  const name = (riderName || 'Fahrer').toUpperCase();
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = ink;
   c.globalAlpha = .5; // Schriftzug nur erahnen
   c.font = 'italic 900 165px sans-serif';
@@ -6435,32 +6472,67 @@ function paintGlbJersey(){
   c.strokeStyle = '#10182b'; c.lineWidth = 4; c.stroke();
   c.fillStyle = '#10182b'; c.font = 'italic 900 34px sans-serif'; c.fillText('ROOMRIDER', 1024, 684);
   c.font = 'italic 900 156px sans-serif'; c.fillText('21', 1024, 820);
-  if (jerseyMap) jerseyMap.needsUpdate = true;
+  if (j.map) j.map.needsUpdate = true;
 }
 
 // Färbt die dafür vorbereiteten Materialien des Standardmodells
-function tintGlb(){
-  if (!gltfRoot?.userData.tint) return;
-  paintGlbJersey();
-  gltfRoot.traverse(o => {
+function tintGlb(root = gltfRoot, p = myProfile()){
+  if (!root?.userData.tint) return;
+  const j = jerseyOf(root);
+  paintGlbJersey(j, p.color, p.name);
+  root.traverse(o => {
     if (!o.isMesh) return;
     const m = o.material;
-    if (m.name === 'Team' || m.name === 'Helmet') m.color.set(myColor);
-    else if (m.name === 'TeamDark') m.color.set(myColor).multiplyScalar(.22);
-    else if (m.name === 'Jersey' && m.map !== jerseyMap){
+    if (m.name === 'Team') m.color.set(p.color);
+    else if (m.name === 'Helmet') m.color.set(p.look.helm || p.color);
+    else if (m.name === 'TeamDark') m.color.set(p.color).multiplyScalar(.22);
+    else if (m.name === 'Jersey' && (!j.map || m.map !== j.map)){
       const old = m.map;
-      if (!jerseyMap){
-        jerseyMap = new THREE.CanvasTexture(jerseyCanvas);
-        jerseyMap.colorSpace = THREE.SRGBColorSpace; jerseyMap.flipY = false; jerseyMap.anisotropy = 8;
-        if (old){ jerseyMap.wrapS = old.wrapS; jerseyMap.wrapT = old.wrapT; jerseyMap.channel = old.channel; }
+      if (!j.map){
+        j.map = new THREE.CanvasTexture(j.canvas);
+        j.map.colorSpace = THREE.SRGBColorSpace; j.map.flipY = false; j.map.anisotropy = 8;
+        if (old){ j.map.wrapS = old.wrapS; j.map.wrapT = old.wrapT; j.map.channel = old.channel; }
       }
-      m.map = jerseyMap; m.needsUpdate = true; old?.dispose();
+      m.map = j.map; m.needsUpdate = true; // die alte Textur teilen sich alle Fahrer, nicht freigeben
     }
+  });
+  tintGlbParts(root, p);
+}
+// Brille, Hose und Rahmen haben kein eigenes Material: dort die Eckpunktfarben umfärben
+function recolor(mesh, active, pick){ // pick(i, original) liefert die neue Farbe oder nichts
+  const geo = mesh.geometry, c = geo.attributes.color;
+  if (!c || (!active && !geo.userData.origColor)) return;
+  const orig = geo.userData.origColor ||= Array.from({ length: c.count }, (_, i) => [c.getX(i), c.getY(i), c.getZ(i)]);
+  const col = new THREE.Color();
+  orig.forEach((v, i) => { const hex = active && pick(i, v); if (hex) col.set(hex); c.setXYZ(i, ...(hex ? [col.r, col.g, col.b] : v)); });
+  (c.data || c).needsUpdate = true;
+}
+function tintGlbParts(root, p){
+  const myLook = p.look, myColor = p.color;
+  const body = root.getObjectByName('UpperBody'), frame = root.getObjectByName('BikeFrame');
+  frame?.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material.name === 'Team'){ o.material = o.material.clone(); o.material.name = 'Frame'; } // Gabel
+    if (o.material.name === 'Frame') o.material.color.set(myLook.frame || myColor);
+    else if (o.material.name === 'Satin') recolor(o, myLook.frame, (i, v) => v[0] < .05 && v[2] < .05 && myLook.frame); // Rohre, ohne Schrift und Rücklicht
+  });
+  root.traverse(o => { if (o.isMesh && o.material.name === 'Matte' && /^(Hips|Thigh[LR])(_\d+)?$/.test(o.name)) recolor(o, myLook.pants, () => myLook.pants); });
+  body?.traverse(o => {
+    const mat = o.isMesh && o.material.name, p = o.parent;
+    if (!['Metal', 'Matte', 'HelmetDark'].includes(mat) || !(p === body || p.parent === body) || /^(Hips|Neck)/.test(o.name)) return;
+    const pos = o.userData.origHeadPos, attr = o.geometry.attributes.position, h = p === body ? o : p;
+    // Brille: gleiche Abgrenzung wie beim Anpassen an den Kopf. Das Gesäß der Hose steckt im selben Netz.
+    recolor(o, myLook.glasses || myLook.pants, i => {
+      const y = (pos ? pos[i*3+1] : attr.getY(i)) * h.scale.y + h.position.y, z = (pos ? pos[i*3+2] : attr.getZ(i)) * h.scale.z + h.position.z;
+      if (mat === 'Matte' && y < .2 && z < .25) return myLook.pants;
+      const glasses = mat === 'Metal' ? y > .37 : mat === 'Matte' ? y > .38 && z > .56 : y > .38 && y <= .435 && z > .61;
+      return glasses && myLook.glasses;
+    });
   });
 }
 
 // Vom 24. bis 27. Dezember auch hier Nikolausmütze statt Helm
-function makePonytail(){
+function makePonytail(bandColor){
   const g = new THREE.Group();
   g.name = 'ponytail';
 
@@ -6543,7 +6615,7 @@ function makePonytail(){
 
   const band = new THREE.Mesh(
     new THREE.TorusGeometry(0.026, 0.009, 8, 16),
-    new THREE.MeshStandardMaterial({ color: myColor || 0x16a34a, roughness: 0.35 })
+    new THREE.MeshStandardMaterial({ color: bandColor || 0x16a34a, roughness: 0.35 })
   );
   band.position.set(0, 0.45, 0.49);
   band.rotation.x = Math.PI * 0.45;
@@ -6630,20 +6702,79 @@ function updateGenderToggle(){
     btn.setAttribute('aria-pressed', String(btn.dataset.gender === g));
   });
 }
-function dressGlb(){
-  if (!gltfRoot?.userData.tint) return;
-  const xmas = isNikolausTime(), body = gltfRoot.getObjectByName('UpperBody');
+/* Körperform: Querschnitt um die Knochenachse weiten oder verschlanken */
+const SHAPE_ORIGIN = new THREE.Vector3(0, .02, 0), SHAPE_SPINE = new THREE.Vector3(0, .29, .5).normalize(), SHAPE_BELLY = new THREE.Vector3(0, -.865, .502);
+function radial(v, origin, axis, f, belly = 0){
+  v.sub(origin);
+  const along = v.dot(axis);
+  v.addScaledVector(axis, -along);
+  const len = v.length();
+  const front = belly && len ? Math.max(0, v.dot(SHAPE_BELLY) / len) : 0;
+  return v.multiplyScalar(f + belly * front).addScaledVector(axis, along).add(origin);
+}
+// die Modellpunkte sind ganzzahlig gepackt; zum Verformen braucht es Kommazahlen
+function floatPositions(geo){
+  const a = geo.attributes.position;
+  if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return;
+  const out = new Float32Array(a.count * 3);
+  for (let i = 0; i < a.count; i++) out.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(out, 3));
+}
+function shapeMesh(mesh, joint, origin, axis, f, belly, fresh){
+  const geo = mesh.geometry;
+  let data = fresh ? null : geo.userData.shape;
+  if (!data){
+    if (f === 1 && !belly) return;
+    floatPositions(geo);
+    const m = new THREE.Matrix4();
+    for (let o = mesh; o && o !== joint; o = o.parent){ o.updateMatrix(); m.premultiply(o.matrix); }
+    data = { m, inv: m.clone().invert(), base: geo.attributes.position.array.slice() };
+    geo.userData.shape = data;
+  }
+  const pos = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++){
+    radial(v.fromArray(data.base, i * 3).applyMatrix4(data.m), origin, axis, f, belly).applyMatrix4(data.inv);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  pos.needsUpdate = true; geo.computeBoundingSphere();
+}
+const torsoFactor = t => 1 + t * (t < 0 ? .18 : .34), bellyFactor = t => Math.max(0, t) * .45, hipFactor = t => 1 + t * (t < 0 ? .14 : .16);
+function shapeGlb(root, t){
+  const get = n => root.getObjectByName(n), body = get('UpperBody');
+  const limb = 1 + t * (t < 0 ? .22 : .3), zero = new THREE.Vector3();
+  const each = (name, axisTo, f) => {
+    const seg = get(name);
+    if (!seg) return;
+    const axis = axisTo ? get(axisTo)?.position.clone().normalize() : new THREE.Vector3(0, -1, 0);
+    if (axis) seg.traverse(o => { if (o.isMesh) shapeMesh(o, seg.parent, zero, axis, f); });
+  };
+  for (const k of ['L', 'R']){
+    each('Thigh' + k, null, limb); each('Shin' + k, null, limb);
+    each('Sleeve' + k, 'Elbow' + k, limb); each('Fore' + k, 'Fore' + k, 1 + (limb - 1) * .7);
+  }
+  for (const n of ['Torso', 'Hips']){
+    const chest = n === 'Torso';
+    const o = get(n);
+    // der Oberkörper wird vorher jedes Mal neu aufgebaut (Mann/Frau), darum von diesem Stand aus
+    if (o) shapeMesh(o, body, SHAPE_ORIGIN, SHAPE_SPINE, chest ? torsoFactor(t) : hipFactor(t), chest ? bellyFactor(t) : 0, chest);
+  }
+}
+function dressGlb(root = gltfRoot, p = myProfile()){
+  if (!root?.userData.tint) return;
+  const xmas = isNikolausTime(), body = root.getObjectByName('UpperBody'), t = p.body;
   if (!body) return;
   let hat = body.getObjectByName('santa');
   if (xmas && !hat){ hat = makeSantaHat(); hat.position.set(0, .472, .59); body.add(hat); }
   if (hat) hat.visible = xmas;
   body.traverse(o => { if (o.isMesh && o.material.name.startsWith('Helmet')) o.visible = !xmas; });
-  const isFemale = getGender() === 'f';
+  const isFemale = p.gender === 'f';
   let tail = body.getObjectByName('ponytail');
-  if (isFemale && !tail){ tail = makePonytail(); body.add(tail); }
+  if (isFemale && !tail){ tail = makePonytail(p.color); body.add(tail); }
   if (tail) tail.visible = isFemale;
   const oldBust = body.getObjectByName('femaleBust');
   if (oldBust) oldBust.removeFromParent();
+  const chest = body.getObjectByName('Torso');
+  if (chest){ floatPositions(chest.geometry); chest.geometry.userData.bustApplied = null; }
   applyJerseyBustMorph(body, isFemale);
   // Oberkörper und Schultern beim Mann etwas breiter machen
   const torso = body.getObjectByName('Torso');
@@ -6655,7 +6786,7 @@ function dressGlb(){
     const arm = body.getObjectByName(an);
     if (!arm) continue;
     if (arm.userData.baseX == null) arm.userData.baseX = arm.position.x;
-    arm.position.x = arm.userData.baseX * (isFemale ? 1 : 1.07);
+    arm.position.x = arm.userData.baseX * (isFemale ? 1 : 1.07) * (1 + t * .11);
   }
   // Feinkorrektur für Mann- und Frau-Kopf (etwas zurück, etwas tiefer, leicht nach vorne/unten geneigt)
   if (!body.getObjectByName('headPivot')){
@@ -6740,6 +6871,10 @@ function dressGlb(){
         nby = scy + (by - scy) * gear.ss + gear.sy;
         nbz = scz + (bz - scz) * gear.ss + gear.sz;
       }
+      if (t && mat === 'Matte' && by < .2 && bz < .25){ // Gesäß der Hose
+        const v = radial(new THREE.Vector3(bx, by, bz), SHAPE_ORIGIN, SHAPE_SPINE, hipFactor(t));
+        nbx = v.x; nby = v.y; nbz = v.z;
+      }
       pos.setXYZ(i, (nbx - px) / sx, (nby - py) / sy, (nbz - pz) / sz);
     }
     pos.needsUpdate = true;
@@ -6751,8 +6886,9 @@ function dressGlb(){
     if (f) f.visible = isFemale;
   }
   // Hautton von Armen, Beinen und Hals an den jeweiligen Kopf anpassen
-  gltfRoot.traverse(o => { if (o.isMesh && o.material.name === 'Skin') o.material.color.setRGB(...(isFemale ? [1.223, 1.397, 1.543] : [1, 1, 1])); });
-  updateGenderToggle();
+  root.traverse(o => { if (o.isMesh && o.material.name === 'Skin') o.material.color.setRGB(...(isFemale ? [1.223, 1.397, 1.543] : [1, 1, 1])); });
+  shapeGlb(root, t);
+  if (root === gltfRoot) updateGenderToggle();
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest?.('#gender-toggle button[data-gender]');
@@ -6765,7 +6901,9 @@ setTimeout(updateGenderToggle, 0);
 
 
 // DU-Symbol, eingebauter Fahrer und GLB folgen Farbe und Name
-addEventListener('qt-look', () => { myMesh.userData.setColor(myColor); tintGlb(); });
+addEventListener('qt-look', () => { myMesh.userData.setColor(myColor); myMesh.userData.setLook(myLook); tintGlb(); });
+addEventListener('qt-body', () => dressGlb());
+myMesh.userData.setLook(myLook);
 
 /* Wiegetritt: heisst der Abschnitt "…wiege…", geht der 3D-Fahrer aus dem Sattel.
    Hände bleiben am Lenker, Füsse auf den Pedalen (Beine per 2-Gelenk-IK), das Rad wiegt mit. */
@@ -6876,7 +7014,7 @@ function detachCustomCyclist(){
   gltfRoot.traverse(o => {
     if (!o.isMesh) return;
     o.geometry.dispose();
-    for (const m of [o.material].flat()){ if (m.map !== jerseyMap) m.map?.dispose(); m.dispose(); }
+    for (const m of [o.material].flat()){ m.map?.dispose(); m.dispose(); }
   });
   gltfRoot = null;
   for(const [child, visible] of glbOriginalVisibility) child.visible = visible;
@@ -6886,6 +7024,51 @@ function showClassicCyclist(){
   glbLoadVersion++;
   detachCustomCyclist();
   glbLabel('Standard-Fahrer');
+}
+/* Mitfahrer mit dem ausführlichen Modell: jeder bekommt eine eigene Kopie mit seinen Farben und seiner Figur */
+const RIDER_MAX = 8; // darüber bleibt die einfache Figur, sonst ruckeln Handys
+let riderTemplate = null;
+function copyModel(src){
+  const out = src.clone(true), materials = new Map();
+  out.traverse(o => {
+    if (!o.isMesh) return;
+    o.geometry = o.geometry.clone(); o.geometry.userData = {};
+    if (!materials.has(o.material)) materials.set(o.material, o.material.clone());
+    o.material = materials.get(o.material);
+  });
+  return out;
+}
+function dropPeerModel(m){
+  const r = m.userData.rider;
+  if (!r) return;
+  r.mixer.stopAllAction();
+  m.remove(r.root);
+  r.root.traverse(o => { if (o.isMesh){ o.geometry.dispose(); o.material.dispose(); } });
+  jerseys.get(r.root)?.map?.dispose();
+  for (const [child, visible] of r.hidden) child.visible = visible;
+  delete m.userData.rider; delete m.userData.glbArm;
+}
+// liefert true, wenn in diesem Bild ein Modell gebaut wurde (höchstens eines je Bild)
+function dressPeer(m, f, mayBuild){
+  const want = glbSource === 'detailed' && riderTemplate && m.userData.slot < RIDER_MAX;
+  let r = m.userData.rider, built = false;
+  if (r && (!want || r.template !== riderTemplate)){ dropPeerModel(m); r = null; }
+  if (!want) { m.userData.setLook(cleanLook(f.lk), f.c); return false; }
+  const p = { color: isHex(f.c) ? f.c : '#4ade80', name: f.n, look: cleanLook(f.lk), gender: f.g === 'f' ? 'f' : 'm', body: cleanBody(f.bd) };
+  const key = JSON.stringify(p);
+  if (!r){
+    if (!mayBuild) return false;
+    const root = copyModel(riderTemplate.root), mixer = new THREE.AnimationMixer(root.children[0]);
+    mixer.clipAction(riderTemplate.clip).play();
+    const hidden = m.children.filter(c => !c.isSprite).map(c => [c, c.visible]);
+    for (const [c] of hidden) c.visible = false;
+    m.add(root);
+    r = m.userData.rider = { root, mixer, hidden, template: riderTemplate, dur: riderTemplate.clip.duration };
+    m.userData.glbArm = root.getObjectByName('ArmR') || null;
+    built = true;
+  }
+  if (r.key !== key){ r.key = key; tintGlb(r.root, p); dressGlb(r.root, p); }
+  return built;
 }
 function mountCustomCyclistGLB(url, source, title, onError){
   const version = ++glbLoadVersion;
@@ -6923,6 +7106,8 @@ function mountCustomCyclistGLB(url, source, title, onError){
       }
     });
 
+    // unberührte Vorlage für die Mitfahrer, bevor eingefärbt und angezogen wird
+    if (source === 'detailed' && wrapper.userData.tint) riderTemplate = { root: copyModel(wrapper), clip: gltf.animations[0] };
     detachCustomCyclist();
     for (const ch of myMesh.children){ glbOriginalVisibility.set(ch,ch.visible); ch.visible = false; }
     gltfRoot = wrapper; glbSource = source;
@@ -6979,16 +7164,71 @@ $('glb-file').addEventListener('change', (e) => {
   document.querySelector('.qt-home-head-acts').append(open);
   const panel = document.createElement('div');
   panel.id = 'prof-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Profil');
-  panel.innerHTML = '<div class="prof-body"><div class="prof-head"><strong>Profil</strong><button type="button" id="prof-close" aria-label="Schließen">✕</button></div><canvas id="prof-view" aria-label="Vorschau deines Fahrers"></canvas></div>';
+  panel.innerHTML = '<div class="prof-body"><div class="prof-head"><strong>Profil</strong><button type="button" id="prof-close" aria-label="Schließen">✕</button></div><div id="prof-stage"><div id="prof-shape"><span>dick</span><div><input id="prof-body-range" type="range" min="-100" max="100" step="5" aria-label="Körperform von dünn bis dick"><em>sportlich</em></div><span>dünn</span></div><canvas id="prof-view" aria-label="Vorschau deines Fahrers"></canvas></div><div id="prof-colors" role="group" aria-label="Farben deines Fahrers"></div><div id="prof-palette" hidden></div></div>';
   $('start-screen').append(panel);
   panel.firstChild.append($('user-card'), $('backup-card'), $('apk-card'));
   $('key-btn').before($('btn-glb').closest('.hud-glb-row'));
+  const colorBox = panel.querySelector('#prof-colors'), palette = panel.querySelector('#prof-palette');
+  const PALETTE = { '#4ade80':'Grün', '#38bdf8':'Blau', '#facc15':'Gelb', '#fb923c':'Orange', '#f472b6':'Pink', '#a78bfa':'Violett', '#ef4444':'Rot', '#f8fafc':'Weiß', '#111318':'Schwarz' };
+  const PARTS = { jersey: ['Trikot'], helm: ['Helm', () => myColor], glasses: ['Brille', () => '#111318'], pants: ['Hose', () => '#1a1c24'], frame: ['Rahmen', () => '#1c1e2a'] };
+  const colorOfPart = part => part === 'jersey' ? myColor : myLook[part] || PARTS[part][1]();
+  let openPart = '';
+  const dots = Object.entries(PARTS).map(([part, [name]]) => {
+    const b = document.createElement('button'), dot = document.createElement('i'), text = document.createElement('span');
+    b.type = 'button'; b.dataset.part = part; text.textContent = name; b.append(dot, text); colorBox.append(b);
+    b.onclick = () => { openPart = openPart === part ? '' : part; drawSwatches(); };
+    return [part, b, dot];
+  });
+  // aufklappende Palette: Farbe direkt antippen, rechts daneben „andere Farbe“
+  function drawPalette(){
+    palette.hidden = !openPart;
+    if (!openPart) return;
+    const current = colorOfPart(openPart), part = openPart;
+    const items = Object.entries(PALETTE).map(([c, n]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'prof-color'; b.style.background = c; b.title = n; b.setAttribute('aria-label', n);
+      b.setAttribute('aria-pressed', String(c === current));
+      b.onclick = () => { openPart = ''; setRiderColor(part, c); };
+      return b;
+    });
+    const other = document.createElement('label'), input = document.createElement('input');
+    other.className = 'prof-color prof-other'; other.title = 'Andere Farbe';
+    input.type = 'color'; input.value = current; input.setAttribute('aria-label', 'Andere Farbe');
+    input.addEventListener('change', () => { openPart = ''; setRiderColor(part, input.value); });
+    other.append(input); items.push(other);
+    if (part !== 'jersey' && myLook[part]){
+      const std = document.createElement('button');
+      std.type = 'button'; std.className = 'prof-std'; std.textContent = 'Originalfarbe';
+      std.onclick = () => { openPart = ''; setRiderColor(part); };
+      items.push(std);
+    }
+    palette.replaceChildren(...items);
+  }
+  function drawSwatches(){
+    for (const [part, b, dot] of dots){ dot.style.background = colorOfPart(part); b.setAttribute('aria-expanded', String(part === openPart)); }
+    drawPalette();
+  }
+  drawSwatches(); addEventListener('qt-look', drawSwatches);
+  const range = panel.querySelector('#prof-body-range');
+  range.value = Math.round(myBody * 100);
+  range.addEventListener('input', () => {
+    if (Math.abs(+range.value) < 10) range.value = 0; // rastet bei „sportlich“ ein
+    setRiderBody(range.value / 100);
+  });
   const paint = () => open.style.borderColor = myColor;
   paint(); addEventListener('qt-look', paint);
 
   let view = null;
   // Kopie des eigenen Fahrers: teilt Geometrie und Material, zeigt also Farbe, Trikot und Geschlecht wie in der Fahrt
+  function resetPose(){
+    if (!stand || S.running) return;
+    stand.k = stand.tier = stand.aero = 0; stand.wrapper.rotation.z = 0;
+    for (const { o, p, q } of stand.saved){ o.position.copy(p); o.quaternion.copy(q); }
+    for (const a of stand.arms){ a.node.quaternion.identity(); a.node.scale.setScalar(1); a.elbow?.quaternion.identity(); }
+    stretchLegs(stand, 1);
+  }
   function copyRider(){
+    resetPose();
     const saved = [];
     myMesh.traverse(o => { saved.push([o, o.userData]); o.userData = {}; }); // userData enthält Objekte, die sich nicht kopieren lassen
     const c = myMesh.clone(true);
@@ -7011,7 +7251,7 @@ $('glb-file').addEventListener('change', (e) => {
     view = null;
   }
   // Ziehen dreht, Mausrad oder zwei Finger zoomen. Nach 8 s ohne Eingabe dreht sich der Fahrer wieder selbst.
-  const cam = { yaw: 1.1, pitch: .08, dist: 3.5, used: -1e9 }, touches = new Map();
+  const cam = { yaw: 1.1, pitch: .08, dist: 3.8, used: -1e9 }, touches = new Map();
   const zoom = f => cam.dist = clamp(cam.dist * f, 1.6, 6);
   const cv = panel.querySelector('#prof-view');
   const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -7033,7 +7273,7 @@ $('glb-file').addEventListener('change', (e) => {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2, .1, 30), turn = new THREE.Group();
     const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(2, 4, 3);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7560, 2), sun, turn);
-    Object.assign(cam, { yaw: 1.1, pitch: .08, dist: 3.5, used: -1e9 }); touches.clear();
+    Object.assign(cam, { yaw: 1.1, pitch: .08, dist: 3.8, used: -1e9 }); touches.clear();
     const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     let copied = -1e9, rider = null, last = 0;
     const frame = t => {
@@ -7670,7 +7910,10 @@ function openMyFly(anchor){
   armFly();
   const r = anchor.getBoundingClientRect();
   fly.style.left = r.right + 8 + 'px';
-  fly.style.top = Math.max(8, Math.min(r.top, innerHeight - fly.offsetHeight - 8)) + 'px';
+  const powerRow = document.querySelector('#world .hud-power-row');
+  const limit = powerRow?.getBoundingClientRect().height ? powerRow.getBoundingClientRect().top : innerHeight;
+  fly.style.maxHeight = limit - 16 + 'px';
+  fly.style.top = Math.max(8, Math.min(r.top, limit - fly.offsetHeight - 8)) + 'px';
 }
 document.addEventListener('pointerdown', e => { if (!fly.hidden && !e.target.closest('#rider-fly,[data-remote],.av-btn.me')) closeFly(); });
 $('avatar-rail').addEventListener('click', e => {
@@ -7759,6 +8002,29 @@ function toggleTimeLeft(){
 }
 $('h-lapclock').onclick = toggleTimeLeft;
 $('h-lapclock').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); toggleTimeLeft(); } };
+
+const railSeen = new Map(); let railSeq = 0;
+// Fahrerleiste nur dort ändern, wo sich etwas geändert hat. Ein neu gebauter Knopf verschluckt sonst den laufenden Klick.
+function patchNode(a, b){
+  if (a.nodeType !== 1){ if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  const x = [...a.childNodes], y = [...b.childNodes];
+  if (x.length === y.length && x.every((n, i) => n.nodeName === y[i].nodeName)) x.forEach((n, i) => patchNode(n, y[i]));
+  else a.replaceChildren(...y);
+}
+const railKey = el => el.dataset.jump ? 'j' + el.dataset.jump : el.dataset.remote ? 'r' + el.dataset.remote : el.classList.contains('me') ? 'me' : 'g' + el.title;
+function patchRail(rail, html){
+  const t = document.createElement('template'); t.innerHTML = html;
+  const old = new Map([...rail.children].map(el => [railKey(el), el]));
+  const next = [...t.content.children].map(b => {
+    const key = railKey(b), a = old.get(key);
+    if (!a) return b;
+    old.delete(key); patchNode(a, b); return a;
+  });
+  old.forEach(el => el.remove());
+  next.forEach((el, i) => { if (rail.children[i] !== el) rail.insertBefore(el, rail.children[i] || null); });
+}
 
 function updateIntervalHUD(seg, frac, curVal){
   const segs = routeCfg.segments;
@@ -8052,7 +8318,7 @@ $('backup-export').addEventListener('click', () => {
   const file = { format: 'quicktour-backup', version: 1 };
   const chosen = backupFields();
   if (!chosen.length){ toast('Bitte mindestens einen Bereich anhaken.'); return; }
-  for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : field === 'rider' ? { name: S.name, color: myColor, ftp, group: qtGroupCode, keys: keyMap, menuKeys: menuMap, chatKeys: chatMap } : routeCfg;
+  for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : field === 'rider' ? { name: S.name, color: myColor, look: myLook, body: myBody, ftp, group: qtGroupCode, keys: keyMap, menuKeys: menuMap, chatKeys: chatMap } : routeCfg;
   backupOut = new File([JSON.stringify(file, null, 2)], 'roomrider-backup-' + new Date().toISOString().slice(0,10) + '.json', {type:'application/json'});
   $('backup-dlg').showModal();
 });
@@ -8092,6 +8358,8 @@ $('backup-file').addEventListener('change', async e => {
         const { name, color, ftp: watt, group } = rows;
         if (typeof name !== 'string' || !isHex(color) || !Number.isFinite(watt) || typeof group !== 'string') throw Error('Ungültige Fahrerdaten.');
         writes.push(['qt_name', name.trim().slice(0, 16) || 'Fahrer'], ['qt_color', color.toLowerCase()], ['qt_ftp', String(clamp(watt, 80, 500))], ['qt_group', group.trim().slice(0, 40)]);
+        if (rows.body != null) writes.push(['qt_body', String(cleanBody(rows.body))]);
+        if (rows.look) writes.push(['qt_look', JSON.stringify(cleanLook(rows.look))]);
         if (rows.keys) writes.push([KEY_LS, JSON.stringify(keyClean(rows.keys))]); // ältere Backups: Belegung bleibt
         if (rows.menuKeys) writes.push([MENU_LS, JSON.stringify(menuClean(rows.menuKeys))]);
         if (rows.chatKeys) writes.push([CHAT_LS, JSON.stringify(chatClean(rows.chatKeys))]);
@@ -8275,9 +8543,16 @@ function drawChart(){
 // neu zeichnen, sobald sich die Breite ändert (Drehen, Fenster, Aufklappen)
 let chartW = 0;
 new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== chartW){ chartW = w; drawChart(); } }).observe($('stats-card'));
+let stPicked = false; // Monat selbst gewählt?
 function renderStats(){
   const body = $('st-body'); if (!body) return;
   const chip = (d, l) => `<button type="button" class="lb-exp" data-days="${d}" aria-pressed="${d === stDays}">${l}</button>`;
+  // Neuer Monat ohne Fahrt: den letzten Monat mit Fahrten zeigen statt einer leeren Statistik
+  if (!stPicked){
+    const last = statAll().map(rideDate).reduce((a, b) => b > a ? b : a, new Date(0)), now = new Date();
+    const d = last.getTime() ? last : now;
+    stMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+  }
   const cur = inMonth(new Date(), stMonth);
   const label = stMonth.toLocaleDateString('de-DE', stMonth.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'short', year: 'numeric' });
   $('st-range').innerHTML = `<span class="st-mchip"><button type="button" class="lb-exp" data-month="-1" aria-label="Voriger Monat">&lt;</button>${chip(-1, label)}<button type="button" class="lb-exp" data-month="1" aria-label="Nächster Monat"${cur ? ' disabled' : ''}>&gt;</button></span>`
@@ -8316,7 +8591,7 @@ $('stats-card').addEventListener('click', e => {
   const chip = e.target.closest('[data-days]');
   if (chip){ stDays = +chip.dataset.days; stShown = 3; rememberRange(); renderStats(); }
   const step = e.target.closest('[data-month]');
-  if (step){ stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 3; renderStats(); }
+  if (step){ stPicked = true; stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 3; renderStats(); }
   if (e.target.id === 'st-more'){ stShown += 20; renderStats(); }
   if (e.target.id === 'st-less'){ stShown = 3; renderStats(); }
   const det = e.target.closest('[data-det]');
@@ -9442,7 +9717,7 @@ function mirrorTextures(ts){
     for (const m of [o.material].flat()){
       const t = m?.map;
       // Trikot ausgenommen: seine Grafik liegt verteilt auf dem 3D-Modell
-      if (!t || !(t.image instanceof HTMLCanvasElement) || !!t.userData.flipped === qtMirror || (typeof jerseyCanvas !== 'undefined' && t.image === jerseyCanvas)) continue;
+      if (!t || !(t.image instanceof HTMLCanvasElement) || !!t.userData.flipped === qtMirror || t.image.dataset.jersey) continue;
       t.offset.x += t.repeat.x; t.repeat.x *= -1; t.userData.flipped = qtMirror;
     }
   });
@@ -9603,6 +9878,39 @@ function updateNameTag(m, gear, watt, ts){
   if (u.nameTag) u.nameTag.visible = ts < (u.tagUntil ?? 0);
 }
 const riderTap = new THREE.Raycaster();
+// Trainer-Modus: angetippte Fahrer bekommen neben ihrem Icon links eine Wertezeile, die bis zum ✕ offen bleibt
+const trPins = new Map();
+function pinClose(id){ trPins.get(id)?.el.remove(); trPins.delete(id); }
+function pinOpen(id){
+  if (trPins.has(id)) return;
+  const el = document.createElement('div'); el.className = 'tr-pin';
+  el.innerHTML = '<div class="tr-pill">' + [['w','Watt'],['r','U/min'],['g','Gang'],['k','km/h']].map(([c, n]) => `<span><strong class="${c}"></strong><small>${n}</small></span>`).join('') + '<button type="button" aria-label="Werte schliessen">✕</button></div>';
+  el.querySelector('button').onclick = () => pinClose(id);
+  $('tr-pins').append(el);
+  trPins.set(id, { el });
+  pinsDraw();
+}
+function pinsDraw(){
+  if (!trPins.size) return;
+  const active = !!(trLead || trFollow), now = Date.now(), rail = $('avatar-rail'), box = rail.getBoundingClientRect();
+  for (const [id, pin] of trPins){
+    const f = friends.get(id);
+    if (!active || !f || !Number.isFinite(f.pw)){ pinClose(id); continue; }
+    const { el } = pin, dot = [...rail.children].find(b => b.dataset.jump === id)?.querySelector('.av-dot');
+    const r = dot?.getBoundingClientRect();
+    // Icon aus der Liste gescrollt: Werte mit ausblenden
+    const seen = !!r && r.height > 0 && r.top >= box.top - 2 && r.bottom <= box.bottom + 2;
+    el.style.display = seen ? '' : 'none';
+    if (!seen) continue;
+    const fresh = now - f.seen < 3000;
+    const put = (c, val) => { const n = el.querySelector(c), text = fresh && Number.isFinite(val) ? String(Math.round(val)) : '–'; if (n.textContent !== text) n.textContent = text; };
+    put('.w', f.pw); put('.r', f.rpm); put('.g', f.gr); put('.k', f.v * 3.6);
+    if (pin.col !== f.c){ pin.col = f.c; el.firstChild.style.borderColor = f.c; }
+    el.style.transform = `translate(${r.left + r.width / 2}px,${r.top}px)`;
+    el.style.height = r.height + 'px';
+    el.firstChild.style.paddingLeft = r.width / 2 + 9 + 'px';
+  }
+}
 const tapNdc = new THREE.Vector2();
 const rideCanvas = renderer.domElement;
 let chatFrame = 0;
@@ -9645,7 +9953,12 @@ rideCanvas.addEventListener('pointerup', e => {
     const pick = riderTap.intersectObject(mesh, true).find(h => h.object.visible);
     if (pick && (!hit || pick.distance < hit.distance)){ hit = pick; other = id; }
   }
-  if (other){ friendMeshes.get(other).userData.tagUntil = performance.now() + TAG_MS; voicePicker([other]); }
+  if (other){
+    friendMeshes.get(other).userData.tagUntil = performance.now() + TAG_MS;
+    if (trPins.has(other)) pinClose(other); // zweiter Tipp auf den Fahrer schliesst wieder
+    else if ((trLead || trFollow) && Number.isFinite(friends.get(other)?.pw)) pinOpen(other);
+    else voicePicker([other]);
+  }
   else if (hit){ greet(); }
 });
 function poseWave(mesh, seconds){
@@ -10502,6 +10815,7 @@ function cineCam(ts, dt, cur, m){
 // Räder anheben: die Fahrbahn liegt 5 cm über der Streckenlinie, 1 cm Einsinken bleibt
 const RIDER_LIFT = .044;
 const RIDER_PITCH = .047; // Vorderrad 5 cm höher als Hinterrad
+const cadenceNow = pw => S.live ? Math.round(S.cadence || 0) : (pw > 5 ? Math.round(62 + Math.min(40, pw / 8)) : 0);
 function loop(ts){
   if (!S.running) return;
   raf = requestAnimationFrame(loop);
@@ -10726,12 +11040,15 @@ function loop(ts){
   if (mqttClient && mqttClient.connected && ts - lastPub > 600){
     lastPub = ts;
     mqttClient.publish('quicktour3d/' + roomId + '/' + S.myId, JSON.stringify({
-      id: S.myId, ts: Date.now(), tr: trState(), fw: trFollow?.id || null, rs: qtRestartAt, h: qtHostRoom === roomId, n: S.name, col: myColor, d: Math.round(totalM * 100) / 100, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
+      id: S.myId, ts: Date.now(), tr: trState(), fw: trFollow?.id || null, rs: qtRestartAt, h: qtHostRoom === roomId, n: S.name, col: myColor, lk: myLook, g: getGender(), bd: myBody, d: Math.round(totalM * 100) / 100, lap, t: Math.round(lapTime * 10) / 10, v: Math.round(vel * 10) / 10, si: segIdx, sp: Math.round(segProg * 10) / 10,
       wave: ts - waveStart < 1650 ? waveSeq : null,
       say: ts - waveStart < 1650 ? waveSay : null,
       mag: rideOptions.sticky && !S.paused && !S.counting,
       fl: !!qtBoost, // ich folge gerade selbst, mir darf niemand nachfahren
       mw: rideOptions.sticky && !S.paused && !S.counting ? pw : null,
+      pw: trLead || trFollow ? (S.paused || S.counting ? 0 : Math.round(pw)) : null,
+      rpm: trLead || trFollow ? (S.paused || S.counting ? 0 : cadenceNow(pw)) : null,
+      gr: trLead || trFollow ? S.gear : null,
       pace: rideOptions.tempo && !S.paused && !S.counting ? (effTargetWatt != null ? {w: effTargetWatt} : {g: S.gear}) : null
     }));
     if (qtPublicRide && qtPubBase() && ts - qtLastPresence > 2300){
@@ -10748,6 +11065,7 @@ function loop(ts){
   qtLeaderTick();
   const now = Date.now();
   const activeIds = new Set();
+  let modelBuilt = false;
   for (const [id, f] of friends){
     if (now - f.seen > 15000){ friends.delete(id); continue; }
     activeIds.add(id);
@@ -10774,6 +11092,8 @@ function loop(ts){
     }
     if (Number.isFinite(f.wave) && m.userData.waveSeq !== f.wave){ m.userData.waveSeq = f.wave; m.userData.waveStart = ts; showFriendBubble(m, f.say, ts); }
     if (f.wave == null) m.userData.waveSeq = null;
+    if (dressPeer(m, f, !modelBuilt)) modelBuilt = true;
+    m.userData.glbArm?.quaternion.identity();
     poseWave(m, (ts - (m.userData.waveStart ?? -Infinity)) / 1000);
     if (ts > m.userData.bubbleUntil) removeFriendBubble(m);
     const pace = now - f.seen < 1800 ? f.pace : null;
@@ -10814,6 +11134,8 @@ function loop(ts){
       if (m.userData.wF) m.userData.wF.rotation.x += fVel * dt * 2.9;
       if (m.userData.wR) m.userData.wR.rotation.x += fVel * dt * 2.9;
     }
+    const rider = m.userData.rider;
+    if (rider) rider.mixer.setTime((f.pedalPh || 0) / (2 * Math.PI) * rider.dur);
 
 
   }
@@ -10822,7 +11144,7 @@ function loop(ts){
     $('voice-quick').hidden = $('room-chat-toggle').hidden = !socialAvailable;
     if (!socialAvailable){ closeVoicePicker(); setRoomChatOpen(false); }
   }
-  for (const [id, m] of friendMeshes) if (!activeIds.has(id)){ removeFriendBubble(m); m.removeFromParent(); friendMeshes.delete(id); }
+  for (const [id, m] of friendMeshes) if (!activeIds.has(id)){ removeFriendBubble(m); dropPeerModel(m); m.removeFromParent(); friendMeshes.delete(id); }
 
   // HUD & Intervall-Banner aktualisieren
   const curSeg = getActiveSegment();
@@ -10887,24 +11209,29 @@ function loop(ts){
   const avRail = $('avatar-rail');
   if (qtPublicRide && !qtDirectoryClient) qtStartDirectory();
   const others = onlineRiders();
+  const riderHtml = new Map();
   let avHtml = '';
-  for (const [id, o] of others) avHtml += `<button class="av-btn remote" type="button" data-remote="${esc(id)}" aria-label="${esc(o.n)} ist online"><span class="av-dot" style="border-color:${esc(o.c)};background:${esc(o.c)}55">${esc(o.n.slice(0,2).toUpperCase())}</span><span class="av-meta"><span class="av-name">${esc(o.n)}</span><span class="av-sub">online</span></span></button>`;
+  for (const [id, o] of others) riderHtml.set(id, `<button class="av-btn remote" type="button" data-remote="${esc(id)}" aria-label="${esc(o.n)} ist online"><span class="av-dot" style="border-color:${esc(o.c)};background:${esc(o.c)}55">${esc(o.n.slice(0,2).toUpperCase())}</span><span class="av-meta"><span class="av-name">${esc(o.n)}</span><span class="av-sub">online</span></span></button>`);
   if (flyId && flyId !== 'me' && !others.has(flyId)) closeFly();
   else if (flyId && flyId !== 'me' && fly.querySelector('.qt-room-graph')){
     const snap = qtHostSnapshot(others.get(flyId).entry);
     if (snap) qtDrawProgress(fly, snap);
   }
-  avHtml += `<button class="av-btn me" type="button"><span class="av-dot" style="background:${myColor};color:${inkOn(myColor)}">DU</span><span class="av-meta"><span class="av-name">${esc(S.name)}</span><span class="av-sub">${(totalM/1000).toFixed(2)} km</span></span></button>`;
   for (const [id, f] of friends){
     const ini = (f.n || '?').slice(0, 2).toUpperCase();
     const fDist = f.d + (f.v || 0) * Math.min(2, (now - f.seen) / 1000);
-    avHtml += `<button class="av-btn" type="button" data-jump="${esc(id)}" title="Zu ${esc(f.n)} springen &amp; synchronisieren"><span class="av-dot" style="background:${esc(f.c)}">${esc(ini)}</span><span class="av-meta"><span class="av-name">${esc(f.n)}</span><span class="av-sub">${(fDist/1000).toFixed(2)} km</span></span></button>`;
+    riderHtml.set(id, `<button class="av-btn" type="button" data-jump="${esc(id)}" title="Zu ${esc(f.n)} springen &amp; synchronisieren"><span class="av-dot" style="background:${esc(f.c)}">${esc(ini)}</span><span class="av-meta"><span class="av-name">${esc(f.n)}</span><span class="av-sub">${(fDist/1000).toFixed(2)} km</span></span></button>`);
   }
+  // wer zuletzt dazukam, steht oben
+  for (const id of railSeen.keys()) if (!riderHtml.has(id)) railSeen.delete(id);
+  for (const id of riderHtml.keys()) if (!railSeen.has(id)) railSeen.set(id, ++railSeq);
+  avHtml = [...riderHtml].sort((a, b) => railSeen.get(b[0]) - railSeen.get(a[0])).map(e => e[1]).join('');
   for (const g of ghosts){
     const gap = Math.round(g.gap);
     avHtml += `<button class="av-btn" type="button" title="Ghost aus Runde ${g.n}"><span class="av-dot" style="background:${g.col}">R${g.n}</span><span class="av-meta"><span class="av-name">Runde ${g.n}</span><span class="av-sub">${lapRec.ok ? (gap > 0 ? '+' : '') + gap + ' m' : '–'}</span></span></button>`;
   }
-  if (avRail.dataset.h !== avHtml){ avRail.dataset.h = avHtml; avRail.innerHTML = avHtml; }
+  avHtml += `<button class="av-btn me" type="button"><span class="av-dot" style="background:${myColor};color:${inkOn(myColor)}">DU</span><span class="av-meta"><span class="av-name">${esc(S.name)}</span><span class="av-sub">${(totalM/1000).toFixed(2)} km</span></span></button>`;
+  if (avRail.dataset.h !== avHtml){ avRail.dataset.h = avHtml; patchRail(avRail, avHtml); }
 
   $('h-time').textContent = fmtTime(lapTime);
   drawTimeLeft();
@@ -10921,7 +11248,7 @@ function loop(ts){
     S.kcal += (pw * dt) / 1000;
     if (pw > 0){ S.wattSum += pw; S.wattCnt++; }
   }
-  const rpm = S.live ? Math.round(S.cadence || 0) : (pw > 5 ? Math.round(62 + Math.min(40, pw / 8)) : 0);
+  const rpm = cadenceNow(pw);
   $('h-kcal').textContent = Math.round(S.kcal);
   $('h-rpm').textContent = rpm;
 
@@ -11020,11 +11347,12 @@ function loop(ts){
 
   updateAudio(ts, S.paused || S.counting ? 0 : vel, pw);
   if (tachoOn){ updateTacho(); if (!$('tacho').style.top) layoutTacho(); }
-  if (tachoOn && !$('tacho-bg').getAnimations().length) return; // 3D steht
+  if (tachoOn && !$('tacho-bg').getAnimations().length) return; // 3D steht (Trainer-Fenster sind dann ausgeblendet)
   if (!cine) cam.rotateZ(-Q3.lean * .3);
   updateDecor(ts * 0.001, cur.p);
   Q3.fx = clamp((Q3.tempo - 4) / 6, 0, 1) * (S.paused || S.counting ? 0 : clamp(vel / 6, 0, 1));
   qtRender();
+  pinsDraw();
 }
 </script>
 
@@ -11409,6 +11737,9 @@ body #rider-fly:not(:has(.fly-vis))>button{white-space:pre-line;gap:8px!importan
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-merged{flex:none;display:flex;flex-direction:column;gap:12px;padding:12px;margin:0 0 4px;border:1px solid #fff;border-radius:22px;background:rgba(255,255,255,.45);box-shadow:inset 0 1px 1px #fff,0 4px 14px rgba(113,79,23,.10)}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal .ed-merged>:is(.ed-top-bar,.ed-preview){margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-keepbar{margin-top:10px!important}
+/* Fläche hinter den drei Speichern-Knöpfen durchsichtig; der Rand erscheint und pulsiert nur nach Änderungen */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar:not(.dirty){border-color:transparent!important}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editor-modal #ed-pane-lib .lib-bar{background:transparent!important;margin-top:21px!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-left:0!important;padding-right:0!important}
 </style>
 <style id="rr-rider-icon">
@@ -11461,6 +11792,23 @@ body #rider-fly>strong.fly-rider{display:flex;align-items:center;gap:10px;min-wi
 #tr-play{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:#3d8b4c;color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(28,74,38,.35);pointer-events:auto;cursor:pointer}
 #tr-play svg{width:26px;height:26px}
 #rider-fly .fly-trainer{min-height:48px;padding:0 14px;font-weight:700}
+#prof-stage{display:flex;align-items:stretch;gap:2px}
+#prof-panel #prof-view{flex:1;min-width:0;height:240px}
+#prof-shape{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:38px 0 6px;font-size:11px;font-weight:700}
+#prof-shape div{position:relative;width:44px;height:150px}
+body #prof-panel #prof-shape input[type=range]{position:absolute!important;left:50%!important;top:50%!important;width:150px!important;min-width:0!important;max-width:none!important;height:32px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;transform:translate(-50%,-50%) rotate(-90deg)!important;accent-color:#9c3f26;touch-action:none;cursor:pointer}
+#prof-shape em{position:absolute;left:38px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-style:normal;font-size:10px;font-weight:600;opacity:.7;pointer-events:none}
+#prof-colors{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
+#prof-colors button{display:grid;justify-items:center;gap:3px;min-width:56px;padding:4px 2px;background:none;border:0;border-radius:10px;color:inherit;font:650 12px var(--font);cursor:pointer}
+#prof-colors button[aria-expanded=true]{background:#fff9}
+#prof-colors i{display:block;width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b3927a}
+#prof-palette{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px;border-radius:16px;background:#fffaf4;border:1px solid #deccbd}
+#prof-palette[hidden]{display:none}
+#prof-palette .prof-color{box-sizing:border-box;width:40px;height:40px;padding:0;margin:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b3927a;cursor:pointer}
+#prof-palette .prof-color[aria-pressed=true]{box-shadow:0 0 0 3px #4f3d33}
+#prof-palette .prof-other{position:relative;overflow:hidden;background:conic-gradient(#f87171,#facc15,#4ade80,#38bdf8,#a78bfa,#f87171)}
+#prof-palette .prof-other input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#prof-palette .prof-std{flex-basis:100%;background:none;border:0;color:inherit;font:600 12px var(--font);text-decoration:underline;min-height:28px;cursor:pointer}
 </style>
 </body>
 </html>
