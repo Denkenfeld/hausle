@@ -7176,7 +7176,7 @@ $('glb-file').addEventListener('change', (e) => {
 {
   const open = document.createElement('button');
   open.type = 'button'; open.id = 'prof-open'; open.setAttribute('aria-label', 'Profil und Einstellungen'); open.setAttribute('aria-expanded', 'false');
-  open.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>';
+  open.innerHTML = '<img alt="" width="40" height="40" src="data:image/webp;base64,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">';
   document.querySelector('.qt-home-head-acts').append(open);
   const panel = document.createElement('div');
   panel.id = 'prof-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Profil');
@@ -8506,7 +8506,7 @@ function rideGraph(r){
   const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
   return `<span class="st-prog"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${progSvg(svg, p.x)}</svg></span>`;
 }
-const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${Math.floor(rideSec(r) / 60)} m</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
+const rideRow = (r, all, no) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${Math.floor(rideSec(r) / 60)} m</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><b class="st-no">${no}</b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
 // Grafik unter den sechs Feldern: km und Fahrten pro Woche, die anderen Werte pro Fahrt
 let stMetric = 'km', chartData = null;
 const ST_TITLES = { n: 'Fahrten insgesamt', km: 'Kilometer pro Fahrt', sec: 'Minuten pro Fahrt', kcal: 'kcal pro Fahrt', w: 'Ø Watt pro Fahrt', kmh: 'Ø km/h pro Fahrt' };
@@ -8585,6 +8585,7 @@ function renderStats(){
     + chip(0, 'Alle');
   const all = statAll(), rows = statRows(all);
   const listed = rows;
+  const byAge = [...rows].sort((a, b) => rideDate(a) - rideDate(b)); // Nummer 1 = älteste Fahrt im Zeitraum
   if (!all.length){ body.innerHTML = '<div class="lb-empty">Nach deiner ersten Fahrt erscheinen hier deine Statistiken.</div>'; return; }
   const sum = (a, f) => a.reduce((x, r) => x + (f(r) || 0), 0);
   // Wochen ab Montag, die letzte ist die laufende
@@ -8607,19 +8608,35 @@ function renderStats(){
       + stBtn('kcal', Math.round(sum(rows, r => +r.kcal)), 'kcal') + stBtn('w', (watt.length ? Math.round(sum(watt, r => r.avgW) / watt.length) : 0) + ' W', 'Ø Watt') + stBtn('kmh', (sum(rows, rideSec) ? (sum(rows.filter(r => rideSec(r) > 0), rideKm) / sum(rows, rideSec) * 3600).toFixed(1) : '0'), 'Ø km/h')}</div>
     <div id="st-chart"></div>
     ${rows.length ? `<h4><svg class="qt-line-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><circle cx="12" cy="15" r="6"/><path d="M8.5 10L5 3h5l2 5 2-5h5l-3.5 7M12 13v4"/></svg> Bestwerte</h4><div class="st-g st-best">${record('Weiteste', rideKm, v => v.toFixed(1) + ' km') + record('Längste', rideSec, fmtTime) + record('Stärkste', r => +r.avgW || 0, v => v + ' W')}</div>` : ''}
-    <h4>Fahrten im Zeitraum (${listed.length})</h4>${listed.slice(0, stShown).map(r => rideRow(r, all)).join('') || '<div class="lb-empty">Keine Fahrten in diesem Zeitraum.</div>'}
+    <h4>Fahrten im Zeitraum (${listed.length})</h4>${listed.slice(0, stShown).map(r => rideRow(r, all, byAge.indexOf(r) + 1)).join('') || '<div class="lb-empty">Keine Fahrten in diesem Zeitraum.</div>'}
     ${listed.length > stShown ? '<button type="button" class="lb-exp" id="st-more">Mehr anzeigen</button>' : ''}
     ${stShown > 3 && listed.length > 3 ? '<button type="button" class="lb-exp" id="st-less">Weniger anzeigen</button>' : ''}`;
   chartData = { weeks, rows, streak };
   drawChart();
 }
+// Aufklapp-Button behält beim Öffnen die Höhe, die er zugeklappt hatte
+$('stats-card').addEventListener('click', e => {
+  const row = e.target.closest('summary, [data-det]')?.closest('.st-row');
+  const btn = row?.querySelector('.st-det');
+  if (btn && !row.querySelector('.st-ride').open) btn.style.height = btn.offsetHeight + 'px';
+}, true);
 $('stats-card').addEventListener('click', e => {
   const chip = e.target.closest('[data-days]');
   if (chip){ stDays = +chip.dataset.days; stShown = 3; rememberRange(); renderStats(); }
   const step = e.target.closest('[data-month]');
   if (step){ stPicked = true; stDays = -1; rememberRange(); stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + +step.dataset.month, 1); stShown = 3; renderStats(); }
-  if (e.target.id === 'st-more'){ stShown += 20; renderStats(); }
-  if (e.target.id === 'st-less'){ stShown = 3; renderStats(); }
+  if (e.target.id === 'st-more'){
+    // Neu zeichnen, ohne dass die Seite springt
+    const saved = [];
+    for (let n = $('stats-card'); n; n = n.parentElement) saved.push([n, n.scrollTop]);
+    e.target.blur(); stShown += 20; renderStats();
+    for (const [n, top] of saved) n.scrollTop = top;
+  }
+  if (e.target.id === 'st-less'){
+    stShown = 3; renderStats();
+    // zur Grafik springen, die Felder darüber bleiben außerhalb des Bildes
+    $('st-chart')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
   const det = e.target.closest('[data-det]');
   if (det){ const d = det.closest('.st-row').querySelector('.st-ride'); d.open = !d.open; }
   const metric = e.target.closest('[data-metric]');
@@ -11838,7 +11855,7 @@ body #prof-panel #prof-shape input[type=range]{position:absolute!important;left:
 </style>
 <style id="rr-farbe">
 /* Hintergrund farbenfroher, vor allem unten beim Scrollen: Apricot, Koralle, Gold und frisches Grün */
-#rr-bg{filter:saturate(1.18)}
+#rr-bg{filter:saturate(.98)}
 #rr-bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:
 radial-gradient(ellipse 75% 22% at 100% 3%,rgba(226,142,92,.42),rgba(226,142,92,0) 100%),
 radial-gradient(ellipse 85% 24% at 100% 56%,rgba(255,150,80,.42),rgba(255,150,80,0) 100%),
@@ -11893,6 +11910,33 @@ background:rgba(233,221,204,.25)!important;border:1px solid rgba(201,179,148,.5)
 <style id="rr-klar">
 /* Helle Nebenbuttons so durchsichtig wie "+" und Neu laden */
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#btn-free,#btn-open-editor,#btn-share-menu,[data-ract=edit],[data-ract=share],#qt-page-prev,#qt-page-next,#btn-manage-trainings,#key-btn,#scn-btn,#backup-export,#backup-restore,#btn-lb-export,.st-again):not([aria-pressed=true]){background:transparent!important}
+</style>
+<style id="rr-flach">
+/* Nebenbuttons ohne Schlagschatten, wie die Seiten-Buttons < > */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#btn-other-trainer,#qt-page-reload,#qt-bt-reset,#btn-free,#btn-lb-export,#btn-open-editor,#btn-share-menu,[data-ract=edit],[data-ract=share],.st-acts>.st-again){border:1px solid #fff!important;box-shadow:inset 0 1px 1px #fff!important}
+/* längere gerade Kanten wirken kräftiger als beim runden +, darum etwas zarter */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#btn-free,#btn-lb-export){border-color:rgba(255,255,255,.75)!important;box-shadow:none!important}
+/* Nummer der Fahrt über dem Aufklapp-Pfeil */
+#stats-card .st-det .st-no{font:800 15px/1 var(--font);font-variant-numeric:tabular-nums}
+/* Texte und Icons im Hauptmenü leicht transparent, wie die Überschrift "Eigene Trainings" */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(h2,h3,h4,b,strong,i,span,small,div,summary,label,button,svg):not(.meta,.qt-ride-label,.qt-recent-dur,.st-b span,.st-box span,.st-cmp b){color:rgba(61,54,45,.82)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(.is-start,#btn-current-start,.st-b[aria-pressed=true]),html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(.is-start,#btn-current-start,.st-b[aria-pressed=true]) :is(b,span,svg):not(.st-b span){color:rgba(113,79,23,.82)!important}
+/* Abstand oben beim Zurückspringen zur Grafik */
+#stats-card #st-chart{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 10px)}
+/* Nummer und Pfeil zurückhaltender */
+#stats-card .st-det :is(.st-no,svg){opacity:.8}
+/* Radfahrer-Icon im Profil-Button oben rechts */
+body #start-screen #prof-open{background:rgba(255,249,239,.55)!important}
+#prof-open img{display:block;width:40px;height:40px;border-radius:50%;opacity:.82}
+/* Trainingskarten so durchsichtig wie die sechs Statistik-Felder */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#qt-current-card,#btn-resume,#qt-recent-list .qt-recent-card,#stats-card .st-row){background:rgba(255,255,255,.5)!important;border:1px solid #fff!important;box-shadow:inset 0 1px 1px #fff,0 2px 6px rgba(60,45,25,.07)!important}
+/* Oben etwas wärmer und minimal dunkler statt blassgelb */
+#rr-bg::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;pointer-events:none;mix-blend-mode:multiply;background:linear-gradient(180deg,rgba(226,174,136,.30) 0%,rgba(226,174,136,.38) 30%,rgba(226,174,136,.18) 60%,rgba(226,174,136,0) 90%)}
+/* innerer Bereich der Fahrt ganz durchsichtig */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen #stats-card .st-ride{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+/* Puls um die Start-Buttons zarter und früher ausgeblendet */
+@keyframes gd-wave{0%{transform:translateZ(0) scale(1);opacity:0}18%{opacity:.52}68%{opacity:0}80%,100%{transform:translateZ(0) scale(1.045,1.17);opacity:0}}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#btn-current-start,#btn-resume .rs-go,#qt-home-riders button)::before{border:3px solid rgb(208,171,101);box-shadow:0 0 9px rgba(208,171,101,.4);animation-duration:3.4s}
 </style>
 </body>
 </html>
