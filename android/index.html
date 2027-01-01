@@ -484,8 +484,7 @@ html,body,button,a,input,select,textarea,[role="button"]{touch-action:manipulati
 .qt-recent-list{display:flex;flex-direction:column;gap:8px}
 .qt-recent-card{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--border);background:#fffaf4}
 .qt-recent-card.is-active{border-color:#c85a1e;box-shadow:0 0 0 1.5px #c85a1e30}
-.qt-recent-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:6px;width:100%;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
-.qt-recent-btn:hover .qt-recent-name{color:#773313}
+.qt-recent-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:6px;width:100%;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font:inherit}
 .qt-recent-name{grid-column:1;grid-row:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qt-recent-dur{grid-column:2;grid-row:1;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .qt-recent-svg{grid-column:1 / 3;grid-row:2;width:100%;height:28px;background:#faf1e8;border:1px solid #ecdcc8;border-radius:6px;display:block}
@@ -962,6 +961,9 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 .st-acts>.st-ico{display:none;min-height:48px}
 .st-row:has(>.st-ride[open]) .st-ico{display:flex}
 .st-row:has(>.st-ride[open]) .st-det svg{transform:rotate(180deg)}
+/* Pfeil-Button bei den Fahrten: unten derselbe Abstand wie oben */
+.st-row>.st-ride:not([open])+.st-acts{align-self:stretch}
+.st-row>.st-ride:not([open])+.st-acts>.st-det{flex:1}
 #del-dlg{margin:auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:20px 16px 16px;border:0;border-radius:28px;background:#fcf0e6;color:#44210f;box-shadow:0 16px 40px rgba(36,24,18,.22);text-align:center}
 #del-dlg::backdrop{background:rgba(36,24,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #del-dlg b{display:block;font-size:20px}
@@ -2016,12 +2018,12 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 <div class="qt-home-grid">
 <section class="qt-panel qt-launch"><div class="qt-launch-head"><h2><svg class="qt-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Aktuelles Training</h2><button type="button" id="btn-free" title="Ohne Training losfahren, Startwert ist dein FTP">Frei fahren</button></div><span class="lib-pill" id="qt-current-invite" hidden style="align-self:flex-start;justify-self:start;width:fit-content">Einladung</span><button class="demo-btn" id="btn-start" type="button"><span id="qt-start-label">▶ Training Starten</span><span id="qt-start-room" class="hidden"></span><span id="qt-start-route"></span><span id="qt-start-duration"></span><svg id="qt-start-profile" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg><span id="qt-start-axis" aria-hidden="true"></span></button>
   <div class="qt-recent-card is-active" id="qt-current-card">
-    <button type="button" class="qt-recent-btn" id="btn-current-edit-top">
+    <div class="qt-recent-btn">
       <span class="qt-recent-name"><span class="qt-save-ico" id="qt-current-save-ico"></span><span id="menu-route-name">Standard 2 km</span></span>
       <span class="qt-recent-dur" id="qt-current-dur"></span>
       <span class="ed-badge" id="ed-summary-badge" hidden>2 Abschnitte · 2 Runden</span>
       <svg class="qt-recent-svg" id="qt-route-mini" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
-    </button>
+    </div>
     <div class="qt-recent-acts">
       <button type="button" class="is-start" id="btn-current-start"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>Start</button>
       <button type="button" id="btn-open-editor">Edit</button>
@@ -4004,7 +4006,7 @@ function openEditor(tab = 'edit'){
 }
 
 $('btn-open-editor').addEventListener('click', () => openEditor('edit'));
-$('btn-current-edit-top').addEventListener('click', () => openEditor('edit'));
+
 $('btn-current-start').addEventListener('click', () => {
   if ($('btn-start').disabled || $('btn-free').disabled) return;
   launchWithFeedback($('btn-start'), T.connected);
@@ -4072,11 +4074,11 @@ function renderRecentTrainings(){
     const icoTitle = it.saved ? 'Gespeichert' : 'Noch nicht gespeichert';
     const head = i === 0 || qtRecentCache[i - 1].group !== it.group ? `<div class="qt-ride-label">${it.group}</div>` : '';
     return `${head}<div class="qt-recent-card">
-      <button type="button" class="qt-recent-btn" data-recent="${i}" data-ract="select">
+      <div class="qt-recent-btn">
         <span class="qt-recent-name"><span class="qt-save-ico${it.saved ? '' : ' unsaved'}" title="${icoTitle}">${saveStatusSvg(it.saved)}</span>${esc(it.cfg.name)}</span>
         <span class="qt-recent-dur">${mins} Min</span>
         <svg class="qt-recent-svg" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${profileSvg(it.cfg)}</svg>
-      </button>
+      </div>
       <div class="qt-recent-acts">
         <button type="button" class="is-start" data-recent="${i}" data-ract="start"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>Start</button>
         <button type="button" data-recent="${i}" data-ract="edit">Edit</button>
@@ -8441,10 +8443,11 @@ function rideDetail(r, all){
   const km = rideKm(r), sec = rideSec(r), w = +r.avgW || 0;
   const prev = all.slice(all.indexOf(r) + 1).find(x => x.route === r.route && x.avgW > 0);
   const diff = prev && w ? w - prev.avgW : null;
-  return `<div class="st-g">${stBox(km.toFixed(2) + ' km', 'Distanz') + stBox(fmtTime(sec), 'Zeit') + stBox(w + ' W', 'Ø Watt')
+  return `<div class="st-g">${stBox(km.toFixed(2) + ' km', 'Distanz') + stBox(fmtTime(sec) + ' m', 'Zeit') + stBox(w + ' W', 'Ø Watt')
     + stBox(Math.round(100 * w / ftp) + ' %', 'vom heutigen FTP') + stBox(sec ? (km / sec * 3600).toFixed(1) : '0', 'Ø km/h')
-    + stBox(r.kcal || 0, 'kcal') + stBox(r.laps || 0, 'Runden') + stBox(r.best || '—', 'Beste Runde')}</div>`
-    + (diff === null ? '' : `<p>${diff >= 0 ? '▲ +' : '▼ '}${diff} W im Vergleich zur vorigen Fahrt mit diesem Training (${esc(prev.date)})</p>`);
+    + stBox(r.kcal || 0, 'kcal') + stBox(r.laps || 0, 'Runden') + stBox(r.best && r.best !== '—' ? r.best + ' m' : '—', 'Beste Runde')}</div>`
+    + (diff === null ? '' : `<div class="st-cmp ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}"><b>${diff > 0 ? '▲ +' : diff < 0 ? '▼ −' : '± '}${Math.abs(diff)} W</b>`
+      + `<span>${diff > 0 ? 'mehr als' : diff < 0 ? 'weniger als' : 'gleich wie'} bei der vorigen Fahrt mit diesem Training am ${esc(prev.date)}</span></div>`);
 }
 function rideCfg(r){
   // Ältere Fahrten haben kein Training gespeichert: über den Namen suchen
@@ -8480,7 +8483,7 @@ function rideGraph(r){
   const svg = profileSvg(cfg).replace(/#(ffc48f|bcd9ff|c4ecd0)/g, '#aa4930');
   return `<span class="st-prog"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${progSvg(svg, p.x)}</svg></span>`;
 }
-const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${esc(r.total)} m</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Details</button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
+const rideRow = (r, all) => `<div class="st-row"><details class="st-ride"><summary><span><b>${esc(r.route || 'roomrider')}</b><small>${esc(r.date)} · ${esc(r.time)}</small></span><span>${rideKm(r).toFixed(1)} km · ${Math.floor(rideSec(r) / 60)} m</span>${rideGraph(r)}</summary>${rideDetail(r, all)}</details><div class="st-acts"><button type="button" class="st-again st-det" data-det aria-label="Details zu ${esc(r.route || 'roomrider')} auf- oder zuklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${rideCfg(r) ? `<button type="button" class="st-again st-ico" data-again="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} fahren"><i aria-hidden="true">↻</i>Fahren</button>` : ''}<button type="button" class="st-again st-ico" data-share="${all.indexOf(r)}" aria-label="Fahrt teilen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></svg></button><button type="button" class="st-again st-ico" data-del="${all.indexOf(r)}" aria-label="${esc(r.route || 'roomrider')} vom ${esc(r.date)} löschen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`;
 // Grafik unter den sechs Feldern: km und Fahrten pro Woche, die anderen Werte pro Fahrt
 let stMetric = 'km', chartData = null;
 const ST_TITLES = { n: 'Fahrten insgesamt', km: 'Kilometer pro Fahrt', sec: 'Minuten pro Fahrt', kcal: 'kcal pro Fahrt', w: 'Ø Watt pro Fahrt', kmh: 'Ø km/h pro Fahrt' };
@@ -11809,6 +11812,59 @@ body #prof-panel #prof-shape input[type=range]{position:absolute!important;left:
 #prof-palette .prof-other{position:relative;overflow:hidden;background:conic-gradient(#f87171,#facc15,#4ade80,#38bdf8,#a78bfa,#f87171)}
 #prof-palette .prof-other input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #prof-palette .prof-std{flex-basis:100%;background:none;border:0;color:inherit;font:600 12px var(--font);text-decoration:underline;min-height:28px;cursor:pointer}
+</style>
+<style id="rr-farbe">
+/* Hintergrund farbenfroher, vor allem unten beim Scrollen: Apricot, Koralle, Gold und frisches Grün */
+#rr-bg{filter:saturate(1.18)}
+#rr-bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+radial-gradient(ellipse 75% 22% at 100% 3%,rgba(226,142,92,.42),rgba(226,142,92,0) 100%),
+radial-gradient(ellipse 85% 24% at 100% 56%,rgba(255,150,80,.42),rgba(255,150,80,0) 100%),
+radial-gradient(ellipse 80% 24% at 0% 72%,rgba(240,112,96,.30),rgba(240,112,96,0) 100%),
+radial-gradient(ellipse 95% 28% at 85% 88%,rgba(255,176,60,.44),rgba(255,176,60,0) 100%),
+radial-gradient(ellipse 90% 22% at 10% 100%,rgba(255,128,72,.34),rgba(255,128,72,0) 100%),
+linear-gradient(rgba(255,190,90,0) 34%,rgba(186,196,80,.20) 60%,rgba(240,170,70,.18) 100%)}
+html body #rr-footer{color:rgba(126,52,16,.26)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="rr-fill-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08846" stop-opacity=".5"/><stop offset=".55" stop-color="#b08846" stop-opacity=".22"/><stop offset="1" stop-color="#b08846" stop-opacity="0"/></linearGradient>
+<linearGradient id="rr-edge-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08846" stop-opacity=".9"/><stop offset=".85" stop-color="#b08846" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<style id="rr-verlauf">
+/* Trainingsprofile: nach unten heller und transparent, ohne Abschlusslinie */
+:root:not(#_):not(#_):not(#_):not(#_) #start-screen :is(.qt-recent-svg,#rs-profile) polygon{fill:url(#rr-fill-fade)!important;fill-opacity:1!important;stroke:url(#rr-edge-fade)!important;stroke-opacity:1!important}
+:root:not(#_):not(#_):not(#_):not(#_) #start-screen :is(.qt-recent-svg,#rs-profile){border:0!important}
+</style>
+<style id="rr-verlauf-fahrten">
+/* Fahrten im Zeitraum: gleicher Verlauf wie bei den Trainings */
+:root:not(#_):not(#_):not(#_):not(#_) .st-graph{filter:none!important;border:0!important;background:transparent!important}
+:root:not(#_):not(#_):not(#_):not(#_) .st-graph polygon{fill:url(#rr-fill-fade)!important;fill-opacity:1!important;stroke:url(#rr-edge-fade)!important;stroke-opacity:1!important}
+:root:not(#_):not(#_):not(#_):not(#_) .st-graph polyline{stroke:#8a6420!important}
+.st-graph line[x1="300"]{display:none}
+</style>
+<style id="rr-fahrtkopf">
+/* Überschrift: Name oben, darunter Datum/Zeit links und Werte rechts */
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:10px;row-gap:3px}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary>span:first-child{display:contents}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary b{grid-area:1/1/2/3;min-width:0;overflow-wrap:anywhere}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary small{grid-area:2/1}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary>span:nth-child(2){grid-area:2/2;justify-self:end;white-space:nowrap}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary>.st-prog{grid-area:3/1/4/3}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary :is(b,small,span:not(.st-prog)){font-family:var(--font)!important;letter-spacing:-.025em!important;line-height:1.3!important;color:#3d362d!important;opacity:1!important}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary b{font-size:15px!important;font-weight:720!important}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-ride summary :is(small,span:nth-child(2)){font-size:13px!important;font-weight:500!important}
+/* Vergleich zur vorigen Fahrt: eingefrästes Feld */
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-cmp{display:flex;align-items:center;gap:14px;margin:10px 0 8px;padding:12px 16px;border-radius:14px;
+background:rgba(233,221,204,.25)!important;border:1px solid rgba(201,179,148,.5)!important;box-shadow:inset 0 2px 5px rgba(76,52,22,.065),inset 0 -1px 2px rgba(255,255,255,.9),0 1px 0 #fff!important}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-cmp :is(b,span,small){font-family:var(--font)!important;font-size:14px!important;line-height:1.4!important;letter-spacing:normal!important;color:#3d362d;opacity:1}
+#stats-card .st-cmp b{flex:none;white-space:nowrap;font-weight:800}
+#stats-card .st-cmp span{min-width:0;font-weight:500}
+#stats-card .st-cmp small{display:block}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-cmp.up b{color:#267044}
+:root:not(#_):not(#_):not(#_):not(#_) #stats-card .st-cmp.down b{color:#a83e0d}
+</style>
+<style id="rr-klar">
+/* Helle Nebenbuttons so durchsichtig wie "+" und Neu laden */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#btn-free,#btn-open-editor,#btn-share-menu,[data-ract=edit],[data-ract=share],#qt-page-prev,#qt-page-next,#btn-manage-trainings,#key-btn,#scn-btn,#backup-export,#backup-restore,#btn-lb-export,.st-again):not([aria-pressed=true]){background:transparent!important}
 </style>
 </body>
 </html>
