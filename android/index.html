@@ -1901,6 +1901,20 @@ html:not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar button#ed-save.ed-bt
 
 
 </style>
+<style>
+/* Landschaft & Strecke auf dem Handy vertikal etwas gestaucht */
+@media(max-width:500px){
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg{padding-top:10px!important;padding-bottom:10px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-head{margin-bottom:6px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-art{margin-bottom:8px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-sec{padding-top:8px!important;padding-bottom:6px!important;margin-bottom:8px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-big{height:82px!important;margin-top:5px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-prof{height:62px!important;margin-top:5px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-slide{margin-top:2px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-slide input{height:30px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-ok{min-height:48px!important}
+}
+</style>
 </head>
 <style id="rr-glass">
 html #start-screen button:is(#btn-bike,#btn-right,#btn-left){background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;border-radius:22px!important;color:#3d362d!important}
@@ -8395,16 +8409,25 @@ $('backup-file').addEventListener('change', async e => {
 });
 function loadLB(){ try { return JSON.parse(localStorage.getItem(LB_KEY) || '[]'); } catch { return []; } }
 function saveLB(arr){ try { localStorage.setItem(LB_KEY, JSON.stringify(arr)); } catch {} }
-function exportLB(){
+async function exportLB(){
   const rows = statRows();
   if (!rows.length){ toast('Noch keine Fahrten zum Exportieren.'); return; }
   const head = 'Datum;Uhrzeit;Training;Runden;Kalorien_kcal;Bestzeit;Gesamtzeit;Avg_Watt;Distanz_km';
   const body = rows.map(r => [r.date, r.time, r.route || 'roomrider', r.laps, r.kcal, r.best, r.total, r.avgW || 0, String(rideKm(r).toFixed(2)).replace('.', ',')].join(';')).join('\n');
   const blob = new Blob(['\ufeff' + head + '\n' + body], { type: 'text/csv;charset=utf-8;' });
+  const name = 'roomrider-statistiken.csv';
+  // Handy: Downloads werden oft still blockiert, darum dort zuerst das Teilen-Menü (z. B. „In Dateien sichern“)
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare){
+    const file = new File([blob], name, { type: 'text/csv' });
+    if (navigator.canShare({ files: [file] })){
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+  }
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = 'roomrider-statistiken.csv';
+  const a = document.createElement('a'); a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
   toast('Statistiken als CSV exportiert!');
 }
 $('btn-lb-export').addEventListener('click', exportLB);
