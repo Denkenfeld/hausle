@@ -984,7 +984,6 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 .st-ride summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:13px}
 .st-ride summary{flex-wrap:wrap;row-gap:2px;padding:5px 0;line-height:1.25}
 .st-prog{flex:0 0 100%;display:flex;align-items:center;gap:8px}.st-graph{flex:1;min-width:0;height:24px}.st-prog b{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
-.st-pw{flex-direction:column;align-items:stretch;gap:0}.st-pwl{display:flex}.st-pwl i{min-width:0;overflow:hidden;font-style:normal;text-align:center}.st-pwl b{font-size:10px;white-space:nowrap}.st-pw .st-graph{flex:none;width:100%}
 .st-ride summary small{display:block;opacity:.7}
 .st-ride .st-g{margin:6px 0 10px;container-type:inline-size;grid-template-columns:repeat(auto-fit,minmax(min(105px,max(88px,calc((100% - 8px) / 2))),1fr))}
 .st-ride .st-b{min-width:0;overflow-wrap:anywhere}
@@ -8626,9 +8625,14 @@ function rideDetail(r, all){
   const km = rideKm(r), sec = rideSec(r), w = +r.avgW || 0;
   const prev = all.slice(all.indexOf(r) + 1).find(x => x.route === r.route && x.avgW > 0);
   const diff = prev && w ? w - prev.avgW : null;
+  // Frei fahren hat keine Runden: dafür die niedrigsten und höchsten Wattwerte aus der Grafik
+  const pw = Array.isArray(r.pw) ? r.pw.map(x => +x[1] || 0) : [];
+  const last = pw.length || r.route === 'Frei fahren'
+    ? stBox(pw.length ? Math.min(...pw) + ' W' : '—', 'Niedrigste Watt') + stBox(pw.length ? Math.max(...pw) + ' W' : '—', 'Höchste Watt')
+    : stBox(r.laps || 0, 'Runden') + stBox(r.best && r.best !== '—' ? r.best + ' m' : '—', 'Beste Runde');
   return `<div class="st-g">${stBox(km.toFixed(2) + ' km', 'Distanz') + stBox(fmtTime(sec) + ' m', 'Zeit') + stBox(w + ' W', 'Ø Watt')
     + stBox(Math.round(100 * w / ftp) + ' %', 'vom heutigen FTP') + stBox(sec ? (km / sec * 3600).toFixed(1) : '0', 'Ø km/h')
-    + stBox(r.kcal || 0, 'kcal') + stBox(r.laps || 0, 'Runden') + stBox(r.best && r.best !== '—' ? r.best + ' m' : '—', 'Beste Runde')}</div>`
+    + stBox(r.kcal || 0, 'kcal') + last}</div>`
     + (diff === null ? '' : `<div class="st-cmp ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}"><b>${diff > 0 ? '▲ +' : diff < 0 ? '▼ −' : '± '}${Math.abs(diff)} W</b>`
       + `<span>${diff > 0 ? 'mehr als' : diff < 0 ? 'weniger als' : 'gleich wie'} bei der vorigen Fahrt mit diesem Training am ${esc(prev.date)}</span></div>`);
 }
@@ -8680,8 +8684,7 @@ function powerSections(blocks){
 }
 function powerGraph(list){
   const svg = profileSvg({ segments: list.map(([sec, w]) => ({ mode: 'time', amount: +sec || 1, targetType: 'watt', profile: 'linear', startVal: +w || 0, endVal: +w || 0 })) });
-  return `<span class="st-prog st-pw" role="img" aria-label="Leistung je Abschnitt"><span class="st-pwl">${list.map(([sec, w]) =>
-    `<i style="flex:${+sec || 1} 1 0" title="${Math.round(sec / 60)} min · ${+w} W"><b>${+w} W</b></i>`).join('')}</span><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${svg}</svg></span>`;
+  return `<span class="st-prog" role="img" aria-label="Leistung je Abschnitt"><svg class="st-graph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">${svg}</svg></span>`;
 }
 function rideGraph(r){
   if (Array.isArray(r.pw) && r.pw.length) return powerGraph(r.pw);
