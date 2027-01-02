@@ -951,7 +951,6 @@ button.st-b[aria-pressed=true]{background:#f8e3d3;color:#6b2f16;border-color:#c9
 .st-ride summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:13px}
 .st-ride summary{flex-wrap:wrap;row-gap:2px;padding:5px 0;line-height:1.25}
 .st-prog{flex:0 0 100%;display:flex;align-items:center;gap:8px}.st-graph{flex:1;min-width:0;height:24px}.st-prog b{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
-.st-pw{align-items:flex-end;gap:2px}.st-pw i{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;overflow:hidden;font-style:normal;text-align:center}.st-pw i b{font-size:10px;white-space:nowrap}.st-pw s{display:block;text-decoration:none;background:#b8553a;border-radius:2px 2px 0 0}
 .st-ride summary small{display:block;opacity:.7}
 .st-ride .st-g{margin:6px 0 10px;container-type:inline-size;grid-template-columns:repeat(auto-fit,minmax(min(105px,max(88px,calc((100% - 8px) / 2))),1fr))}
 .st-ride .st-b{min-width:0;overflow-wrap:anywhere}
@@ -1916,20 +1915,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg #scn-ok{min-height:48px!important}
 }
 </style>
-<style id="rr-editor-stat-icons">
-/* Werte immer über die ganze Breite verteilen */
-#editor-modal #ed-stats{width:100%!important;flex:1 0 100%;display:flex!important;justify-content:space-between!important}
-/* Dezente senkrechte Linien zwischen den Werten */
-#editor-modal #ed-stats{gap:0!important}
-#editor-modal #ed-stats>span{flex:1 0 auto;padding:0 4px}
-#editor-modal #ed-stats>span+span{border-left:1px solid color-mix(in srgb,var(--text) 25%,transparent)}
-/* Dezente Trennlinien über dem Trainingsprofil und unter der Grafik */
-#editor-modal .ed-preview .ed-preview-head{border-top:1px solid var(--text)!important;padding-top:12px!important}
-#editor-modal .ed-preview .ed-tool-field{border-top:1px solid var(--text)!important;padding-top:12px!important}
-#editor-modal #ed-stats>span{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-#editor-modal #ed-stats>span>svg{margin:0!important}
-#editor-modal .ed-lap1{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:13px;font-weight:600;vertical-align:middle}
-</style>
 </head>
 <style id="rr-glass">
 html #start-screen button:is(#btn-bike,#btn-right,#btn-left){background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.54))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:.5px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 1px #fff,0 12px 32px rgba(75,60,40,.10)!important;border-radius:22px!important;color:#3d362d!important}
@@ -2328,9 +2313,9 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
       <div class="ed-pane" id="ed-pane-edit" role="tabpanel">
         <div class="ed-savebar" id="ed-keepbar">
           <div class="ed-savebar-acts">
-            <button class="ed-btn" id="ed-save-preset" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:6px;vertical-align:-4px"><path d="M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6"/></svg><span>Als neue Vorlage speichern</span></button>
+            <button class="ed-btn" id="ed-save-preset" type="button">Als neue Vorlage speichern</button>
             <button class="ed-btn" id="ed-share" type="button">↗ Teilen</button>
-            <button class="ed-btn pri" id="ed-save" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg><span>Änderungen am Training übernehmen</span></button>
+            <button class="ed-btn pri" id="ed-save" type="button">✓ Änderungen am Training übernehmen</button>
           </div>
         </div>
 
@@ -2344,6 +2329,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
             <input id="ed-laps" type="number" min="0" max="99" value="2" title="0 = unendlich">
             <span style="font-size:11px;color:var(--muted)">(0 = ∞)</span>
           </div>
+          <button type="button" id="scn-btn"><span><b>Landschaft</b><small id="scn-txt"></small></span><svg id="scn-mini" viewBox="0 0 120 34" aria-hidden="true"></svg></button>
         </div>
 
         <div class="ed-tools" hidden>
@@ -2356,7 +2342,7 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
 
         <div class="ed-preview">
           <div class="ed-preview-head">
-            <span>Trainingsprofil <span class="ed-lap1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg> 1 Runde</span></span>
+            <span>Trainingsprofil (1 Runde)</span>
             <div class="ed-preview-stats" id="ed-stats"></div>
           </div>
           <svg id="ed-chart" viewBox="-18 0 636 108" preserveAspectRatio="none"></svg>
@@ -2373,7 +2359,6 @@ html #start-screen button:is(#qt-page-reload,#btn-other-trainer,#qt-bt-reset){ba
             <button class="ed-btn" id="ed-tool-ok" type="button" hidden>→ OK</button>
             <button class="ed-btn" id="ed-scale-chip" type="button" hidden></button>
           </div>
-          <button type="button" id="scn-btn"><span><b>Landschaft</b><small id="scn-txt"></small></span><svg id="scn-mini" viewBox="0 0 120 34" aria-hidden="true"></svg></button>
         </div>
 
         <section class="qt-segments"><div class="qt-seg-head"><h3>Trainingsabschnitte</h3><button class="ed-btn" id="ed-add-top" type="button" aria-label="Abschnitt hinzufügen" title="Abschnitt hinzufügen">＋</button></div><div class="ed-list" id="ed-list"></div><button class="ed-btn accent" id="ed-add" type="button">＋ Abschnitt hinzufügen</button></section>
@@ -3574,7 +3559,6 @@ const ED_ICONS = {
   time: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
   dist: '<path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/>',
   elev: '<path d="M3 19l6-11 4 6 3-4 5 9z"/>',
-  lap: '<path d="M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/>',
   kcal: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z"/>'
 };
 const edIco = k => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true">${ED_ICONS[k]}</svg>`;
@@ -3600,8 +3584,8 @@ function renderEditorChart(){
     }
   });
   const mult = edDraft.laps > 0 ? edDraft.laps : 1;
-  const lapTag = edDraft.laps > 0 ? `×${edDraft.laps}` : '∞';
-  $('ed-stats').innerHTML = `<span>${edIco('time')}~${fmtTime(estSec * mult)}</span><span>${edIco('dist')}${(estDist * mult / 1000).toFixed(2)} km</span><span>${edIco('elev')}+${Math.round(estElev * mult)} hm</span><span>${edIco('kcal')}~${Math.round(estKcal * mult)} kcal</span><span>${edIco('lap')}${lapTag}</span>`;
+  const lapTag = edDraft.laps > 0 ? `×${edDraft.laps} Rd` : 'pro Rd';
+  $('ed-stats').innerHTML = `<span>${edIco('time')}~${fmtTime(estSec * mult)}</span><span>${edIco('dist')}${(estDist * mult / 1000).toFixed(2)} km</span><span>${edIco('elev')}+${Math.round(estElev * mult)} hm</span><span>${edIco('kcal')}~${Math.round(estKcal * mult)} kcal</span><span>(${lapTag})</span>`;
   // Am Handy: Schrift so weit verkleinern, dass alles in eine Zeile passt
   const st = $('ed-stats');
   st.style.fontSize = '';
@@ -8148,7 +8132,7 @@ function resetTour(){
   totalM = 0; vel = 0; lap = 1; lapTime = 0; lastLapTime = null;
   prevLapSamples = []; curLapSamples = [];
   segIdx = 0; segProg = 0; segsDone = 0; ergOffset = 0; finishedAll = false;
-  S.lap = 1; S.bestLap = null; S.totalTime = 0; S.kcal = 0; S.wattSum = 0; S.wattCnt = 0; S.pwBlocks = [];
+  S.lap = 1; S.bestLap = null; S.totalTime = 0; S.kcal = 0; S.wattSum = 0; S.wattCnt = 0;
   const lapTxt = routeCfg.laps > 0 ? `1/${routeCfg.laps}` : '1';
   $('h-lap').textContent = lapTxt;
   $('h-time').textContent = '0:00';
@@ -8515,32 +8499,7 @@ const progText = (cfg, p) => `${p.est ? 'ca. ' : ''}${p.pct} %${cfg.laps > 0 ? '
 function progSvg(svg, x){
   return `<g opacity=".3">${svg}</g><svg width="${x}" height="46" viewBox="0 0 ${x} 46" preserveAspectRatio="none">${svg.replaceAll('fill-opacity="0.3"', 'fill-opacity="0.8"')}</svg><line x1="${x}" x2="${x}" y1="0" y2="46" stroke="#5a3a28" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
 }
-// Freies Fahren: 5-Minuten-Blöcke sammeln als [Sekunden, Wattsekunden, Sekunden mit Tritt]
-function trackPower(pw, dt){
-  const list = S.pwBlocks || (S.pwBlocks = []);
-  let b = list[list.length - 1];
-  if (!b || b[0] >= 300) list.push(b = [0, 0, 0]);
-  b[0] += dt;
-  if (pw > 0){ b[1] += pw * dt; b[2] += dt; }
-}
-// Neuer Abschnitt nur, wenn ein Block mehr als 20 W vom Schnitt des laufenden Abschnitts abweicht.
-// Ein Rest unter 1 Minute zählt zum Abschnitt davor. Ergebnis: [[Sekunden, Ø Watt], …]
-function powerSections(blocks){
-  const avg = b => b[2] ? b[1] / b[2] : 0, out = [];
-  for (const b of blocks || []){
-    const cur = out[out.length - 1];
-    if (cur && (b[0] < 60 || Math.abs(avg(b) - avg(cur)) <= 20)) b.forEach((v, i) => cur[i] += v);
-    else out.push([...b]);
-  }
-  return out.map(b => [Math.round(b[0]), Math.round(avg(b))]);
-}
-function powerGraph(list){
-  const max = Math.max(1, ...list.map(x => +x[1] || 0));
-  return `<span class="st-prog st-pw" role="img" aria-label="Leistung je Abschnitt">${list.map(([sec, w]) =>
-    `<i style="flex:${+sec || 1} 1 0" title="${Math.round(sec / 60)} min · ${+w} W"><b>${+w} W</b><s style="height:${Math.max(2, Math.round((+w || 0) / max * 30))}px"></s></i>`).join('')}</span>`;
-}
 function rideGraph(r){
-  if (Array.isArray(r.pw) && r.pw.length) return powerGraph(r.pw);
   const cfg = rideCfg(r);
   if (!cfg) return '';
   const p = r.prog || estProg(cfg, r);
@@ -9014,7 +8973,7 @@ function exitWorld(completedAll = false){
     const distKm = (Math.max(0, totalM - qtDistOffset) / 1000).toFixed(2);
 
     const rows = loadLB();
-    rows.unshift({ id: rideId, date: dateStr, time: timeStr, route: routeCfg.name, laps: completedLaps, kcal, best: bestStr, total: totalStr, avgW, km: +distKm, totalSec: Math.round(S.totalTime || 0), ...(routeCfg.free ? { pw: powerSections(S.pwBlocks) } : {}), ...(routeCfg.free ? {} : { cfg: encodeCfg(routeCfg), prog }) });
+    rows.unshift({ id: rideId, date: dateStr, time: timeStr, route: routeCfg.name, laps: completedLaps, kcal, best: bestStr, total: totalStr, avgW, km: +distKm, totalSec: Math.round(S.totalTime || 0), ...(routeCfg.free ? {} : { cfg: encodeCfg(routeCfg), prog }) });
     saveLB(rows);
     if (!routeCfg.free && !qtJoinedMidTraining){ qtOwnRoute = null; saveRouteCfg(routeCfg); }
     renderStats();
@@ -10926,9 +10885,7 @@ function loop(ts){
     // In %-Modus direktere Beschleunigung, damit Sprints & Gangwechsel sofort bei km/h spürbar sind
     const effMass = seg.targetType === 'grade' ? 52 : 83;
     const drive = pw > 5 ? pw / Math.max(vel, 0.6) : 0;
-    // Sitzposition: ab 220 W immer sportlicher, ab 280 W maximal aerodynamisch (CdA 0.32 -> 0.28)
-    const cda = 0.32 - 0.04 * clamp((pw - 220) / 60, 0, 1);
-    const drag = 83 * 9.81 * (gr + 0.004) + 0.5 * 1.2 * cda * vel * vel;
+    const drag = 83 * 9.81 * (gr + 0.004) + 0.5 * 1.2 * 0.32 * vel * vel;
     vel = clamp(vel + (drive - drag) / effMass * dt, 0, 24);
     // Mitfahren: immer folgt nur EINER dem anderen. Ziehen beide gegenseitig, bremsen sie sich mit
     // verspäteten Netzdaten aus (260 W bei 13 km/h) und pumpen vor und zurück.
@@ -11333,7 +11290,6 @@ function loop(ts){
     S.totalTime += dt;
     S.kcal += (pw * dt) / 1000;
     if (pw > 0){ S.wattSum += pw; S.wattCnt++; }
-    if (routeCfg.free) trackPower(pw, dt);
   }
   const rpm = cadenceNow(pw);
   $('h-kcal').textContent = Math.round(S.kcal);
@@ -11981,247 +11937,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) bod
 /* Puls um die Start-Buttons zarter und früher ausgeblendet */
 @keyframes gd-wave{0%{transform:translateZ(0) scale(1);opacity:0}18%{opacity:.52}68%{opacity:0}80%,100%{transform:translateZ(0) scale(1.045,1.17);opacity:0}}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen :is(#btn-current-start,#btn-resume .rs-go,#qt-home-riders button)::before{border:3px solid rgb(208,171,101);box-shadow:0 0 9px rgba(208,171,101,.4);animation-duration:3.4s}
-</style>
-<style id="rr-fly">
-body #start-screen #prof-panel,body #start-screen #prof-panel .prof-body,body #start-screen #prof-panel #prof-stage,body #start-screen #prof-panel #prof-view{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#prof-panel{overflow-x:hidden}
-#rr-unsaved{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(40,28,20,.45)}
-#rr-unsaved>div{max-width:320px;padding:18px;border-radius:16px;background:#fff8f0;color:#4f3d33;font-weight:650;text-align:center;box-shadow:0 12px 40px rgba(40,28,20,.3)}
-#rr-unsaved p{margin:0 0 16px}
-#rr-unsaved button{min-width:110px;min-height:44px;margin:0 5px;border-radius:10px;border:1px solid #b3927a;background:#f5e8dc;color:inherit;font:inherit;cursor:pointer}
-#rr-unsaved button[data-ok]{background:#a83e0d;border-color:#a83e0d;color:#fff}
-/* Editor: Felder und Knöpfe mit demselben Eckenradius wie das Namensfeld eines Abschnitts */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea,button:not(#ed-close,[role=switch]),.num-step,.seg-mini,.ed-tabs,.ed-field,.ed-tools){border-radius:var(--rr-r,8px)!important}
-/* kleine Symbolknöpfe bleiben rund: +, Pfeile, Kopieren, Löschen */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal :is(#ed-add-top,button[data-act=up],button[data-act=dn],button[data-act=dup],button[data-act=del]){border-radius:50%!important}
-/* ＋ der Trainingsabschnitte so groß wie das ✕ ganz oben */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-add-top{width:var(--rr-x,44px)!important;min-width:var(--rr-x,44px)!important;max-width:var(--rr-x,44px)!important;height:var(--rr-x,44px)!important;min-height:var(--rr-x,44px)!important;max-height:var(--rr-x,44px)!important;flex:0 0 var(--rr-x,44px)!important;font-size:20px!important}
-/* Speichern, Teilen, Übernehmen: genauso breit wie der Kopf */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar{box-sizing:border-box!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;margin-left:var(--rr-side,0px)!important;margin-right:var(--rr-side,0px)!important;align-self:stretch!important;width:auto!important;max-width:none!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar .ed-savebar-acts{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar .ed-savebar-acts button{flex:1 1 auto!important}
-/* Teilen als Symbolknopf wie „Sortieren“ unter dem ✕, links daneben „Als neue Vorlage speichern“ */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar .ed-savebar-acts{display:grid!important;grid-template-columns:minmax(0,1fr) var(--rr-x,44px)!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar #ed-share{width:var(--rr-x,44px)!important;min-width:0!important;height:var(--rr-x,44px)!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important;justify-self:end!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar #ed-save{grid-column:1/-1!important}
-/* Nach Änderungen: kein Rahmen mehr, die Fläche pulsiert leicht (mit etwas Luft oben und unten) */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar{border:0!important;box-shadow:none!important;animation:none!important;padding-top:10px!important;padding-bottom:10px!important;isolation:isolate}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar:not(.sticky-x){position:relative}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar::after{content:none!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar::before{content:none!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar.dirty::before{content:''!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;border:0!important;box-shadow:none!important;transform:none!important;border-radius:var(--rr-r,8px)!important;background:#c87832!important;animation:rr-fill-pulse 1.8s ease-in-out infinite!important}
-@keyframes rr-fill-pulse{0%,100%{opacity:.08}50%{opacity:.46}}
-@media(prefers-reduced-motion:reduce){html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar.dirty::before{animation:none!important;opacity:.3}}
-/* Trainingsprofil-Grafik ohne eigenen Hintergrund */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-chart{background:transparent!important}
-/* dezente Trennlinie unter dem Kopf */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .ed-head{border-bottom:1px solid rgba(79,61,51,.18)!important;border-radius:0!important;padding-bottom:10px!important}
-/* Mini-Grafik je Abschnitt ohne eigenen Hintergrund */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-mini{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-/* Reihe: Mini-Grafik links, die vier Kreise verteilt bis zur Hälfte */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-acts{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:2px!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-acts .seg-mini{flex:0 1 calc(50% - 5px)!important;width:calc(50% - 5px)!important;min-width:0!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-acts button[data-act]{width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;flex:0 0 40px!important;font-size:17px!important}
-/* gleiche Breite und Höhe, damit es Kreise sind und keine Ovale */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal :is(#ed-add-top,button[data-act=up],button[data-act=dn],button[data-act=dup],button[data-act=del]){box-sizing:border-box!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;flex:0 0 36px!important;aspect-ratio:1!important;padding:0!important;align-self:center!important;display:inline-grid!important;place-items:center!important}
-/* Edit und Trainings verwalten: Kopf liegt direkt auf dem Hauptmenü-Hintergrund, darunter eine Kachel */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal.rr-over-home,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal.rr-over-home .ed-card,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal.rr-over-home .ed-head,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal.rr-over-home .ed-body{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#editor-modal .ed-body{overflow-x:hidden}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen.rr-away .conn-dot,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen.rr-away .conn-dot::before,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen.rr-away .conn-dot::after{visibility:hidden!important;animation:none!important}
-/* Buchstaben der Tastenbelegung cremeweiß */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen #key-btn .key-mini i{color:#fff8ea!important;-webkit-text-fill-color:#fff8ea!important;opacity:1!important}
-/* Bluetooth-Pulskreise des Hauptmenüs ausblenden, solange das Avatar-Menü offen ist */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen:has(#prof-panel:not([hidden])) .conn-dot,
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen:has(#prof-panel:not([hidden])) .conn-dot::before,
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen:has(#prof-panel:not([hidden])) .conn-dot::after{visibility:hidden!important;animation:none!important}
-/* Schalter „Für andere sichtbar“: kein Mouseover-Effekt */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #start-screen #qt-home-visible:is(:hover,:active){background:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important;color:inherit!important}
-</style>
-<script type="module">
-// Übergang Hauptmenü <-> Avatar-Menü: Kacheln werden durchsichtig und fliegen weg, die neuen fliegen herein
-(() => {
-  const panel = document.getElementById('prof-panel'); if (!panel) return;
-  const calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const home = () => [...document.querySelectorAll('#start-screen .qt-home-header, #start-screen .qt-home-grid > *, #rr-footer')];
-  const mine = () => [...panel.querySelectorAll('.prof-head, #prof-stage, .prof-body > :not(.prof-head):not(#prof-stage)')];
-  const away = { opacity: 0, transform: 'translateX(-45%) scale(.86)' }, ahead = { opacity: 0, transform: 'translateX(45%) scale(.9)' };
-  const here = { opacity: 1, transform: 'none' };
-  const fly = (els, from, to, delay = 0) => els.map((el, i) => el.animate([from, to],
-    { duration: calm.matches ? 1 : 380, delay: calm.matches ? 0 : delay + Math.min(i, 5) * 40, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' }));
-  let running = [], turn = 0, leaving = false;
-  const reset = () => { running.forEach(a => a.cancel()); running = []; };
-  // Karten bekommen dasselbe Aussehen wie die Kacheln im Hauptmenü
-  function matchTiles(){
-    const tile = document.querySelector('#start-screen .qt-panel'); if (!tile) return;
-    const look = getComputedStyle(tile);
-    panel.querySelectorAll('.lb-card').forEach(card => ['background-color','background-image','border-top','border-right','border-bottom','border-left','border-radius','box-shadow','backdrop-filter','-webkit-backdrop-filter','color']
-      .forEach(p => card.style.setProperty(p, look.getPropertyValue(p), 'important')));
-  }
-  // 3D-Modell-Knöpfe in derselben Farbe wie „Tastenbelegung“
-  function matchButtons(){
-    const ref = document.getElementById('key-btn'); if (!ref) return;
-    const look = getComputedStyle(ref);
-    ['btn-glb', 'btn-glb-upload'].forEach(id => { const btn = document.getElementById(id); if (!btn) return;
-      ['background-color','background-image','border-top','border-right','border-bottom','border-left','box-shadow','color']
-        .forEach(p => btn.style.setProperty(p, look.getPropertyValue(p), 'important')); });
-  }
-  new MutationObserver(() => {
-    const now = ++turn; reset(); leaving = false;
-    if (!panel.hidden){
-      matchTiles(); matchButtons(); panel.scrollTop = 0;
-      const old = home();
-      running = [...fly(old, here, away), ...fly(mine(), ahead, here, 90)];
-      Promise.all(running.map(a => a.finished)).then(() => { if (now !== turn) return; old.forEach(el => el.style.setProperty('visibility', 'hidden', 'important')); reset(); }).catch(() => {});
-    } else {
-      const back = home(); back.forEach(el => el.style.visibility = '');
-      running = fly(back, away, here);
-      Promise.all(running.map(a => a.finished)).then(() => { if (now === turn) reset(); }).catch(() => {});
-    }
-  }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
-  // Edit und Trainings verwalten
-  const modal = document.getElementById('editor-modal'), start = document.getElementById('start-screen');
-  const share = document.getElementById('ed-share');
-  if (share){
-    share.setAttribute('aria-label', 'Teilen'); share.title = 'Teilen';
-    share.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
-  }
-  const parts = () => [...modal.querySelectorAll('.ed-head, .ed-pane > *')];
-  let edOpen = false;
-  new MutationObserver(() => {
-    const open = !modal.classList.contains('hidden'); if (open === edOpen) return; edOpen = open;
-    if (open){ // Eckenradius vom Namensfeld übernehmen
-      const name = modal.querySelector('.seg-name');
-      if (name) modal.style.setProperty('--rr-r', getComputedStyle(name).borderTopLeftRadius);
-    }
-    if (open) setTimeout(() => { // Teilen bekommt das Aussehen von „Sortieren“
-      const ref = document.getElementById('lib-sort'); if (!ref || !share) return;
-      const look = getComputedStyle(ref);
-      ['background-color','background-image','border-top','border-right','border-bottom','border-left','box-shadow','color']
-        .forEach(p => share.style.setProperty(p, look.getPropertyValue(p), 'important'));
-    }, 0);
-    if (open) requestAnimationFrame(() => { // erst messen, wenn das Fenster sichtbar ist
-      const x = document.getElementById('ed-close');
-      if (x && x.offsetWidth) modal.style.setProperty('--rr-x', x.offsetWidth + 'px');
-      const inner = el => { const c = getComputedStyle(el); return el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
-      const head = modal.querySelector('.ed-head'), body = modal.querySelector('.ed-body');
-      if (head && body && head.clientWidth) modal.style.setProperty('--rr-side', (inner(body) - inner(head)) / 2 + 'px');
-    });
-    if (open){ // „Änderungen übernehmen“ so hell wie „Teilen“
-      const ref = document.getElementById('ed-share'), btn = document.getElementById('ed-save');
-      if (ref && btn){ const look = getComputedStyle(ref);
-        ['background-color','background-image','border-top','border-right','border-bottom','border-left','box-shadow','color']
-          .forEach(p => btn.style.setProperty(p, look.getPropertyValue(p), 'important')); }
-    }
-    const now = ++turn; reset(); leaving = false;
-    const done = after => Promise.all(running.map(a => a.finished)).then(() => { if (now === turn){ after(); reset(); } }).catch(() => {});
-    if (open){
-      // nur über dem Hauptmenü so, während der Fahrt bleibt das Fenster wie bisher
-      const over = start.getClientRects().length > 0;
-      modal.classList.toggle('rr-over-home', over); if (!over) return;
-      const old = home(); start.classList.add('rr-away');
-      running = [...fly(old, here, away), ...fly(parts(), ahead, here, 90)];
-      done(() => old.forEach(el => el.style.setProperty('visibility', 'hidden', 'important')));
-    } else {
-      const back = home(); start.classList.remove('rr-away'); back.forEach(el => el.style.visibility = '');
-      running = fly(back, away, here); done(() => {});
-    }
-  }).observe(modal, { attributes: true, attributeFilter: ['class'] });
-  // Beim Schließen erst das Menü hinausfliegen lassen
-  let pass = false, discard = false;
-  function askUnsaved(btn){
-    if (document.getElementById('rr-unsaved')) return;
-    const box = document.createElement('div'); box.id = 'rr-unsaved';
-    box.innerHTML = '<div role="alertdialog" aria-modal="true" aria-label="Nicht gespeichert"><p>Du hast deine Änderungen noch nicht gespeichert. Mit OK gehen sie verloren.</p><button type="button" data-no>Abbrechen</button><button type="button" data-ok>OK</button></div>';
-    box.addEventListener('click', e => {
-      if (e.target.closest('[data-ok]')){ box.remove(); discard = true; btn.click(); discard = false; }
-      else if (e.target === box || e.target.closest('[data-no]')) box.remove();
-    });
-    document.body.append(box); box.querySelector('[data-no]').focus();
-  }
-  document.addEventListener('click', e => {
-    const btn = e.target.closest && e.target.closest('#prof-close, #ed-close');
-    if (!btn || pass) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    if (leaving) return;
-    if (btn.id === 'ed-close' && !discard && document.getElementById('ed-keepbar').classList.contains('dirty')) return askUnsaved(btn);
-    leaving = true; reset();
-    running = fly(btn.id === 'ed-close' ? parts() : mine(), here, ahead);
-    Promise.all(running.map(a => a.finished)).catch(() => {}).then(() => { pass = true; btn.click(); pass = false; });
-  }, true);
-})();
-</script>
-<script id="rr-keep-width">
-/* Pulsierende Fläche so breit wie die Trennlinie unter dem Kopfbereich.
-   Läuft laufend mit, solange sie pulsiert: auch Verschiebungen ohne Größenänderung werden erfasst. */
-{
-  const bar = document.getElementById('ed-keepbar'), head = document.querySelector('#editor-modal .ed-head');
-  const set = (k, v) => { if (bar.style.getPropertyValue(k) !== v) bar.style.setProperty(k, v); };
-  const fit = () => {
-    if (!bar.classList.contains('dirty')) return;
-    const b = bar.getBoundingClientRect(), h = head.getBoundingClientRect();
-    if (b.width && h.width){
-      const z = b.width / bar.offsetWidth || 1; // während der Öffnen-Animation skaliert
-      set('--rr-bl', ((h.left - b.left) / z).toFixed(1) + 'px');
-      set('--rr-br', ((b.right - h.right) / z).toFixed(1) + 'px');
-    }
-    requestAnimationFrame(fit);
-  };
-  new MutationObserver((m) => { if (!String(m[0].oldValue).split(' ').includes('dirty')) fit(); })
-    .observe(bar, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
-  fit();
-}
-</script>
-<style>
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar.dirty::before{left:var(--rr-bl,0px)!important;right:var(--rr-br,0px)!important}
-</style>
-<style id="rr-field-alpha">
-/* Training und Runden: Felder ganz leicht transparent */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal :is(#ed-route-name,#ed-laps){background:rgba(255,255,255,.65)!important}
-</style>
-<style id="rr-save-icons">
-/* Icons der beiden Speichern-Knöpfe genau untereinander */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar :is(#ed-save-preset,#ed-save){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding-left:14px!important;padding-right:14px!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar :is(#ed-save-preset,#ed-save)>svg{flex:none;width:18px;height:18px;margin:0!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-keepbar :is(#ed-save-preset,#ed-save)>span{flex:1;min-width:0;text-align:center}
-</style>
-<style id="rr-stats-offset">
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #ed-stats{margin-top:4px!important}
-</style>
-<style id="rr-seg-alpha">
-/* Kacheln der Trainingsabschnitte leicht transparent */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-row{background:rgba(255,255,255,.6)!important}
-</style>
-<style id="rr-seg-field-alpha">
-/* Textfelder in den Abschnitts-Kacheln leicht transparent */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-row :is(input:not([type=range],[type=checkbox],[type=radio]),select){background-image:none!important;background-color:rgba(255,255,255,.65)!important}
-</style>
-<style id="rr-seg-idx-size">
-/* Abschnittsnummer so hoch wie das Namensfeld daneben */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-top .seg-idx{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important;box-sizing:border-box!important;font-size:16px!important;border-radius:var(--rr-r,8px)!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .seg-top .seg-name{height:44px!important;min-height:44px!important;box-sizing:border-box!important;margin-top:0!important;margin-bottom:0!important}
-</style>
-<style id="rr-lib-cards">
-/* Trainingskacheln leicht transparent, Text-Knöpfe gleich breit */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .lib-card{background:rgba(255,255,255,.6)!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .lib-card .lib-acts{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .lib-card .lib-acts>button:not(.icon-only){flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;margin:0!important;padding-left:2px!important;padding-right:2px!important;justify-content:center!important;text-align:center!important;white-space:nowrap}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .lib-card .lib-acts>button.icon-only{flex:0 0 auto!important;margin:0!important}
-</style>
-<style id="rr-lib-graph">
-/* Grafiken in den Trainingskacheln: ohne Rahmen, mit Verlauf nach unten */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .lib-card .lib-svg{border:0!important;box-shadow:none!important;background:transparent!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal .lib-card .lib-svg polygon{fill:url(#rr-fill-fade)!important;fill-opacity:1!important;stroke:url(#rr-edge-fade)!important;stroke-opacity:1!important}
-</style>
-<style id="rr-lib-search-alpha">
-/* Suchfeld leicht transparent */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #editor-modal #lib-search{background:rgba(255,255,255,.4)!important}
-</style>
-<style id="rr-scn-glass">
-/* Landschaft & Strecke: Editor dahinter unscharf, Fenster und Inhalt leicht transparent */
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg{background:rgba(252,240,230,.78)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg::backdrop{background:rgba(36,24,18,.22)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg :is(.scn-sec,.scn-seg){background-color:rgba(255,255,255,.35)!important}
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #scn-dlg .scn-sec{background-image:none!important}
 </style>
 </body>
 </html>
