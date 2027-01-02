@@ -5,6 +5,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>roomrider</title>
 <script>
+/* Drei Profile: Profil 1 nutzt die bisherigen Speicherschlüssel, Profil 2 und 3 bekommen "p2:" bzw. "p3:" davor.
+   Gekoppelte Geräte und die Gerätekennung gelten für alle Profile. */
+(() => {
+  const proto = Storage.prototype, { getItem, setItem, removeItem } = proto;
+  const read = k => { try { return getItem.call(localStorage, k); } catch { return null; } };
+  const write = (k, v) => { try { setItem.call(localStorage, k, v); } catch {} };
+  const active = [2, 3].includes(+read('qt_profile')) ? +read('qt_profile') : 1; // bleibt bis zum Neuladen fest
+  const shared = k => /^qt_(profile$|rider_nos$|id$|trainer$|dev_|last_bt_)/.test(k);
+  const keyFor = (n, k) => n > 1 && k.startsWith('qt_') && !shared(k) ? 'p' + n + ':' + k : k;
+  const mapped = (store, k) => store === window.localStorage ? keyFor(active, String(k)) : k;
+  proto.getItem = function(k){ return getItem.call(this, mapped(this, k)); };
+  proto.setItem = function(k, v){ return setItem.call(this, mapped(this, k), v); };
+  proto.removeItem = function(k){ return removeItem.call(this, mapped(this, k)); };
+  // Je Profil einmal eine feste Fahrer-Nummer
+  let nos = null;
+  try { nos = JSON.parse(read('qt_rider_nos')); } catch {}
+  if (!Array.isArray(nos) || nos.length !== 3 || !nos.every(Number.isInteger)){
+    const set = new Set();
+    while (set.size < 3) set.add(Math.floor(100 + Math.random() * 900));
+    nos = [...set];
+    write('qt_rider_nos', JSON.stringify(nos));
+  }
+  const ownName = (n = active) => { const v = (read(keyFor(n, 'qt_name')) || '').trim(); return v === 'Fahrer' ? '' : v; };
+  window.rrProfile = {
+    active, ownName,
+    no: (n = active) => nos[n - 1],
+    name: (n = active) => ownName(n) || 'Fahrer ' + nos[n - 1],
+    setNo(v){ if (nos.includes(v)) return; nos[active - 1] = v; write('qt_rider_nos', JSON.stringify(nos)); },
+    use(n){ if (n === active) return; write('qt_profile', String(n)); try { sessionStorage.setItem('rr_open_profile', '1'); } catch {} location.reload(); }
+  };
+})();
+</script>
+<script>
 if (window.AndroidBle) (() => {
   const waiting = new Map(), devices = new Map(); let seq = 0;
   const call = (fn, ...a) => new Promise((ok, no) => {
@@ -2595,14 +2628,20 @@ function updateAudio(ts, v, pw){
 
 /* ================= STATE ================= */
 const S = {
-  name: localStorage.getItem('qt_name') || ('Fahrer ' + Math.floor(100 + Math.random() * 900)),
+  name: rrProfile.name(),
   myId: localStorage.getItem('qt_id') || ('u_' + Math.random().toString(36).slice(2, 9)),
   gear: 8, maxGears: 24, power: 0, speed: 0, cadence: 80, kcal: 0, totalTime: 0, wattSum: 0, wattCnt: 0,
   simPower: 190, live: false, running: false, paused: false, counting: false
 };
 localStorage.setItem('qt_id', S.myId);
-$('rider-name').value = S.name;
-$('rider-name').addEventListener('input', e => { S.name = e.target.value.trim() || 'Fahrer'; localStorage.setItem('qt_name', S.name); dispatchEvent(new Event('qt-look')); });
+$('rider-name').value = rrProfile.ownName();
+$('rider-name').placeholder = 'Fahrer ' + rrProfile.no();
+$('rider-name').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  if (v) localStorage.setItem('qt_name', v); else localStorage.removeItem('qt_name');
+  S.name = rrProfile.name();
+  dispatchEvent(new Event('qt-look'));
+});
 
 /* Eigene Fahrerfarbe: gilt für DU, beide 3D-Fahrer und wird an Mitfahrer gesendet */
 const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
@@ -7277,11 +7316,33 @@ $('glb-file').addEventListener('change', (e) => {
   document.querySelector('.qt-home-head-acts').append(open);
   const panel = document.createElement('div');
   panel.id = 'prof-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Profil');
-  panel.innerHTML = '<div class="prof-body"><div class="prof-head"><strong>Profil</strong><button type="button" id="prof-close" aria-label="Schließen">✕</button></div><div id="prof-stage"><div id="prof-shape"><span>dick</span><div><input id="prof-body-range" type="range" min="-100" max="100" step="5" aria-label="Körperform von dünn bis dick"><em>sportlich</em></div><span>dünn</span></div><canvas id="prof-view" aria-label="Vorschau deines Fahrers"></canvas></div><div id="prof-colors" role="group" aria-label="Farben deines Fahrers"></div><div id="prof-palette" hidden></div></div>';
+  panel.innerHTML = '<div class="prof-body"><div class="prof-head"><div id="prof-select"><button type="button" id="prof-current" aria-haspopup="true" aria-expanded="false" aria-controls="prof-list"><span></span><i aria-hidden="true">▾</i></button><div id="prof-list" hidden></div></div><button type="button" id="prof-close" aria-label="Schließen">✕</button></div><div id="prof-stage"><div id="prof-shape"><span role="img" aria-label="dick" title="dick"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span><div><input id="prof-body-range" type="range" min="-100" max="100" step="5" aria-label="Körperform von dünn bis dick"></div><span role="img" aria-label="dünn" title="dünn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M2 12h7M15 12h7M6 8.5L9.5 12 6 15.5M18 8.5L14.5 12l3.5 3.5"/></svg></span></div><canvas id="prof-view" aria-label="Vorschau deines Fahrers"></canvas></div><div id="prof-colors" role="group" aria-label="Farben deines Fahrers"></div><div id="prof-palette" hidden></div></div>';
   $('start-screen').append(panel);
   panel.firstChild.append($('user-card'), $('backup-card'), $('apk-card'));
   $('key-btn').before($('btn-glb').closest('.hud-glb-row'));
   const colorBox = panel.querySelector('#prof-colors'), palette = panel.querySelector('#prof-palette');
+  // Profilwahl oben links
+  {
+    const box = panel.querySelector('#prof-select'), current = box.querySelector('#prof-current'), list = box.querySelector('#prof-list');
+    const label = n => 'Dein Profil ' + rrProfile.name(n);
+    const items = [1, 2, 3].map(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-pressed', String(n === rrProfile.active));
+      b.onclick = () => { show(false); rrProfile.use(n); };
+      list.append(b);
+      return b;
+    });
+    const paint = () => {
+      current.firstChild.textContent = label(rrProfile.active); items.forEach((b, i) => { b.textContent = label(i + 1); });
+    };
+    const show = on => { if (on) paint(); list.hidden = !on; current.setAttribute('aria-expanded', String(on)); };
+    current.onclick = () => show(list.hidden);
+    document.addEventListener('click', e => { if (!box.contains(e.target)) show(false); });
+    box.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden){ e.stopPropagation(); show(false); current.focus(); } });
+    addEventListener('qt-look', paint);
+    $('prof-open').addEventListener('click', paint);
+    paint();
+  }
   const PALETTE = { '#4ade80':'Grün', '#38bdf8':'Blau', '#facc15':'Gelb', '#fb923c':'Orange', '#f472b6':'Pink', '#a78bfa':'Violett', '#ef4444':'Rot', '#f8fafc':'Weiß', '#111318':'Schwarz' };
   const PARTS = { jersey: ['Trikot'], helm: ['Helm', () => myColor], glasses: ['Brille', () => '#111318'], pants: ['Hose', () => '#1a1c24'], frame: ['Rahmen', () => '#1c1e2a'] };
   const colorOfPart = part => part === 'jersey' ? myColor : myLook[part] || PARTS[part][1]();
@@ -7410,6 +7471,7 @@ $('glb-file').addEventListener('change', (e) => {
   }
   open.onclick = () => { panel.hidden = false; open.setAttribute('aria-expanded', 'true'); start(); };
   $('prof-close').onclick = close;
+  try { if (sessionStorage.getItem('rr_open_profile')){ sessionStorage.removeItem('rr_open_profile'); setTimeout(() => open.click()); } } catch {}
   panel.onclick = e => { if (e.target === panel) close(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
 }
@@ -8431,8 +8493,8 @@ $('backup-export').addEventListener('click', () => {
   const file = { format: 'quicktour-backup', version: 1 };
   const chosen = backupFields();
   if (!chosen.length){ toast('Bitte mindestens einen Bereich anhaken.'); return; }
-  for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : field === 'rider' ? { name: S.name, color: myColor, look: myLook, body: myBody, ftp, group: qtGroupCode, keys: keyMap, menuKeys: menuMap, chatKeys: chatMap } : routeCfg;
-  backupOut = new File([JSON.stringify(file, null, 2)], 'roomrider-backup-' + new Date().toISOString().slice(0,10) + '.json', {type:'application/json'});
+  for (const field of chosen) file[field] = field === 'leaderboard' ? loadLB() : field === 'templates' ? loadCustomPresets() : field === 'rider' ? { name: rrProfile.ownName(), riderNo: rrProfile.no(), color: myColor, look: myLook, body: myBody, ftp, group: qtGroupCode, keys: keyMap, menuKeys: menuMap, chatKeys: chatMap } : routeCfg;
+  backupOut = new File([JSON.stringify(file, null, 2)], 'roomrider-backup-' + (rrProfile.ownName() || 'Fahrer ' + rrProfile.no()).replace(/[^\p{L}\p{N}]+/gu, '-') + '-' + new Date().toISOString().slice(0,10) + '.json', {type:'application/json'});
   $('backup-dlg').showModal();
 });
 $('backup-send').addEventListener('click', () => {
@@ -8470,7 +8532,7 @@ $('backup-file').addEventListener('change', async e => {
       if (field === 'rider'){
         const { name, color, ftp: watt, group } = rows;
         if (typeof name !== 'string' || !isHex(color) || !Number.isFinite(watt) || typeof group !== 'string') throw Error('Ungültige Fahrerdaten.');
-        writes.push(['qt_name', name.trim().slice(0, 16) || 'Fahrer'], ['qt_color', color.toLowerCase()], ['qt_ftp', String(clamp(watt, 80, 500))], ['qt_group', group.trim().slice(0, 40)]);
+        writes.push(['qt_name', name.trim().slice(0, 16)], ['qt_color', color.toLowerCase()], ['qt_ftp', String(clamp(watt, 80, 500))], ['qt_group', group.trim().slice(0, 40)]);
         if (rows.body != null) writes.push(['qt_body', String(cleanBody(rows.body))]);
         if (rows.look) writes.push(['qt_look', JSON.stringify(cleanLook(rows.look))]);
         if (rows.keys) writes.push([KEY_LS, JSON.stringify(keyClean(rows.keys))]); // ältere Backups: Belegung bleibt
@@ -8488,7 +8550,7 @@ $('backup-file').addEventListener('change', async e => {
       }
     }
     const scope = found.map(f => ({leaderboard: 'Statistiken', templates: 'Gespeicherte Trainingspläne', plan: 'Aktuelles Training', rider: 'Deine Einstellungen (Fahrerdaten)'})[f]).join(', ');
-    if (!confirm('Wiederherstellen? Der ausgewählte lokale Bereich wird ersetzt: ' + scope + '.')) return;
+    if (!confirm('Wiederherstellen in Profil ' + rrProfile.name() + '? Dort wird ersetzt: ' + scope + '.')) return;
     const before = writes.map(([key]) => localStorage.getItem(key));
     let written = 0;
     try { for (const [key, value] of writes){ localStorage.setItem(key, value); written++; } }
@@ -8499,6 +8561,7 @@ $('backup-file').addEventListener('change', async e => {
       }
       throw err;
     }
+    if (found.includes('rider') && Number.isInteger(data.rider.riderNo)) rrProfile.setNo(data.rider.riderNo);
     if (found.includes('plan')) saveRouteCfg(sanitizeCfg(data.plan));
     refreshPresets(); renderStats(); toast('Wiederhergestellt: ' + scope);
     if (found.includes('rider')) setTimeout(() => location.reload(), 1200); // Name, Farbe, FTP und Code neu einlesen
@@ -8666,7 +8729,7 @@ function drawChart(){
   };
   const titles = Object.entries(names).map(([m, t]) => {
     const a = analyse(m);
-    return `<span${m === stMetric ? '' : ' class="st-off"'}>${t}${a ? ` · ${TREND(a[0])} ${a[1]}` : ''}</span>`;
+    return `<span${m === stMetric ? '' : ' class="st-off"'}>${t}${a ? `<br>${TREND(a[0])} ${a[1]}` : ''}</span>`;
   }).join('');
   box.innerHTML = `<h4 class="st-title">${titles}</h4><div class="st-line"></div>`;
   const el = box.querySelector('.st-line');
@@ -11873,6 +11936,17 @@ body #rider-fly:not(:has(.fly-vis))>button{white-space:pre-line;gap:8px!importan
   80%,100%{transform:scale(1);box-shadow:0 0 0 11px rgba(61,139,76,0)}
 }
 @media (prefers-reduced-motion:reduce){:root:not(#_):not(#_):not(#_) #voice-box #voice-accept{animation:none;box-shadow:0 0 0 3px rgba(61,139,76,.45)}}
+</style>
+<style id="rr-profile-select">
+#prof-select{position:relative;pointer-events:auto;min-width:0;max-width:calc(100% - 56px)}
+body #start-screen #prof-panel #prof-current{display:flex;align-items:center;gap:8px;max-width:100%;height:44px;padding:0 16px;border-radius:22px;border:1px solid #deccbd;background:rgba(255,248,240,.35);color:#4f3d33;font-family:var(--font);font-size:13px;font-weight:720;letter-spacing:-.025em;cursor:pointer}
+#prof-current span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prof-current i{font-style:normal}
+#prof-list{position:absolute;left:0;top:50px;display:grid;gap:4px;min-width:100%;width:max-content;max-width:80vw;padding:6px;border-radius:18px;border:1px solid rgba(222,204,189,.8);background:rgba(255,248,240,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 28px rgba(40,28,20,.22)}
+#prof-list[hidden]{display:none}
+body #start-screen #prof-panel #prof-list button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#4f3d33;font-family:var(--font);font-size:13px;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+body #start-screen #prof-panel #prof-list button[aria-pressed="true"]{background:rgba(232,205,182,.6);font-weight:800}
+#prof-panel .prof-head{z-index:6}
 </style>
 <style id="rr-profile">
 #prof-open{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:3px solid;background:#fff8f0;color:#4f3d33;cursor:pointer}
